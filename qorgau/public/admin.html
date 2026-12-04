@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QORGAU AI — Әкімші панелі</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap" id="header"></div></header>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="tabs" id="tabs">
+        <button data-tab="stats" class="active">Статистика</button>
+        <button data-tab="users">Клиенттер</button>
+        <button data-tab="cases">Істер</button>
+        <button data-tab="tariffs">Тарифтер</button>
+        <button data-tab="laws">Заңнама базасы</button>
+        <button data-tab="court">Сот практикасы</button>
+      </div>
+      <div id="view"></div>
+    </div>
+  </main>
+  <dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+  <script src="/i18n.js"></script>
+  <script src="/common.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

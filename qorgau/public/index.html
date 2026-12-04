@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QORGAU AI — Қазақстанның цифрлық автозаңгері</title>
+  <meta name="description" content="Жол айыппұлының заңдылығын тексеріп, дайын шағым жасайтын жасанды интеллект. Камера («Сергек»), полиция хаттамасы, тұрақ айыппұлдары.">
+  <meta name="theme-color" content="#14284b">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap" id="header"></div></header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-card">
+          <div class="kicker" data-i18n="hero_kicker"></div>
+          <h1 data-i18n="hero_title"></h1>
+          <p data-i18n="hero_text"></p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/app#/new" data-i18n="hero_cta"></a>
+            <a class="btn btn-ghost" href="#how" data-i18n="hero_cta2"></a>
+          </div>
+          <p class="note" data-i18n="hero_note"></p>
+        </div>
+        <div class="steps" aria-hidden="true">
+          <div class="current" data-i18n="steps_doc"></div>
+          <div data-i18n="steps_analysis"></div>
+          <div data-i18n="steps_complaint"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="how">
+      <div class="wrap">
+        <h2 data-i18n="how_title"></h2>
+        <div class="grid3">
+          <div class="card"><div class="num">1</div><h3 data-i18n="how1_t"></h3><p data-i18n="how1_d"></p></div>
+          <div class="card"><div class="num">2</div><h3 data-i18n="how2_t"></h3><p data-i18n="how2_d"></p></div>
+          <div class="card"><div class="num">3</div><h3 data-i18n="how3_t"></h3><p data-i18n="how3_d"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap grid2">
+        <div class="card">
+          <h3 data-i18n="feat_title"></h3>
+          <ul class="checklist">
+            <li data-i18n="feat1"></li><li data-i18n="feat2"></li><li data-i18n="feat3"></li><li data-i18n="feat4"></li>
+          </ul>
+        </div>
+        <div class="card" id="rules">
+          <h3 data-i18n="rules_title"></h3>
+          <ul class="checklist">
+            <li data-i18n="rule1"></li><li data-i18n="rule2"></li><li data-i18n="rule3"></li><li data-i18n="rule4"></li>
+            <li data-i18n="rule5"></li><li data-i18n="rule6"></li><li data-i18n="rule7"></li><li data-i18n="rule8"></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="prices">
+      <div class="wrap">
+        <h2 data-i18n="prices_title"></h2>
+        <div class="grid2" id="tariffs"></div>
+      </div>
+    </section>
+
+    <section class="block" id="faq">
+      <div class="wrap narrow">
+        <h2 data-i18n="faq_title"></h2>
+        <details class="faq"><summary data-i18n="faq1_q"></summary><p data-i18n="faq1_a"></p></details>
+        <details class="faq"><summary data-i18n="faq2_q"></summary><p data-i18n="faq2_a"></p></details>
+        <details class="faq"><summary data-i18n="faq3_q"></summary><p data-i18n="faq3_a"></p></details>
+        <details class="faq"><summary data-i18n="faq4_q"></summary><p data-i18n="faq4_a"></p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="disclaimer" data-i18n="disclaimer"></p>
+      <p data-i18n="footer_rights"></p>
+    </div>
+  </footer>
+
+  <script src="/i18n.js"></script>
+  <script src="/common.js"></script>
+  <script>
+    function renderTariffs() {
+      const box = document.getElementById('tariffs');
+      if (!Q.config) return;
+      box.innerHTML = Q.config.tariffs.map((tr) => `
+        <div class="card">
+          <h3>${esc(Q.lang === 'ru' ? tr.name_ru : tr.name_kk)}</h3>
+          <div class="price">${tr.price ? fmtMoney(tr.price) + ' ' + t('price_tg') : t('price_free')}</div>
+          <p>${esc(Q.lang === 'ru' ? tr.desc_ru : tr.desc_kk)}</p>
+        </div>`).join('');
+    }
+    function header() {
+      const links = `
+        <a class="hide-sm" href="#how" data-i18n="nav_how"></a>
+        <a class="hide-sm" href="#prices" data-i18n="nav_prices"></a>
+        <a class="hide-sm" href="#faq" data-i18n="nav_faq"></a>
+        ${Q.user?.role === 'admin' ? '<a href="/admin" data-i18n="nav_admin"></a>' : ''}
+        <a class="nav-cta" href="/app" data-i18n="${Q.user ? 'nav_cabinet' : 'nav_login'}"></a>`;
+      renderHeader(document.getElementById('header'), { links, onLang: renderTariffs });
+    }
+    (async () => {
+      applyI18n();
+      header();
+      await loadMe();
+      header();
+      Q.config = await api('GET', '/api/config').catch(() => null);
+      renderTariffs();
+    })();
+  </script>
+</body>
+</html>
