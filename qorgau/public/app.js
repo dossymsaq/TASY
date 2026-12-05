@@ -46,32 +46,61 @@ window.addEventListener('hashchange', route);
 
 // ---------------- Кіру / тіркелу ----------------
 function renderAuth(next, mode = 'login') {
+  const needCode = mode === 'reset' || (mode === 'register' && Q.config?.phone_verification !== false);
+  const title = mode === 'reset' ? t('auth_reset') : '';
   view.innerHTML = `
     <div class="panel auth-box">
+      ${mode === 'reset' ? `<h2>${title}</h2>` : `
       <div class="tabs">
         <button type="button" data-mode="login" class="${mode === 'login' ? 'active' : ''}">${t('auth_login')}</button>
         <button type="button" data-mode="register" class="${mode === 'register' ? 'active' : ''}">${t('auth_register')}</button>
-      </div>
+      </div>`}
       <form id="auth-form">
         ${mode === 'register' ? `<label class="field"><span>${t('auth_name')}</span><input class="input" name="full_name" autocomplete="name" required></label>` : ''}
         <label class="field"><span>${t('auth_phone')}</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" required></label>
-        <label class="field"><span>${t('auth_password')}</span><input class="input" name="password" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" minlength="8" required>
-          ${mode === 'register' ? `<small class="hint">${t('auth_pw_hint')}</small>` : ''}</label>
-        <button class="btn btn-dark" style="width:100%" type="submit">${t(mode === 'login' ? 'auth_login' : 'auth_register')}</button>
+        ${needCode ? `
+          <button type="button" class="btn btn-light" id="send-code" style="width:100%;margin-bottom:14px">${t('auth_send_code')}</button>
+          <div id="code-box" hidden>
+            <label class="field"><span>${t('auth_code')}</span><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\\d{6}"></label>
+            <p class="hint" id="dev-code"></p>
+          </div>` : ''}
+        <label class="field"><span>${t(mode === 'reset' ? 'auth_new_password' : 'auth_password')}</span><input class="input" name="password" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" minlength="8" required>
+          ${mode !== 'login' ? `<small class="hint">${t('auth_pw_hint')}</small>` : ''}</label>
+        <button class="btn btn-dark" style="width:100%" type="submit">${mode === 'reset' ? t('save') : t(mode === 'login' ? 'auth_login' : 'auth_register')}</button>
+        ${mode === 'login' ? `<p style="text-align:center;margin:14px 0 0"><a href="#" data-mode="reset">${t('auth_forgot')}</a></p>` : ''}
+        ${mode === 'reset' ? `<p style="text-align:center;margin:14px 0 0"><a href="#" data-mode="login">${t('back')}</a></p>` : ''}
       </form>
     </div>`;
-  view.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => renderAuth(next, b.dataset.mode)));
-  view.querySelector('#auth-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const btn = ev.submitter;
-    const data = Object.fromEntries(new FormData(ev.target));
+  view.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); renderAuth(next, b.dataset.mode); }));
+  const form = view.querySelector('#auth-form');
+  form.querySelector('#send-code')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
     busy(btn, true);
     try {
-      const r = await api('POST', `/api/auth/${mode === 'login' ? 'login' : 'register'}`, { ...data, lang: Q.lang });
+      const r = await api('POST', '/api/auth/send-code', { phone: form.phone.value, purpose: mode === 'reset' ? 'reset' : 'register', lang: Q.lang });
+      form.querySelector('#code-box').hidden = false;
+      form.code.required = true;
+      form.code.focus();
+      form.querySelector('#dev-code').textContent = r.dev_code ? `${t('auth_dev_code')}: ${r.dev_code}` : t('auth_code_sent');
+      busy(btn, false);
+      btn.textContent = t('auth_resend');
+    } catch (err) {
+      toast(errText(err), 'error');
+      busy(btn, false);
+    }
+  });
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = ev.submitter;
+    const data = Object.fromEntries(new FormData(form));
+    if (needCode && !data.code) { form.querySelector('#send-code').click(); return; }
+    busy(btn, true);
+    try {
+      const r = await api('POST', `/api/auth/${mode}`, { ...data, lang: Q.lang });
       Q.user = r.user;
-      if (mode === 'login' && r.user.lang && r.user.lang !== Q.lang) setLang(r.user.lang);
+      if (mode !== 'register' && r.user.lang && r.user.lang !== Q.lang) setLang(r.user.lang);
       header();
-      location.hash = next && next !== 'login' ? '#/' + next : '#/';
+      location.hash = next && !['login', 'reset'].includes(next) ? '#/' + next : '#/';
       route();
     } catch (e) {
       toast(errText(e), 'error');
@@ -89,6 +118,10 @@ async function renderCabinet() {
       <h1 style="margin:0;font-size:26px">${t('cab_title')}</h1>
       <a class="btn btn-primary" href="#/new">${t('cab_new')}</a>
     </div>
+    <label class="panel" style="display:flex;gap:12px;align-items:center;cursor:pointer;padding:14px 18px">
+      <input type="checkbox" id="notify" ${Q.user.notify !== false ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--navy)">
+      <span>${t('cab_notify')}</span>
+    </label>
     <div class="case-list">
       ${list.length ? list.map((c) => `
         <div class="panel case-item">
@@ -105,6 +138,12 @@ async function renderCabinet() {
           <button class="btn btn-danger btn-sm" data-del="${c.id}">${t('cab_delete')}</button>
         </div>`).join('') : `<div class="panel empty">${t('cab_empty')}</div>`}
     </div>`;
+  view.querySelector('#notify').addEventListener('change', async (e) => {
+    try {
+      Q.user = (await api('PATCH', '/api/me', { notify: e.target.checked })).user;
+      toast(t('saved'), 'ok');
+    } catch (err) { toast(errText(err), 'error'); }
+  });
   view.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
     if (!confirm(t('cab_confirm_delete'))) return;
     await api('DELETE', `/api/cases/${b.dataset.del}`);
@@ -392,15 +431,20 @@ function renderStep3(box) {
         ${inp('phone', 's3_phone', 'type="tel"')}
         ${inp('email', 's3_email', 'type="email"')}
       </div>
-      <label class="field"><span>${t('s3_recipient')}</span><input class="input" data-ap="recipient" value="${esc(ap.recipient || '')}" placeholder="${t('s3_recipient_ph')}"></label>
+      <div class="field"><span>${t('s3_recipient_type')}</span>
+        <div class="radio-list">
+          <label><input type="radio" name="rtype" value="official" ${ap.recipient_type !== 'court' ? 'checked' : ''}> ${t('s3_to_official')}</label>
+          <label><input type="radio" name="rtype" value="court" ${ap.recipient_type === 'court' ? 'checked' : ''}> ${t('s3_to_court')}</label>
+        </div></div>
+      <label class="field"><span>${t('s3_recipient')}</span><input class="input" data-ap="recipient" value="${esc(ap.recipient || '')}" placeholder="${t(ap.recipient_type === 'court' ? 's3_court_ph' : 's3_recipient_ph')}"></label>
       <label class="field"><span>${t('s3_statement')}</span><textarea class="input" data-ap="statement">${esc(ap.statement || '')}</textarea></label>
       <label class="field"><span>${t('s3_lang')}</span>
         <select class="input" id="clang"><option value="kk" ${c.complaint_lang === 'kk' ? 'selected' : ''}>${t('lang_kk')}</option><option value="ru" ${c.complaint_lang === 'ru' ? 'selected' : ''}>${t('lang_ru')}</option></select></label>
       <button class="btn btn-dark" id="preview">${t('s3_preview')}</button>
     </div>
 
-    <div class="panel" id="preview-box" ${S.preview ? '' : 'hidden'}>
-      <div class="preview" id="preview-text">${esc(S.preview || '')}</div>
+    <div class="panel" id="preview-box" ${S.preview || c.paid ? '' : 'hidden'}>
+      <div class="preview" id="preview-text" ${S.preview ? '' : 'hidden'}>${esc(S.preview || '')}</div>
       <div class="btn-row" style="margin-top:14px">
         ${c.paid || price === 0
           ? `<span class="badge ok" style="align-self:center">${t('s3_paid')}</span>
@@ -409,6 +453,7 @@ function renderStep3(box) {
           : `<button class="btn btn-primary" id="pay">${t('s3_pay')} · ${fmtMoney(price)} ₸</button>`}
       </div>
       ${!c.paid && Q.config?.payment_mode === 'mock' && price > 0 ? `<p class="hint" style="margin-top:10px">${t('s3_mock')}</p>` : ''}
+      ${!c.paid && Q.config?.payment_mode !== 'mock' && price > 0 ? `<p class="hint" style="margin-top:10px">${t('s3_pending')}</p>` : ''}
     </div>
 
     <div class="panel">
@@ -423,9 +468,14 @@ function renderStep3(box) {
   const save = async () => {
     const applicant = {};
     box.querySelectorAll('[data-ap]').forEach((i) => { applicant[i.dataset.ap] = i.value; });
+    applicant.recipient_type = box.querySelector('input[name=rtype]:checked')?.value || 'official';
     const files = S.c.files;
     S.c = { ...(await api('PATCH', `/api/cases/${c.id}`, { applicant, complaint_lang: box.querySelector('#clang').value })), files };
   };
+
+  box.querySelectorAll('input[name=rtype]').forEach((r) => r.addEventListener('change', () => {
+    box.querySelector('[data-ap=recipient]').placeholder = t(r.value === 'court' ? 's3_court_ph' : 's3_recipient_ph');
+  }));
 
   box.querySelector('#preview').addEventListener('click', async (e) => {
     busy(e.currentTarget, true);

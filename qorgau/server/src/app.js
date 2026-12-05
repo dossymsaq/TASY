@@ -12,9 +12,11 @@ const { analyzeCase } = require('./analyze');
 const { FACT_KEYS, FACT_LABELS, circumstancesFor, BY_KEY } = require('./rules');
 const documents = require('./documents');
 const payments = require('./payments');
+const { buildChecklist } = require('./checklist');
+const sms = require('./sms');
 
 const TYPES = ['camera', 'police', 'parking', 'other'];
-const APPLICANT_KEYS = ['full_name', 'iin', 'address', 'phone', 'email', 'recipient', 'statement'];
+const APPLICANT_KEYS = ['full_name', 'iin', 'address', 'phone', 'email', 'recipient_type', 'recipient', 'statement'];
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const langOf = (req) => (req.query.lang || req.body?.lang || req.user?.lang) === 'ru' ? 'ru' : 'kk';
@@ -70,7 +72,7 @@ function createApp() {
 
   app.get('/api/config', wrap(async (req, res) => {
     const tariffs = await db.all('SELECT * FROM tariffs WHERE active ORDER BY sort');
-    res.json({ ai_enabled: ai.enabled(), payment_mode: config.paymentMode, appeal_days: config.appealDays, tariffs });
+    res.json({ ai_enabled: ai.enabled(), payment_mode: config.paymentMode, appeal_days: config.appealDays, sms_mock: config.smsMode === 'mock', phone_verification: config.requirePhoneVerification, tariffs });
   }));
 
   app.get('/api/circumstances', (req, res) => {
@@ -84,18 +86,52 @@ function createApp() {
   });
 
   // ---------- Авторизация ----------
+  // SMS код жіберу: purpose = register (тіркелу) | reset (құпиясөзді қалпына келтіру)
+  app.post('/api/auth/send-code', wrap(async (req, res) => {
+    const phone = auth.normalizePhone(req.body.phone);
+    const purpose = req.body.purpose === 'reset' ? 'reset' : 'register';
+    if (!phone) throw httpError(400, 'bad_phone');
+    const exists = await db.one('SELECT id FROM users WHERE phone=$1', [phone]);
+    if (purpose === 'register' && exists) throw httpError(409, 'phone_taken');
+    // Қалпына келтіруде нөмірдің тіркелгенін жарияламаймыз — жауап бірдей
+    if (purpose === 'reset' && !exists) return res.json({ ok: true });
+    const code = await auth.issueCode(phone, purpose);
+    const ru = langOf(req) === 'ru';
+    await sms.send(phone, ru ? `QORGAU AI: код подтверждения ${code}. Никому не сообщайте его.` : `QORGAU AI: растау коды ${code}. Оны ешкімге айтпаңыз.`);
+    res.json({ ok: true, ...(config.smsMode === 'mock' && !config.isProd ? { dev_code: code } : {}) });
+  }));
+
   app.post('/api/auth/register', wrap(async (req, res) => {
     const phone = auth.normalizePhone(req.body.phone);
     const password = String(req.body.password || '');
     if (!phone) throw httpError(400, 'bad_phone');
     if (password.length < 8) throw httpError(400, 'weak_password');
     if (await db.one('SELECT id FROM users WHERE phone=$1', [phone])) throw httpError(409, 'phone_taken');
+    const verified = await auth.checkCode(phone, 'register', req.body.code);
+    if (config.requirePhoneVerification && !verified) throw httpError(400, 'bad_code');
     const user = await db.one(
-      `INSERT INTO users (phone,password_hash,full_name,lang) VALUES ($1,$2,$3,$4) RETURNING id,phone,full_name,role,lang`,
-      [phone, auth.hashPassword(password), str(req.body.full_name, 120), langOf(req)],
+      `INSERT INTO users (phone,password_hash,full_name,lang,phone_verified) VALUES ($1,$2,$3,$4,$5) RETURNING id,phone,full_name,role,lang,notify`,
+      [phone, auth.hashPassword(password), str(req.body.full_name, 120), langOf(req), verified],
     );
     auth.setSessionCookie(res, await auth.createSession(user.id));
     res.status(201).json({ user });
+  }));
+
+  app.post('/api/auth/reset', wrap(async (req, res) => {
+    const phone = auth.normalizePhone(req.body.phone);
+    const password = String(req.body.password || '');
+    if (!phone) throw httpError(400, 'bad_phone');
+    if (password.length < 8) throw httpError(400, 'weak_password');
+    if (!(await auth.checkCode(phone, 'reset', req.body.code))) throw httpError(400, 'bad_code');
+    const u = await db.one(
+      `UPDATE users SET password_hash=$2, phone_verified=TRUE WHERE phone=$1 RETURNING id,phone,full_name,role,lang,notify,blocked`,
+      [phone, auth.hashPassword(password)],
+    );
+    if (!u) throw httpError(400, 'bad_code');
+    await db.q('DELETE FROM sessions WHERE user_id=$1', [u.id]);
+    if (u.blocked) throw httpError(403, 'blocked');
+    auth.setSessionCookie(res, await auth.createSession(u.id));
+    res.json({ user: u });
   }));
 
   app.post('/api/auth/login', wrap(async (req, res) => {
@@ -109,7 +145,7 @@ function createApp() {
     }
     if (u.blocked) throw httpError(403, 'blocked');
     auth.setSessionCookie(res, await auth.createSession(u.id));
-    res.json({ user: { id: u.id, phone: u.phone, full_name: u.full_name, role: u.role, lang: u.lang } });
+    res.json({ user: { id: u.id, phone: u.phone, full_name: u.full_name, role: u.role, lang: u.lang, notify: u.notify } });
   }));
 
   app.post('/api/auth/logout', wrap(async (req, res) => {
@@ -122,8 +158,9 @@ function createApp() {
 
   app.patch('/api/me', auth.requireUser, wrap(async (req, res) => {
     const user = await db.one(
-      `UPDATE users SET full_name=COALESCE($2,full_name), lang=COALESCE($3,lang) WHERE id=$1 RETURNING id,phone,full_name,role,lang`,
-      [req.user.id, req.body.full_name !== undefined ? str(req.body.full_name, 120) : null, ['kk', 'ru'].includes(req.body.lang) ? req.body.lang : null],
+      `UPDATE users SET full_name=COALESCE($2,full_name), lang=COALESCE($3,lang), notify=COALESCE($4,notify) WHERE id=$1 RETURNING id,phone,full_name,role,lang,notify`,
+      [req.user.id, req.body.full_name !== undefined ? str(req.body.full_name, 120) : null, ['kk', 'ru'].includes(req.body.lang) ? req.body.lang : null,
+        typeof req.body.notify === 'boolean' ? req.body.notify : null],
     );
     res.json({ user });
   }));
@@ -176,6 +213,7 @@ function createApp() {
         if (v) next.applicant[k] = v;
       }
       if (next.applicant.iin && !/^\d{12}$/.test(next.applicant.iin)) throw httpError(400, 'bad_iin');
+      if (next.applicant.recipient_type && !['official', 'court'].includes(next.applicant.recipient_type)) delete next.applicant.recipient_type;
     }
     if (b.complaint_lang !== undefined) next.complaint_lang = b.complaint_lang === 'ru' ? 'ru' : 'kk';
     const updated = await db.one(
@@ -250,7 +288,8 @@ function createApp() {
     const lang = langOf(req);
     const analysis = await analyzeCase(c, files, lang);
     const updated = await db.one(
-      `UPDATE cases SET analysis=$2, verdict=$3, deadline=$4, status='analyzed', updated_at=now() WHERE id=$1 RETURNING *`,
+      `UPDATE cases SET analysis=$2, verdict=$3, reminded_at=CASE WHEN deadline IS DISTINCT FROM $4::date THEN NULL ELSE reminded_at END,
+         deadline=$4, status='analyzed', updated_at=now() WHERE id=$1 RETURNING *`,
       [c.id, JSON.stringify(analysis), analysis.verdict, analysis.deadline?.deadline || null],
     );
     res.json({ ...updated, files: files.map(publicFile) });
@@ -263,7 +302,7 @@ function createApp() {
     if (c.verdict === 'no_grounds') throw httpError(409, 'no_grounds');
     const tariff = await db.one(`SELECT * FROM tariffs WHERE code='complaint' AND active`);
     if (!tariff) throw httpError(503, 'tariff_unavailable');
-    res.json(await payments.createPayment({ caseId: c.id, userId: req.user.id, tariff }));
+    res.json(await payments.createPayment({ caseId: c.id, userId: req.user.id, tariff, phone: req.user.phone, lang: langOf(req) }));
   }));
 
   app.get('/api/cases/:id/complaint', auth.requireUser, wrap(async (req, res) => {
@@ -295,8 +334,11 @@ function createApp() {
     res.send(await documents.toPdf(complaint));
   }));
 
-  // Төлем провайдерінің хабарламасы (нақты провайдер қосылғанда қолтаңбаны тексеру қажет)
-  app.post('/api/payments/webhook', (_req, res) => res.status(501).json({ error: 'not_configured' }));
+  // Freedom Pay нәтиже хабарламасы (қолтаңбасы тексеріледі)
+  app.post(payments.FP_RESULT_PATH, express.urlencoded({ extended: false, limit: '64kb' }), wrap(async (req, res) => {
+    const r = await payments.handleFreedomResult({ ...req.body });
+    res.status(r.status || 200).type('application/xml').send(r.xml);
+  }));
 
   // ---------- Әкімші панелі ----------
   const admin = express.Router();
@@ -373,6 +415,12 @@ function createApp() {
     if (b.source_url && !/^https:\/\//.test(b.source_url)) throw httpError(400, 'bad_url');
   };
 
+  admin.get('/laws/checklist.docx', wrap(async (_req, res) => {
+    const laws = await db.all('SELECT * FROM law_articles ORDER BY source, ref_key');
+    res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.set('Content-Disposition', 'attachment; filename="qorgau-zannama-tekseru.docx"');
+    res.send(await buildChecklist(laws, { appealDays: config.appealDays }));
+  }));
   admin.get('/laws', wrap(async (_req, res) => res.json(await db.all('SELECT * FROM law_articles ORDER BY source, ref_key'))));
   admin.post('/laws', wrap(async (req, res) => {
     checkLaw(req.body);

@@ -18,7 +18,8 @@ function citeText(c, lang) {
   return `${code ? code + ': ' : ''}«${c.title}»`;
 }
 
-function defaultRecipient(facts, lang) {
+function defaultRecipient(facts, lang, type = 'official') {
+  if (type === 'court') return lang === 'ru' ? 'В ________________ районный (городской) суд' : '________________ аудандық (қалалық) сотына';
   if (lang === 'ru') return facts.authority ? `Вышестоящему должностному лицу (руководителю) органа: ${facts.authority}` : 'Вышестоящему должностному лицу органа, вынесшего постановление';
   return facts.authority ? `${facts.authority} — жоғары тұрған лауазымды адамға (басшысына)` : 'Қаулы шығарған органның жоғары тұрған лауазымды адамына';
 }
@@ -31,6 +32,7 @@ function buildComplaint({ caseRow, analysis, files, lang, today = new Date() }) 
   const cites = new Map((analysis.citations || []).map((c) => [c.ref, c]));
   const grounds = (analysis.grounds || []).filter((g) => g.strength !== 'procedural');
   const expired = analysis.deadline?.expired;
+  const toCourt = a.recipient_type === 'court';
 
   const from = [
     `${ru ? 'Заявитель' : 'Өтініш беруші'}: ${a.full_name || '________________'}`,
@@ -78,7 +80,12 @@ function buildComplaint({ caseRow, analysis, files, lang, today = new Date() }) 
   requests.push(ru
     ? `Отменить постановление № ${f.decree_number || '____'} от ${ruDate(f.decree_date) || '____'} и прекратить производство по делу.`
     : `${ruDate(f.decree_date) || '____'} жылғы №${f.decree_number || '____'} қаулының күшін жоюды және іс бойынша іс жүргізуді тоқтатуды.`);
-  requests.push(ru ? 'Уведомить меня о результатах рассмотрения жалобы в письменной форме.' : 'Шағымды қарау нәтижесі туралы маған жазбаша хабарлауды.');
+  if (toCourt) {
+    requests.push(ru ? 'Рассмотреть жалобу с моим участием, известив меня о времени и месте судебного заседания.' : 'Шағымды менің қатысуыммен қарауды, сот отырысының уақыты мен орны туралы маған хабарлауды.');
+    requests.push(ru ? 'Истребовать у органа, вынесшего постановление, материалы дела об административном правонарушении (фото-, видеоматериалы, сведения о поверке средства фиксации).' : 'Қаулы шығарған органнан әкімшілік құқық бұзушылық туралы іс материалдарын (фото-, бейнематериалдар, тіркеу құралының салыстырып тексерілгені туралы мәліметтер) талап етуді.');
+  } else {
+    requests.push(ru ? 'Уведомить меня о результатах рассмотрения жалобы в письменной форме.' : 'Шағымды қарау нәтижесі туралы маған жазбаша хабарлауды.');
+  }
 
   const attachments = [ru ? 'Копия постановления (протокола)' : 'Қаулының (хаттаманың) көшірмесі'];
   for (const file of files.filter((x) => x.kind === 'evidence')) attachments.push(file.original_name);
@@ -87,17 +94,20 @@ function buildComplaint({ caseRow, analysis, files, lang, today = new Date() }) 
   const todayStr = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 
   return {
-    to: caseRow.applicant?.recipient || defaultRecipient(f, lang),
+    to: a.recipient || defaultRecipient(f, lang, a.recipient_type),
     from,
     title: ru ? 'ЖАЛОБА' : 'ШАҒЫМ',
     subtitle: ru ? 'на постановление по делу об административном правонарушении' : 'әкімшілік құқық бұзушылық туралы іс бойынша қаулыға',
+    recipientType: toCourt ? 'court' : 'official',
     paragraphs,
     groundsList,
     statementTitle: statement ? (ru ? 'Дополнительно поясняю:' : 'Қосымша түсіндіремін:') : '',
     statement,
-    requestIntro: ru
-      ? 'На основании изложенного, руководствуясь главой 43-1 КоАП РК, ПРОШУ:'
-      : 'Жоғарыда баяндалғанның негізінде, ҚР ӘҚБтК 43-1-тарауын басшылыққа ала отырып, СҰРАЙМЫН:',
+    requestIntro: toCourt
+      ? (ru ? 'На основании изложенного, руководствуясь нормами КоАП РК об обжаловании постановлений по делам об административных правонарушениях, ПРОШУ:'
+        : 'Жоғарыда баяндалғанның негізінде, ҚР ӘҚБтК-нің әкімшілік құқық бұзушылық туралы істер бойынша қаулыларды шағымдану туралы нормаларын басшылыққа ала отырып, СҰРАЙМЫН:')
+      : (ru ? 'На основании изложенного, руководствуясь главой 43-1 КоАП РК, ПРОШУ:'
+        : 'Жоғарыда баяндалғанның негізінде, ҚР ӘҚБтК 43-1-тарауын басшылыққа ала отырып, СҰРАЙМЫН:'),
     requests,
     attachmentsTitle: ru ? 'Приложения:' : 'Қосымшалар:',
     attachments,

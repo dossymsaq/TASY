@@ -53,7 +53,7 @@ async function loadUser(req, _res, next) {
     const token = readCookie(req, COOKIE) || (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || null;
     if (token) {
       req.user = await db.one(
-        `SELECT u.id,u.phone,u.full_name,u.role,u.lang,u.blocked FROM sessions s JOIN users u ON u.id=s.user_id
+        `SELECT u.id,u.phone,u.full_name,u.role,u.lang,u.blocked,u.notify,u.phone_verified FROM sessions s JOIN users u ON u.id=s.user_id
          WHERE s.token_hash=$1 AND s.expires_at>now()`,
         [sha256(token)],
       );
@@ -93,6 +93,39 @@ function recordFailure(key) {
   attempts.set(key, [...(attempts.get(key) || []), Date.now()]);
 }
 
+// ---------- SMS растау кодтары ----------
+const codeHash = (phone, code) => sha256(`${phone}:${code}`);
+
+// Бір нөмірге: минутына 1, сағатына 5 код
+async function issueCode(phone, purpose) {
+  const recent = await db.one(
+    `SELECT count(*) FILTER (WHERE created_at > now()-interval '60 seconds')::int AS minute,
+            count(*) FILTER (WHERE created_at > now()-interval '1 hour')::int AS hour
+     FROM sms_codes WHERE phone=$1`,
+    [phone],
+  );
+  if (recent.minute >= 1) throw Object.assign(new Error('code_too_soon'), { status: 429 });
+  if (recent.hour >= 5) throw Object.assign(new Error('too_many_attempts'), { status: 429 });
+  const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+  await db.q(`UPDATE sms_codes SET used=TRUE WHERE phone=$1 AND purpose=$2 AND NOT used`, [phone, purpose]);
+  await db.q(
+    `INSERT INTO sms_codes (phone,purpose,code_hash,expires_at) VALUES ($1,$2,$3,now()+interval '10 minutes')`,
+    [phone, purpose, codeHash(phone, code)],
+  );
+  return code;
+}
+
+async function checkCode(phone, purpose, code) {
+  const row = await db.one(
+    `SELECT * FROM sms_codes WHERE phone=$1 AND purpose=$2 AND NOT used AND expires_at>now() ORDER BY created_at DESC LIMIT 1`,
+    [phone, purpose],
+  );
+  if (!row || row.attempts >= 5) return false;
+  const ok = crypto.timingSafeEqual(Buffer.from(row.code_hash), Buffer.from(codeHash(phone, String(code || '').trim())));
+  await db.q(ok ? 'UPDATE sms_codes SET used=TRUE WHERE id=$1' : 'UPDATE sms_codes SET attempts=attempts+1 WHERE id=$1', [row.id]);
+  return ok;
+}
+
 async function ensureAdmin(log = console) {
   let phone = normalizePhone(config.adminPhone);
   let password = config.adminPassword;
@@ -103,12 +136,12 @@ async function ensureAdmin(log = console) {
   }
   const existing = await db.one('SELECT id FROM users WHERE phone=$1', [phone]);
   if (!existing) {
-    await db.q(`INSERT INTO users (phone,password_hash,full_name,role) VALUES ($1,$2,'Әкімші','admin')`, [phone, hashPassword(password)]);
+    await db.q(`INSERT INTO users (phone,password_hash,full_name,role,phone_verified) VALUES ($1,$2,'Әкімші','admin',TRUE)`, [phone, hashPassword(password)]);
     log.log(`[qorgau] Әкімші аккаунты жасалды: ${phone}`);
   }
 }
 
 module.exports = {
   COOKIE, normalizePhone, hashPassword, verifyPassword, createSession, setSessionCookie,
-  loadUser, requireUser, requireAdmin, destroySession, tooManyAttempts, recordFailure, ensureAdmin,
+  loadUser, requireUser, requireAdmin, destroySession, tooManyAttempts, recordFailure, ensureAdmin, issueCode, checkCode,
 };

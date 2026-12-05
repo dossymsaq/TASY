@@ -30,4 +30,23 @@ module.exports = {
   adminPassword: env.ADMIN_PASSWORD || '',
 
   sessionDays: 30,
+
+  // Сайттың сыртқы мекенжайы (SMS сілтемелері, төлем жүйесінің қайтару/хабарлама URL-дары)
+  publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, ''),
+
+  // SMS: mock (журналға жазу) немесе mobizon
+  smsMode: env.SMS_MODE || 'mock',
+  mobizonApiKey: env.MOBIZON_API_KEY || '',
+  mobizonSender: env.MOBIZON_SENDER || '',
+  // Телефонды SMS кодымен растау міндетті ме (тіркелу және құпиясөзді қалпына келтіру)
+  requirePhoneVerification: env.REQUIRE_PHONE_VERIFICATION !== 'false',
+
+  // Шағым мерзімі біткенге дейін неше күн қалғанда еске салу
+  reminderDaysBefore: Number(env.REMINDER_DAYS_BEFORE || 3),
+
+  // Freedom Pay (PAYMENT_MODE=freedompay)
+  freedomMerchantId: env.FREEDOM_MERCHANT_ID || '',
+  freedomSecret: env.FREEDOM_SECRET_KEY || '',
+  freedomApiUrl: (env.FREEDOM_API_URL || 'https://api.freedompay.kz').replace(/\/$/, ''),
+  freedomTestMode: env.FREEDOM_TEST_MODE === '1',
 };

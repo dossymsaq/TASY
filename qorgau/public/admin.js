@@ -124,7 +124,7 @@ async function laws() {
   const list = await api('GET', '/api/admin/laws');
   view.innerHTML = `
     <div class="notice">ЖИ тек осы базадағы нормаларға сілтеме жасай алады. «Тексерілді» белгісін норманың мәтіні мен редакциясын adilet.zan.kz сайтында салыстырғаннан кейін ғана қойыңыз. Күшін жойған нормаға «Күшін жойған күні» көрсетіңіз — ол талдауға қосылмайды.</div>
-    <div class="btn-row" style="margin-bottom:12px"><button class="btn btn-primary" id="add">+ Норма қосу</button></div>
+    <div class="btn-row" style="margin-bottom:12px"><button class="btn btn-primary" id="add">+ Норма қосу</button><a class="btn btn-light" href="/api/admin/laws/checklist.docx">Заңгерге тексеру парағы (Word)</a></div>
     <div class="panel"><div class="tbl-wrap"><table class="tbl">
       <tr><th>Кілт</th><th>Дереккөз</th><th>Бап</th><th>Атауы</th><th>Редакция</th><th>Күйі</th><th></th></tr>
       ${list.map((l) => `<tr>

@@ -127,6 +127,25 @@ CREATE TABLE IF NOT EXISTS payments (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   paid_at      TIMESTAMPTZ
 );
+
+-- SMS растау кодтары (тек хэші сақталады)
+CREATE TABLE IF NOT EXISTS sms_codes (
+  id         SERIAL PRIMARY KEY,
+  phone      TEXT NOT NULL,
+  purpose    TEXT NOT NULL CHECK (purpose IN ('register','reset')),
+  code_hash  TEXT NOT NULL,
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  used       BOOLEAN NOT NULL DEFAULT FALSE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS sms_codes_phone_idx ON sms_codes(phone, purpose, created_at DESC);
+
+-- Кейінгі нұсқаларда қосылған бағандар
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_verified BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notify BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS redirect_url TEXT;
 `;
 
 async function migrate() {
