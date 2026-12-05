@@ -1,0 +1,11 @@
+# Caddy автоматты түрде Let's Encrypt HTTPS сертификатын алады және жаңартады.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy app:3000
+}

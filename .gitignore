@@ -6,3 +6,4 @@ mobile/ios/
 mobile/android/
 qorgau/server/storage/
 qorgau/.env
+qorgau/backups/
