@@ -3,7 +3,7 @@ const CONFIG = {
   // WhatsApp нөмірі: тек цифрлар, 7-ден басталады (мысалы 77011234567)
   WA_NUMBER: "70000000000",
   // Kaspi төлем сілтемесі (Kaspi Pay / Kaspi QR сілтемесі)
-  KASPI_LINK: "https://kaspi.kz/pay/",
+  KASPI_LINK: "https://pay.kaspi.kz/pay/i4loqjrw",
   // Пакеттер мен бағалар (₸)
   PLANS: {
     base:   { name: "КІТАП",             price: "7 990 ₸"  },
