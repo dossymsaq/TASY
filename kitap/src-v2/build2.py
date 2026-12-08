@@ -8,8 +8,8 @@ LINKS = {
     "bagban": "https://example.com/otinish-bagbandyq.docx",
     "sayazhay": "https://example.com/otinish-sayazhay.docx",
     "shagym": "https://example.com/shagym.docx",
-    "kzjer": "https://example.com/kzjer",
-    "arch": "https://example.com/architector",
+    "kzjer": "https://kz-jer-land-scout.dosym-sakybelov.chatgpt.site",
+    "arch": "https://architektorr-kz.dosym-sakybelov.chatgpt.site",
     "wa": "https://wa.me/70000000000",
 }
 WA_TEXT = "+7 (___) ___-__-__"
