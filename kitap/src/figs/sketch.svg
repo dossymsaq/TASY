@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+<rect width="560" height="300" fill="#fff"/>
+<g stroke="#E8E2D6" stroke-width=".6"><path d="M0 30 H560 M0 60 H560 M0 90 H560 M0 120 H560 M0 150 H560 M0 180 H560 M0 210 H560 M0 240 H560 M0 270 H560"/><path d="M40 0 V300 M80 0 V300 M120 0 V300 M160 0 V300 M200 0 V300 M240 0 V300 M280 0 V300 M320 0 V300 M360 0 V300 M400 0 V300 M440 0 V300 M480 0 V300 M520 0 V300"/></g>
+<rect x="0" y="238" width="560" height="34" fill="#EFEAE0"/>
+<text x="20" y="259" font-family="Inter" font-size="9" fill="#6E716A" letter-spacing="2">КӨШЕ</text>
+<g fill="none" stroke="#0F2A20" stroke-opacity=".55" stroke-width="1"><rect x="60" y="70" width="140" height="160"/><rect x="370" y="70" width="140" height="160"/><rect x="200" y="20" width="170" height="50"/></g>
+<g font-family="Inter" font-size="8" fill="#6E716A"><text x="72" y="150">03-045-112-019</text><text x="382" y="150">03-045-112-021</text><text x="236" y="48">03-045-112-017</text></g>
+<rect x="200" y="70" width="170" height="160" fill="#A8834A" fill-opacity=".1" stroke="#A8834A" stroke-width="2.4"/>
+<g fill="#A8834A"><circle cx="200" cy="70" r="4"/><circle cx="370" cy="70" r="4"/><circle cx="370" cy="230" r="4"/><circle cx="200" cy="230" r="4"/></g>
+<g font-family="Inter" font-size="8" fill="#A8834A"><text x="186" y="64">т.1</text><text x="374" y="64">т.2</text><text x="374" y="244">т.3</text><text x="182" y="244">т.4</text></g>
+<g stroke="#0F2A20" stroke-width=".8"><path d="M200 86 H370 M200 82 V90 M370 82 V90"/><path d="M216 70 V230 M212 70 H220 M212 230 H220"/></g>
+<text x="270" y="100" font-family="Inter" font-size="9" fill="#0F2A20">17 м</text>
+<text x="222" y="155" font-family="Inter" font-size="9" fill="#0F2A20">15 м</text>
+<text x="285" y="150" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" font-weight="600" fill="#0F2A20">0,25 га</text>
+<text x="285" y="170" text-anchor="middle" font-family="Inter" font-size="8" fill="#6E716A" letter-spacing="1.5">ЖҚШ · ҮЙ ІРГЕСІНДЕГІ</text>
+</svg>

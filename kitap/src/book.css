@@ -1,0 +1,243 @@
+:root {
+  --deep: #0F2A20;
+  --gold: #A8834A;
+  --gold-l: #C9AA72;
+  --paper: #F7F4EE;
+  --paper-2: #EFEAE0;
+  --ink: #1C201D;
+  --muted: #6E716A;
+  --rule: #D6CDBB;
+  --wine: #7A3B2E;
+}
+
+/* ---------- PAGES ---------- */
+@page {
+  size: 148mm 210mm;
+  margin: 21mm 15mm 19mm 17mm;
+  background: #F7F4EE;
+  @top-left { content: string(chapno); font-family: "Inter"; font-size: 5.8pt; letter-spacing: .26em; text-transform: uppercase; color: #6E716A; vertical-align: bottom; padding-bottom: 3mm; border-bottom: .4pt solid #D6CDBB; }
+  @top-right { content: string(chap); font-family: "Inter"; font-size: 5.8pt; letter-spacing: .2em; text-transform: uppercase; color: #6E716A; vertical-align: bottom; padding-bottom: 3mm; border-bottom: .4pt solid #D6CDBB; }
+  @bottom-left { content: "Кезексіз әрі тегін"; font-family: "Inter"; font-size: 5.8pt; letter-spacing: .26em; text-transform: uppercase; color: #6E716A; vertical-align: top; padding-top: 6mm; }
+  @bottom-center { content: "© kz_jer"; font-family: "Inter"; font-size: 5.6pt; letter-spacing: .22em; color: #8B8E86; vertical-align: top; padding-top: 6.3mm; }
+  @bottom-right { content: counter(page); font-family: "Cormorant Garamond"; font-weight: 600; font-size: 11pt; color: #A8834A; vertical-align: top; padding-top: 5mm; }
+}
+@page front {
+  @top-left { content: none; border: 0; }
+  @top-right { content: none; border: 0; }
+  @bottom-left { content: none; }
+}
+@page dark {
+  margin: 0;
+  background: #0F2A20;
+  @top-left { content: none; border: 0; }
+  @top-right { content: none; border: 0; }
+  @bottom-left { content: none; }
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
+@page chapter:first {
+  @top-left { content: none; border: 0; }
+  @top-right { content: none; border: 0; }
+}
+
+* { box-sizing: border-box; }
+html { font-variant-numeric: lining-nums; }
+body { font-family: "PT Serif", serif; color: var(--ink); font-size: 8.9pt; line-height: 1.5; hyphens: auto; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cap { font-family: "Inter", sans-serif; font-size: 6.2pt; letter-spacing: .28em; text-transform: uppercase; font-weight: 500; }
+p { margin: 0 0 2.3mm; text-align: justify; orphans: 2; widows: 2; }
+b, strong { font-weight: 700; color: var(--deep); }
+a { color: inherit; text-decoration: none; }
+h2 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 15.5pt; line-height: 1.1; color: var(--deep); margin: 5.5mm 0 2.2mm; break-after: avoid; }
+h3 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 12.5pt; line-height: 1.15; color: var(--deep); margin: 4.5mm 0 1.6mm; break-after: avoid; }
+h4 { font-family: "Inter"; font-size: 6.4pt; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin: 4mm 0 1.4mm; break-after: avoid; }
+ul, ol { margin: 0 0 2.6mm; padding-left: 5mm; }
+li { margin-bottom: .9mm; }
+ul li::marker { color: var(--gold); }
+ol li::marker { color: var(--gold); font-family: "Inter"; font-size: 7pt; font-weight: 600; }
+hr { border: 0; border-top: .4pt solid var(--rule); margin: 5mm 0; }
+code, pre { font-family: "Inter"; }
+
+/* ---------- COVER ---------- */
+.cover { page: dark; height: 210mm; position: relative; overflow: hidden; color: var(--paper); break-after: page; }
+.frame { position: absolute; inset: 7mm; border: .5pt solid rgba(201,170,114,.55); }
+.frame::after { content: ""; position: absolute; inset: 1.4mm; border: .3pt solid rgba(201,170,114,.3); }
+.cover svg.topo { position: absolute; left: 0; bottom: 46mm; width: 148mm; height: 72mm; }
+.cover .kick { position: absolute; top: 20mm; left: 0; right: 0; text-align: center; color: var(--gold-l); }
+.cover .orn { position: absolute; top: 27mm; left: 59mm; width: 30mm; }
+.cover h1 { position: absolute; top: 36mm; left: 13mm; right: 13mm; margin: 0; text-align: center; font-family: "Cormorant Garamond"; font-weight: 500; font-size: 30pt; line-height: 1.02; color: #F3EEE3; }
+.cover h1 i { font-style: italic; font-weight: 600; color: var(--gold-l); }
+.cover .sub { position: absolute; top: 72mm; left: 24mm; right: 24mm; text-align: center; font-size: 8.4pt; line-height: 1.55; color: #B9C4BD; font-style: italic; }
+.cover .bonusline { position: absolute; bottom: 36mm; left: 0; right: 0; text-align: center; color: #D9CDB3; font-size: 5.9pt; }
+.cover .bottom { position: absolute; bottom: 17mm; left: 15mm; right: 15mm; text-align: center; }
+.cover .bottom .rule { width: 18mm; height: .5pt; background: var(--gold-l); margin: 0 auto 3.5mm; }
+.cover .author { font-family: "Cormorant Garamond"; font-size: 14pt; font-weight: 600; letter-spacing: .1em; color: #F3EEE3; }
+.cover .role { color: var(--gold-l); margin-top: 1.2mm; }
+.cover .copy { position: absolute; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: "Inter"; font-size: 5.6pt; letter-spacing: .22em; color: rgba(201,170,114,.6); }
+
+/* ---------- COPYRIGHT / FRONT ---------- */
+.front { page: front; break-after: page; }
+.copyright { height: 170mm; display: flex; flex-direction: column; justify-content: flex-end; font-size: 7.6pt; color: var(--muted); line-height: 1.6; }
+.copyright p { text-align: left; margin-bottom: 2mm; }
+.copyright .t { font-family: "Cormorant Garamond"; font-size: 13pt; font-weight: 600; color: var(--deep); margin-bottom: 1mm; }
+.copyright .c { font-family: "Inter"; font-size: 6.6pt; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin: 4mm 0 2mm; }
+
+/* ---------- TOC ---------- */
+.toc h1 { font-family: "Cormorant Garamond"; font-weight: 500; font-size: 26pt; color: var(--deep); line-height: 1; margin: 0; }
+.toc .lede { color: var(--gold); margin: 1.5mm 0 3mm; }
+.toc .part { color: var(--gold); margin: 2.4mm 0 .4mm; }
+.toc .row { display: flex; align-items: baseline; gap: 2.5mm; padding: 0; font-size: 8.2pt; line-height: 1.45; }
+.toc .row .n { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 10pt; color: var(--gold); width: 6mm; flex: none; }
+.toc .row .d { flex: 1; border-bottom: .4pt dotted #B3AA97; transform: translateY(-.9mm); }
+.toc .row a::after { content: target-counter(attr(href), page); font-family: "Cormorant Garamond"; font-weight: 600; font-size: 10pt; color: var(--deep); }
+.toc .row.key .t { font-weight: 700; color: var(--deep); }
+
+/* ---------- PART ---------- */
+.partpage { page: dark; height: 210mm; position: relative; overflow: hidden; color: var(--paper); break-before: page; break-after: page; }
+.partpage svg.topo { position: absolute; inset: 0; width: 148mm; height: 210mm; }
+.partpage .roman { position: absolute; top: 28mm; left: 0; right: 0; text-align: center; font-family: "Cormorant Garamond"; font-weight: 300; font-size: 92pt; line-height: 1; color: var(--gold-l); }
+.partpage .lab { position: absolute; top: 66mm; left: 0; right: 0; text-align: center; color: var(--gold-l); }
+.partpage h1 { position: absolute; top: 74mm; left: 18mm; right: 18mm; margin: 0; text-align: center; font-family: "Cormorant Garamond"; font-weight: 500; font-size: 24pt; line-height: 1.08; color: #F3EEE3; }
+.partpage .list { position: absolute; top: 108mm; left: 28mm; right: 28mm; }
+.partpage .list div { display: flex; gap: 4mm; padding: 1.8mm 0; border-bottom: .3pt solid rgba(201,170,114,.3); font-size: 8.8pt; color: #D7DDD8; }
+.partpage .list span { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 11pt; color: var(--gold-l); width: 7mm; }
+.partpage .copy { position: absolute; bottom: 9.3mm; left: 0; right: 0; text-align: center; font-family: "Inter"; font-size: 5.6pt; letter-spacing: .22em; color: rgba(201,170,114,.6); }
+
+/* ---------- CHAPTER ---------- */
+.chapter { page: chapter; break-before: page; }
+.chhead { position: relative; margin-bottom: 6mm; }
+.chhead .plate { height: 40mm; background: var(--paper-2); border: .4pt solid var(--rule); position: relative; overflow: hidden; }
+.chhead .plate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chhead .num { position: absolute; top: 30mm; left: 0; width: 21mm; height: 21mm; background: var(--deep); color: var(--gold-l); display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond"; font-weight: 500; font-size: 26pt; }
+.chhead .lab { margin: 12mm 0 1.2mm; color: var(--gold); }
+.chhead h1 { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 21pt; line-height: 1.05; color: var(--deep); margin: 0 0 3.5mm; }
+.chhead .chtitle { string-set: chap content(text); display: none; }
+.chhead .chno { string-set: chapno content(text); display: none; }
+.chhead .lead { font-size: 9.4pt; line-height: 1.6; margin: 0; text-align: left; }
+.chhead .lead::first-letter { font-family: "Cormorant Garamond"; font-weight: 600; float: left; font-size: 33pt; line-height: .8; padding: 1.2mm 1.8mm 0 0; color: var(--gold); }
+.chhead .learn { margin-top: 4mm; border-top: .5pt solid var(--gold); padding-top: 2.4mm; }
+.chhead .learn .cap { color: var(--muted); margin-bottom: 1.4mm; }
+.chhead .learn ol { list-style: none; columns: 2; column-gap: 6mm; counter-reset: l; font-size: 8pt; padding: 0; margin: 0; }
+.chhead .learn li { counter-increment: l; padding-left: 5mm; position: relative; margin-bottom: .7mm; break-inside: avoid; }
+.chhead .learn li::before { content: counter(l, decimal-leading-zero); position: absolute; left: 0; font-family: "Inter"; font-size: 6pt; color: var(--gold); top: .7mm; font-weight: 600; }
+
+/* ---------- BLOCKS ---------- */
+.note { margin: 3.5mm 0; padding: 0 0 0 4mm; border-left: 1.2pt solid var(--gold); break-inside: avoid; }
+.note::before { content: attr(title); display: block; font-family: "Inter"; font-size: 6.2pt; letter-spacing: .28em; text-transform: uppercase; font-weight: 500; color: var(--gold); margin-bottom: .8mm; }
+.note p, .note li { font-size: 8.7pt; }
+.note p:last-child, .note ul:last-child, .note ol:last-child { margin-bottom: 0; }
+.note.warn { border-left-color: var(--wine); }
+.note.warn::before { color: var(--wine); }
+.law { margin: 3.5mm 0; background: var(--deep); color: #E9E6DE; padding: 3.6mm 4.5mm; position: relative; break-inside: avoid; }
+.law::before { content: attr(title); display: block; font-family: "Inter"; font-size: 6.2pt; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-l); margin-bottom: 1mm; }
+.law::after { content: attr(data-art); position: absolute; right: 4mm; top: 2mm; font-family: "Cormorant Garamond"; font-size: 24pt; font-weight: 300; color: rgba(201,170,114,.45); line-height: 1; }
+.law p, .law li { font-size: 8.7pt; text-align: left; }
+.law p:last-child, .law ul:last-child { margin-bottom: 0; }
+.law b, .law strong { color: #fff; }
+.quote { margin: 5mm 0 3mm; padding: 4mm 0 3mm; border-top: .4pt solid var(--rule); border-bottom: .4pt solid var(--rule); text-align: center; break-inside: avoid; }
+.quote::before { content: "“"; font-family: "Cormorant Garamond"; font-size: 40pt; line-height: .5; color: var(--gold); display: block; height: 6mm; }
+.quote p { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 600; font-size: 12.5pt; line-height: 1.3; color: var(--deep); text-align: center; padding: 0 4mm; margin: 0; }
+.quote::after { content: "Автордың тәжірибесінен"; display: block; margin-top: 2.5mm; font-family: "Inter"; font-size: 6.2pt; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+.check ul { list-style: none; padding: 0; counter-reset: c; margin: 1mm 0 3mm; }
+.check li { display: grid; grid-template-columns: 6mm 1fr 4mm; gap: 2mm; align-items: center; padding: 1.4mm 0; margin: 0; border-bottom: .3pt solid var(--rule); font-size: 8.6pt; counter-increment: c; break-inside: avoid; }
+.check li::before { content: counter(c, decimal-leading-zero); font-family: "Inter"; font-size: 6.2pt; color: var(--gold); font-weight: 600; }
+.check li::after { content: ""; width: 3.2mm; height: 3.2mm; border: .6pt solid var(--deep); }
+.flow { margin: 3mm 0 4mm; break-inside: avoid; }
+.flow .s { border: .4pt solid var(--rule); background: #fff; padding: 2mm 3mm; font-size: 8.4pt; display: flex; gap: 3mm; align-items: baseline; }
+.flow .s span { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 12pt; color: var(--gold); width: 5mm; }
+.flow .a { height: 4mm; width: .5pt; background: var(--gold); margin-left: 6mm; }
+.flow .s.end { background: var(--deep); color: #F3EEE3; border-color: var(--deep); }
+.flow .s.end span { color: var(--gold-l); }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 3mm 0 4.5mm; position: relative; break-inside: avoid; }
+.steps::before { content: ""; position: absolute; top: 4.2mm; left: 10%; right: 10%; height: .4pt; background: var(--gold); }
+.steps .st { text-align: center; position: relative; }
+.steps .c { width: 8.4mm; height: 8.4mm; border-radius: 50%; border: .6pt solid var(--gold); background: var(--paper); margin: 0 auto 1.8mm; display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond"; font-weight: 600; font-size: 12pt; color: var(--deep); }
+.steps .t { font-family: "Inter"; font-size: 6.1pt; line-height: 1.3; }
+.bonus { border: .5pt solid var(--gold); padding: 4.5mm 5mm; margin: 2mm 0 5mm; position: relative; background: #fff; break-inside: avoid; }
+.bonus::before { content: ""; position: absolute; inset: 1.2mm; border: .3pt solid rgba(168,131,74,.35); }
+.bonus .cap { color: var(--gold); text-align: center; }
+.bonus .ttl { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 15pt; color: var(--deep); text-align: center; margin: 1mm 0 3mm; }
+.bonus .tools { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 4mm; }
+.bonus .sep { background: var(--rule); }
+.bonus .tool { text-align: center; font-size: 7.8pt; color: var(--muted); }
+.bonus .tool b { display: block; font-family: "Inter"; letter-spacing: .18em; font-size: 8pt; color: var(--deep); margin-bottom: .8mm; }
+.bonus ol { font-size: 8pt; margin: 3.5mm 0 0; position: relative; }
+.bonus .how { text-align: center; font-size: 7.4pt; font-style: italic; color: var(--muted); margin-top: 2.5mm; position: relative; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 7.9pt; margin: 2.5mm 0 3.5mm; line-height: 1.42; }
+thead { display: table-header-group; }
+th { font-family: "Inter"; font-size: 5.9pt; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--gold); text-align: left; padding: 0 2mm 1.6mm 0; border-bottom: .8pt solid var(--deep); vertical-align: bottom; }
+td { padding: 1.5mm 2mm 1.5mm 0; border-bottom: .3pt solid var(--rule); vertical-align: top; }
+td:first-child { color: var(--deep); font-weight: 700; }
+tr { break-inside: avoid; }
+
+/* figures */
+figure { margin: 3mm 0 4mm; break-inside: avoid; }
+figure .img { border: .4pt solid var(--rule); padding: 1.5mm; background: #fff; }
+figure img, figure svg { display: block; width: 100%; }
+figcaption { font-size: 7.3pt; color: var(--muted); margin-top: 1.6mm; font-style: italic; }
+figcaption b { font-style: normal; font-family: "Inter"; font-size: 6pt; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-right: 1.5mm; }
+
+/* template (letters) */
+.letter { border: .4pt solid var(--rule); background: #fff; padding: 4mm 5mm 3.5mm; font-size: 7pt; line-height: 1.36; margin: 1.5mm 0; break-inside: avoid; }
+.letter.long { break-inside: auto; }
+.appendix .apphead + p { margin-bottom: 1mm; }
+.appendix h3.newp { break-before: page; margin-top: 0; }
+.letter .to { margin-left: 46%; margin-bottom: 2.5mm; }
+.letter .to div { border-bottom: .3pt solid #bbb; min-height: 3.6mm; margin-bottom: .4mm; }
+.letter .to small { display: block; text-align: center; font-size: 6pt; color: var(--muted); font-style: italic; margin-top: -.4mm; }
+.letter h5 { text-align: center; font-family: "Cormorant Garamond"; font-size: 12pt; font-weight: 600; letter-spacing: .25em; margin: 1mm 0 2mm; color: var(--deep); }
+.letter p { text-indent: 6mm; text-align: justify; margin-bottom: 1.2mm; }
+.letter .li { padding-left: 6mm; margin-bottom: 1mm; }
+.letter .sig { display: flex; justify-content: space-between; margin-top: 3mm; }
+.letter .fill { display: inline-block; border-bottom: .3pt solid #999; min-width: 22mm; }
+.letter .fill.w { min-width: 40mm; }
+
+/* summary */
+.summary { margin-top: 5mm; background: var(--deep); color: #E4E6E0; padding: 5.5mm 6mm 4.5mm; break-inside: avoid; position: relative; }
+.summary .cap { color: var(--gold-l); }
+.summary .h { font-family: "Cormorant Garamond"; font-weight: 500; font-size: 15pt; color: #F3EEE3; margin: 1mm 0 3mm; }
+.summary .it { display: grid; grid-template-columns: 9mm 1fr; padding: 1.7mm 0; border-top: .3pt solid rgba(201,170,114,.3); font-size: 8.3pt; line-height: 1.45; }
+.summary .it span { font-family: "Cormorant Garamond"; font-size: 13pt; font-weight: 500; color: var(--gold-l); line-height: 1; }
+.summary b, .summary strong { color: #fff; }
+.summary .next { margin-top: 3mm; padding-top: 2.5mm; border-top: .5pt solid var(--gold-l); display: flex; justify-content: space-between; align-items: baseline; }
+.summary .next .t { font-family: "Cormorant Garamond"; font-size: 12pt; font-weight: 600; color: #F3EEE3; }
+
+/* faq */
+.faq h3 { font-size: 11.5pt; margin-top: 4mm; }
+.faq h3 .q { font-family: "Inter"; font-size: 6.4pt; color: var(--gold); letter-spacing: .2em; margin-right: 2mm; vertical-align: 1.2pt; }
+
+/* case card */
+.case { border: .4pt solid var(--rule); background: #fff; padding: 4mm 4.5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.case .cap { color: var(--gold); }
+.case .h { font-family: "Cormorant Garamond"; font-size: 13pt; font-weight: 600; color: var(--deep); margin: .6mm 0 2mm; }
+.case dl { display: grid; grid-template-columns: 30mm 1fr; gap: 1mm 3mm; margin: 0; font-size: 8.1pt; }
+.case dt { font-family: "Inter"; font-size: 6pt; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding-top: .8mm; }
+.case dd { margin: 0; border-bottom: .3pt solid var(--rule); min-height: 5mm; }
+
+/* closing */
+.closing { page: dark; height: 210mm; position: relative; overflow: hidden; color: var(--paper); break-before: page; }
+.closing svg.topo { position: absolute; left: 0; bottom: 0; width: 148mm; height: 110mm; }
+.closing .box { position: absolute; top: 38mm; left: 20mm; right: 20mm; text-align: center; }
+.closing .box .cap { color: var(--gold-l); }
+.closing .box .h { font-family: "Cormorant Garamond"; font-size: 24pt; font-weight: 500; color: #F3EEE3; line-height: 1.1; margin: 4mm 0 5mm; }
+.closing .box p { text-align: center; color: #C9D1CB; font-size: 8.8pt; }
+.closing .box .name { font-family: "Cormorant Garamond"; font-size: 14pt; font-weight: 600; letter-spacing: .1em; color: #F3EEE3; margin-top: 7mm; }
+.closing .copy { position: absolute; bottom: 9.3mm; left: 0; right: 0; text-align: center; font-family: "Inter"; font-size: 5.6pt; letter-spacing: .22em; color: rgba(201,170,114,.6); }
+
+/* watermark (injected after pagination) */
+.wm { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-38deg); font-family: "Inter", sans-serif; font-weight: 600; font-size: 62pt; letter-spacing: .06em; color: rgba(15,42,32,.05); white-space: nowrap; pointer-events: none; z-index: 50; }
+.wm.dark { color: rgba(201,170,114,.075); }
+
+/* appendix & preface */
+.appendix { break-before: page; page: chapter; }
+.apphead { border-bottom: .5pt solid var(--gold); padding-bottom: 3mm; margin-bottom: 4mm; }
+.apphead .cap { color: var(--gold); }
+.apptitle { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 20pt; line-height: 1.05; color: var(--deep); margin: 1mm 0 0; string-set: chap content(text), chapno "Қосымша"; }
+.appendix .letter { break-inside: avoid; }
+.preface { break-before: page; page: front; }
+.preface h1 { font-family: "Cormorant Garamond"; font-weight: 500; font-size: 26pt; color: var(--deep); margin: 0 0 1mm; }
+.preface .cap.l { color: var(--gold); margin-bottom: 6mm; }
+.preface > p:first-of-type { font-family: "Cormorant Garamond"; font-size: 13pt; font-style: italic; font-weight: 600; color: var(--deep); }
+.preface .sign { margin-top: 6mm; text-align: right; font-family: "Cormorant Garamond"; font-size: 13pt; font-weight: 600; color: var(--deep); letter-spacing: .06em; }
+.preface .sign .cap { display: block; color: var(--gold); margin-top: .5mm; }

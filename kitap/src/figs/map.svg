@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280">
+<rect width="560" height="280" fill="#F3EFE6"/>
+<g fill="none" stroke="#C9BFA9" stroke-width="10"><path d="M-10 118 L570 104"/><path d="M196 -10 L188 290"/><path d="M402 -10 L414 290"/></g>
+<g fill="#E3EBE3" stroke="#0F2A20" stroke-width=".9" stroke-opacity=".6">
+<rect x="30" y="16" width="70" height="44"/><rect x="100" y="16" width="70" height="44"/><rect x="30" y="60" width="70" height="36"/>
+<rect x="214" y="16" width="60" height="44"/><rect x="274" y="16" width="60" height="44"/><rect x="334" y="16" width="56" height="44"/>
+<rect x="30" y="132" width="70" height="46"/><rect x="100" y="132" width="70" height="46"/>
+<rect x="214" y="132" width="60" height="46"/><rect x="334" y="132" width="56" height="46"/><rect x="214" y="178" width="60" height="40"/>
+<rect x="430" y="16" width="70" height="48"/><rect x="430" y="132" width="70" height="52"/><rect x="30" y="220" width="70" height="46"/>
+</g>
+<g font-family="Inter" font-size="7" fill="#0F2A20" fill-opacity=".6"><text x="218" y="146">03-045-112-019</text><text x="338" y="146">03-045-112-021</text><text x="34" y="30">03-045-112-004</text></g>
+<rect x="274" y="132" width="60" height="46" fill="#A8834A" fill-opacity=".18" stroke="#A8834A" stroke-width="2"/>
+<g stroke="#A8834A" stroke-width=".8"><path d="M280 178 L314 132"/><path d="M292 178 L326 132"/><path d="M304 178 L334 138"/><path d="M274 172 L304 132"/><path d="M316 178 L334 154"/></g>
+<path d="M334 178 L372 214 L480 214" stroke="#A8834A" stroke-width=".9" fill="none"/><circle cx="334" cy="178" r="2.6" fill="#A8834A"/>
+<text x="376" y="228" font-family="Inter" font-size="8" fill="#A8834A" letter-spacing="1.6">БОС ТЕЛІМ</text>
+<g transform="translate(520 245)" stroke="#0F2A20" stroke-opacity=".6" fill="none"><circle r="12" stroke-width=".7"/><path d="M0 -10 L4 4 L0 1 L-4 4Z" fill="#0F2A20" fill-opacity=".6"/></g>
+</svg>
