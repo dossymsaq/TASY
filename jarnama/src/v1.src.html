@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="kk"><head><!--HEAD-->
+<style>
+#queue { position: absolute; left: 0; right: 0; top: 880px; height: 420px; overflow: hidden; }
+#queue .row { position: absolute; left: 0; height: 140px; display: flex; gap: 34px; }
+.pp { width: 70px; height: 140px; position: relative; flex: none; }
+.pp::before { content: ""; position: absolute; left: 17px; top: 0; width: 36px; height: 36px; border-radius: 50%; background: #3A5148; }
+.pp::after { content: ""; position: absolute; left: 5px; top: 44px; width: 60px; height: 96px; border-radius: 30px 30px 10px 10px; background: #2B3F37; }
+.pp.me::before { background: var(--red); } .pp.me::after { background: #A33A2E; }
+#q10 { position: absolute; top: 330px; left: 0; right: 0; text-align: center; font-size: 200px; color: #fff; }
+#q10 b { color: var(--red); }
+#qnum { position: absolute; top: 640px; left: 0; right: 0; text-align: center; font-size: 46px; font-weight: 800; color: var(--mut); letter-spacing: .06em; }
+#qnum span { color: #fff; }
+#strike { position: absolute; left: 40px; top: 1090px; height: 18px; background: var(--lime); border-radius: 9px; transform-origin: left center; transform: rotate(-8deg); }
+#mapwrap { position: absolute; inset: 0; }
+#map { position: absolute; left: -60px; top: 300px; width: 1200px; height: 1500px; }
+#num25 { position: absolute; top: 280px; left: 0; right: 0; text-align: center; }
+#num25 .n { font-size: 300px; font-weight: 900; line-height: .85; letter-spacing: -.05em; color: var(--lime); }
+#num25 .u { font-size: 76px; font-weight: 900; letter-spacing: .02em; margin-top: 4px; }
+#chips { position: absolute; top: 700px; left: 0; right: 0; display: flex; justify-content: center; gap: 30px; }
+#chips .stamp { font-size: 70px; background: rgba(12,21,18,.9); }
+#law { position: absolute; top: 1120px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+#book3 { position: absolute; left: 50%; top: 250px; width: 430px; height: 610px; margin-left: -215px; perspective: 1600px; }
+#book3 .inner { position: absolute; inset: 0; transform-style: preserve-3d; }
+#book3 img { width: 100%; height: 100%; border-radius: 6px 12px 12px 6px; box-shadow: 24px 30px 70px rgba(0,0,0,.6), 0 0 0 2px rgba(200,240,49,.35); }
+#list { position: absolute; top: 920px; left: 110px; right: 80px; }
+#list div { display: flex; align-items: center; gap: 26px; font-size: 46px; font-weight: 800; height: 92px; }
+#list i { flex: none; width: 60px; height: 60px; border-radius: 14px; background: var(--lime); color: var(--bg); font-style: normal; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; }
+</style></head><body>
+<div class="layer" id="bgl"><div class="grid" id="grid"></div></div>
+<div class="layer" id="sA">
+  <div id="q10" class="big"><b>10</b> ЖЫЛ?</div>
+  <div id="qnum">КЕЗЕКТЕГІ НӨМІРІҢІЗ: <span>№4 287</span></div>
+  <div id="queue"></div>
+  <div id="strike"></div>
+</div>
+<div class="layer" id="sB">
+  <div id="mapwrap"><svg id="map" viewBox="0 0 1200 1500"></svg></div>
+  <div id="num25"><div class="n">25</div><div class="u">СОТЫҚ ЖЕР</div></div>
+  <div id="chips"><span class="stamp" id="c1">Кезексіз</span><span class="stamp" id="c2">Тегін</span></div>
+  <div id="law"><span class="chip fill">Жер кодексі · 50-бап</span></div>
+</div>
+<div class="layer" id="sC">
+  <div id="book3"><div class="inner" id="b3in"><img src="cover.png"></div></div>
+  <div id="list">
+    <div><i>✓</i>Бос жерді табу әдісі</div>
+    <div><i>✓</i>3 дайын өтініш үлгісі</div>
+    <div><i>✓</i>Шағым үлгісі</div>
+    <div><i>✓</i>Сайттарға тегін доступ</div>
+  </div>
+</div>
+<!--END-->
+<div class="vign"></div>
+<div class="brand" id="brand"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+<div class="cap" id="cap"></div>
+<div class="flash" id="flash"></div>
+<script>
+const CUES = /*CUES*/;
+const END = CUES[3].t - .1;
+// queue rows
+const Q = $('#queue');
+for (let r = 0; r < 3; r++) { const row = document.createElement('div'); row.className = 'row'; row.style.top = (r * 145) + 'px';
+  for (let i = 0; i < 30; i++) { const d = document.createElement('div'); d.className = 'pp' + (r === 1 && i === 22 ? ' me' : ''); d.style.opacity = 1 - r * .25; row.appendChild(d); }
+  Q.appendChild(row); }
+const P = buildParcels($('#map'), { w: 1200, h: 1500, cols: 7, rows: 9, seed: 5, hi: [3, 4] });
+const HI = P.find(p => p.isHi);
+HI.poly.setAttribute('stroke', '#C8F031'); HI.poly.setAttribute('stroke-width', 6); HI.poly.setAttribute('stroke-dasharray', '18 10');
+
+function render(t) {
+  $('#grid').style.transform = `translateY(${(t * 40) % 90}px)`;
+  // flashes on cuts
+  const cuts = [CUES[1].t, CUES[2].t, END];
+  let fl = 0; for (const c of cuts) fl = Math.max(fl, 1 - prog(t, c, c + .18)) * (t >= c ? 1 : 0) || fl;
+  $('#flash').style.opacity = fl * .55;
+  // ---- scene A
+  const A = win(t, -1, CUES[1].t + .35, .01, .3);
+  $('#sA').style.opacity = A;
+  const k10 = back(prog(t, .05, .45));
+  const sh = t < CUES[1].t ? Math.sin(t * 60) * 5 * prog(t, .8, 1.2) : 0;
+  $('#q10').style.transform = `translateX(${sh}px) scale(${.4 + .6 * k10})`; $('#q10').style.opacity = clamp(k10 * 2);
+  const nq = Math.floor(lerp(4287, 4302, prog(t, .3, 2.4)));
+  $('#qnum span').textContent = '№' + nq.toLocaleString('ru-RU');
+  $('#qnum').style.opacity = prog(t, .5, .8);
+  $$('#queue .row').forEach((r, i) => r.style.transform = `translateX(${-200 - t * (40 + i * 22)}px)`);
+  const s = eo(prog(t, CUES[1].t - .05, CUES[1].t + .25));
+  $('#strike').style.width = (1000 * s) + 'px';
+  $('#queue').style.filter = `grayscale(${s}) brightness(${1 - .5 * s})`;
+  // ---- scene B
+  const B = win(t, CUES[1].t + .1, CUES[2].t + .2, .35, .3);
+  $('#sB').style.opacity = B;
+  const z = eio(prog(t, CUES[1].t, CUES[2].t));
+  $('#mapwrap').style.transform = `scale(${lerp(1.9, 1.05, z)}) rotate(${lerp(-6, 0, z)}deg)`;
+  $('#mapwrap').style.transformOrigin = `${(HI.cx - 60) / 1080 * 100}% ${(HI.cy + 300) / 1920 * 100}%`;
+  const pul = .35 + .25 * Math.sin(t * 8);
+  HI.poly.setAttribute('fill', `rgba(200,240,49,${pul})`);
+  const n = Math.round(25 * eo(prog(t, CUES[1].t + .3, CUES[1].t + 1.5)));
+  $('#num25 .n').textContent = n;
+  const kn = back(prog(t, CUES[1].t + .2, CUES[1].t + .6));
+  $('#num25').style.transform = `scale(${.5 + .5 * kn})`; $('#num25').style.opacity = clamp(kn * 2);
+  const st = (id, a) => { const k = prog(t, a, a + .22); const el = $(id); el.style.opacity = clamp(k * 3); el.style.transform = `scale(${lerp(2.6, 1, eo(k))}) rotate(${lerp(-14, -4, k)}deg)`; };
+  st('#c1', CUES[1].t + 1.5); st('#c2', CUES[1].t + 2.15);
+  const kl = eo(prog(t, CUES[1].t + 2.6, CUES[1].t + 3));
+  $('#law').style.opacity = kl; $('#law').style.transform = `translateX(-50%) translateY(${(1 - kl) * 60}px)`;
+  // ---- scene C
+  const C = win(t, CUES[2].t, END + .3, .3, .3);
+  $('#sC').style.opacity = C;
+  const kb = eo(prog(t, CUES[2].t, CUES[2].t + .8));
+  $('#b3in').style.transform = `translateY(${(1 - kb) * -600}px) rotateY(${lerp(80, -18, kb) + Math.sin(t * 1.5) * 5}deg) rotateX(6deg)`;
+  $$('#list div').forEach((d, i) => { const k = back(prog(t, CUES[2].t + .7 + i * .55, CUES[2].t + 1.1 + i * .55)); d.style.opacity = clamp(k * 2); d.style.transform = `translateX(${(1 - k) * -120}px)`; });
+  // ---- end
+  endCard(t, END);
+  $('#brand').style.opacity = 1 - prog(t, END, END + .3);
+  caption($('#cap'), t < END ? t : -9, CUES.slice(0, 3));
+  $('#cap').style.top = t > CUES[2].t ? '1350px' : t > CUES[1].t ? '1330px' : '1330px';
+}
+</script></body></html>

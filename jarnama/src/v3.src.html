@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="kk"><head><!--HEAD-->
+<style>
+.sc { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+.limebg { background: var(--lime); color: var(--bg); }
+#map { position: absolute; left: -100px; top: -100px; width: 1280px; height: 2120px; opacity: .5; }
+#n25 { position: absolute; left: 0; right: 0; top: 470px; text-align: center; }
+#n25 .n { font-size: 560px; font-weight: 900; line-height: .8; letter-spacing: -.06em; }
+#n25 .u { font-size: 130px; font-weight: 900; letter-spacing: -.02em; margin-top: 30px; }
+#n0 { position: absolute; left: 0; right: 0; top: 470px; text-align: center; }
+#n0 .n { font-size: 600px; font-weight: 900; line-height: .8; letter-spacing: -.06em; color: var(--lime); }
+#n0 .u { font-size: 130px; font-weight: 900; margin-top: 30px; }
+#ring { position: absolute; left: 50%; top: 700px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 6px dashed rgba(200,240,49,.35); }
+#kz { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-size: 190px; font-weight: 900; letter-spacing: -.04em; }
+#kz span { display: inline-block; }
+#qrow { position: absolute; left: 0; right: 0; top: 1000px; display: flex; justify-content: center; gap: 26px; }
+#qrow i { width: 70px; height: 140px; border-radius: 35px 35px 12px 12px; background: rgba(12,21,18,.75); position: relative; }
+#qrow i::before { content: ""; position: absolute; left: 15px; top: -50px; width: 40px; height: 40px; border-radius: 50%; background: rgba(12,21,18,.75); }
+#xline { position: absolute; left: 90px; top: 1060px; height: 22px; background: var(--red); border-radius: 11px; transform: rotate(-6deg); transform-origin: left center; }
+#lawt { position: absolute; left: 70px; right: 70px; top: 300px; }
+#lawt .k { font-size: 84px; font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
+#lawt .b { white-space: nowrap; font-size: 230px; font-weight: 900; line-height: .9; letter-spacing: -.05em; color: var(--lime); position: relative; display: inline-block; }
+#lawt .b u { position: absolute; left: -10px; right: -10px; bottom: 20px; height: 40px; background: rgba(200,240,49,.3); transform-origin: left; text-decoration: none; }
+#page { position: absolute; left: 90px; right: 90px; top: 900px; background: #FBFBF8; color: #111; border-radius: 20px; padding: 46px 50px; font-size: 40px; line-height: 1.4; font-weight: 600; box-shadow: 0 40px 100px rgba(0,0,0,.6); }
+#page small { display: block; font-size: 28px; letter-spacing: .2em; color: #666; font-weight: 800; margin-bottom: 14px; }
+#page mark { background: linear-gradient(90deg, #C8F031 var(--m, 0%), transparent var(--m, 0%)); color: #000; font-weight: 900; padding: 0 4px; }
+#words { position: absolute; left: 70px; right: 40px; top: 330px; }
+#words div { font-size: 128px; font-weight: 900; line-height: .98; letter-spacing: -.04em; text-transform: uppercase; transform-origin: left center; }
+#book3 { position: absolute; left: 50%; top: 260px; width: 600px; height: 850px; margin-left: -300px; perspective: 1800px; }
+#book3 .inner { position: absolute; inset: 0; transform-style: preserve-3d; }
+#book3 img { width: 100%; height: 100%; border-radius: 6px 14px 14px 6px; box-shadow: 30px 40px 90px rgba(0,0,0,.65), 0 0 0 2px rgba(200,240,49,.35); }
+#auth { position: absolute; left: 0; right: 0; top: 1200px; text-align: center; }
+#auth .a { font-size: 76px; font-weight: 900; letter-spacing: .02em; }
+#auth .r { font-size: 34px; font-weight: 800; letter-spacing: .24em; color: var(--lime); margin-top: 10px; }
+#cam { position: absolute; inset: 0; }
+</style></head><body>
+<div id="cam">
+<div class="sc limebg" id="s1"><svg id="map" viewBox="0 0 1280 2120"></svg><div id="n25"><div class="n">0</div><div class="u">СОТЫҚ</div></div></div>
+<div class="sc" id="s2"><div class="grid"></div><div id="ring"></div><div id="n0"><div class="n">0 ₸</div><div class="u">ТЕҢГЕ</div></div></div>
+<div class="sc limebg" id="s3"><div id="kz"></div><div id="qrow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="xline"></div></div>
+<div class="sc" id="s4"><div class="grid"></div>
+  <div id="lawt"><div class="k">Жер кодексі</div><div class="b"><u id="uu"></u>50-бап</div></div>
+  <div id="page"><small>2-ТАРМАҚ</small>ЖҚШ үшін ауылдық жерде <mark id="mk">0,25 га жер жеке меншікке тегін</mark> беріледі.</div>
+</div>
+<div class="sc" id="s5"><div class="grid" id="g5"></div><div id="words">
+  <div>Құқығыңды</div><div class="lime">біл —</div><div>жеріңді</div><div class="lime">ал!</div></div></div>
+<div class="sc" id="s6"><div class="grid"></div><div id="book3"><div class="inner" id="b3in"><img src="cover.png"></div></div>
+  <div id="auth"><div class="a">ДОСЫМ ДАУЫСБЕК</div><div class="r">ЖЕР ЭКСПЕРТІ</div></div></div>
+</div>
+<!--END-->
+<div class="vign"></div>
+<div class="brand" id="brand"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+<div class="flash" id="flash"></div>
+<script>
+const CUES = /*CUES*/;
+const T = CUES.map(c => c.t);
+const END = T[5] + CUES[5].d + .2;
+buildParcels($('#map'), { w: 1280, h: 2120, cols: 6, rows: 10, seed: 3, labels: false, builtP: 0 }).forEach(p => p.poly.setAttribute('stroke', 'rgba(12,21,18,.35)'));
+$('#kz').innerHTML = 'КЕЗЕКСІЗ'.split('').map(c => `<span>${c}</span>`).join('');
+const S = ['#s1', '#s2', '#s3', '#s4', '#s5', '#s6'];
+const bounds = [[0, T[1]], [T[1], T[2]], [T[2], T[3]], [T[3], T[4]], [T[4], T[5]], [T[5], END + .25]];
+
+function render(t) {
+  S.forEach((id, i) => { const [a, b] = bounds[i]; $(id).style.opacity = (t >= a - (i === 0 ? 1 : 0) && t < b) ? 1 : 0; });
+  // hard cut flashes + camera shake on each cut
+  let fl = 0, shk = 0;
+  for (const c of [T[1], T[2], T[3], T[4], T[5], END]) if (t >= c) { const k = 1 - prog(t, c, c + .2); fl = Math.max(fl, k); shk = Math.max(shk, k); }
+  $('#flash').style.opacity = fl * .35;
+  $('#cam').style.transform = `translate(${Math.sin(t * 90) * 14 * shk}px, ${Math.cos(t * 77) * 14 * shk}px) scale(${1 + .03 * shk})`;
+  // s1: 25 count
+  const k1 = back(prog(t, .2, .55));
+  $('#n25 .n').textContent = Math.round(25 * eo(prog(t, .25, 1.0)));
+  $('#n25').style.transform = `scale(${.5 + .5 * k1 + .04 * prog(t, .6, T[1])}) rotate(${lerp(-8, 0, k1)}deg)`;
+  $('#map').style.transform = `scale(${1 + .15 * prog(t, 0, T[1])}) rotate(${t * 2}deg)`;
+  // s2: 0 tenge
+  const k2 = back(prog(t, T[1], T[1] + .3));
+  $('#n0').style.transform = `scale(${lerp(1.8, 1, k2)})`; $('#n0').style.opacity = clamp(k2 * 2);
+  $('#ring').style.transform = `rotate(${t * 60}deg) scale(${.8 + .2 * k2})`;
+  // s3: letters slam
+  $$('#kz span').forEach((s, i) => { const k = eo(prog(t, T[2] + i * .045, T[2] + .12 + i * .045)); s.style.opacity = k; s.style.transform = `translateY(${(1 - k) * -220}px) scale(${lerp(1.8, 1, k)})`; });
+  $$('#qrow i').forEach((q, i) => q.style.transform = `translateY(${(1 - eo(prog(t, T[2] + .1 + i * .03, T[2] + .3 + i * .03))) * 300}px)`);
+  $('#xline').style.width = (900 * eo(prog(t, T[2] + .4, T[2] + .6))) + 'px';
+  // s4: law
+  const k4 = eo(prog(t, T[3], T[3] + .4));
+  $('#lawt').style.transform = `translateX(${(1 - k4) * -300}px)`; $('#lawt').style.opacity = k4;
+  $('#uu').style.transform = `scaleX(${eo(prog(t, T[3] + .5, T[3] + .9))})`;
+  const kp = eo(prog(t, T[3] + .5, T[3] + 1));
+  $('#page').style.transform = `translateY(${(1 - kp) * 600}px) rotate(${lerp(5, -1.5, kp)}deg)`;
+  $('#mk').style.setProperty('--m', (100 * eio(prog(t, T[3] + 1.1, T[3] + 2))) + '%');
+  // s5: words
+  const wt = [0, .55, 1.15, 1.7];
+  $$('#words div').forEach((d, i) => { const k = back(prog(t, T[4] + wt[i], T[4] + wt[i] + .3)); d.style.opacity = clamp(k * 3); d.style.transform = `scale(${lerp(2.2, 1, clamp(k))}) translateX(${(1 - clamp(k)) * 80}px)`; });
+  $('#g5').style.transform = `scale(${1 + .2 * prog(t, T[4], T[5])})`;
+  // s6: book + author
+  const kb = eo(prog(t, T[5], T[5] + .8));
+  $('#b3in').style.transform = `translateY(${(1 - kb) * 900}px) rotateY(${lerp(-100, -14, kb) + Math.sin(t * 1.4) * 4}deg) rotateX(${lerp(25, 5, kb)}deg)`;
+  const ka = back(prog(t, T[5] + .6, T[5] + 1));
+  $('#auth').style.opacity = clamp(ka * 2); $('#auth').style.transform = `translateY(${(1 - ka) * 80}px)`;
+  endCard(t, END);
+  $('#brand').style.opacity = 1 - prog(t, END, END + .3);
+  $('#brand').style.filter = (t < T[1] || (t >= T[2] && t < T[3])) ? 'brightness(0)' : '';
+}
+</script></body></html>
