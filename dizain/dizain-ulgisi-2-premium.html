@@ -158,6 +158,13 @@
   .sum b { color: #fff; }
   .sum .next { position: absolute; bottom: 20mm; left: 17mm; right: 15mm; display: flex; justify-content: space-between; align-items: baseline; border-top: .5pt solid var(--gold-l); padding-top: 3mm; z-index: 2; }
   .sum .next .t { font-family: "Cormorant Garamond"; font-size: 14pt; font-weight: 600; color: #F3EEE3; }
+
+  /* WATERMARK */
+  .page::after { content: "kz_jer"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-38deg); font-family: "Inter", sans-serif; font-weight: 600; font-size: 62pt; letter-spacing: .06em; color: rgba(15,42,32,.05); white-space: nowrap; pointer-events: none; z-index: 50; }
+  .cover::after, .part::after, .sum::after { color: rgba(201,170,114,.075); }
+  .page::before { content: "© kz_jer"; position: absolute; bottom: 9.3mm; left: 0; right: 0; text-align: center; font-family: "Inter", sans-serif; font-size: 5.6pt; letter-spacing: .22em; color: rgba(110,113,106,.75); z-index: 51; }
+  .cover::before { bottom: 3mm; color: rgba(201,170,114,.6); }
+  .part::before, .sum::before { color: rgba(201,170,114,.6); }
 </style>
 </head>
 <body>
