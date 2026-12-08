@@ -10,9 +10,9 @@ LINKS = {
     "shagym": "https://example.com/shagym.docx",
     "kzjer": "https://kz-jer-land-scout.dosym-sakybelov.chatgpt.site",
     "arch": "https://architektorr-kz.dosym-sakybelov.chatgpt.site",
-    "wa": "https://wa.me/70000000000",
+    "wa": "https://wa.me/77014425616",
 }
-WA_TEXT = "+7 (___) ___-__-__"
+WA_TEXT = "+7 (701) 442-56-16"
 
 LIME, BG = "#C8F031", "#0C1512"
 
