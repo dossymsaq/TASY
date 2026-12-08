@@ -6,8 +6,8 @@ const CONFIG = {
   KASPI_LINK: "https://pay.kaspi.kz/pay/i4loqjrw",
   // Пакеттер мен бағалар (₸)
   PLANS: {
-    base:   { name: "КІТАП",             price: "7 990 ₸"  },
-    pro:    { name: "КІТАП + КЕҢЕС",     price: "19 990 ₸" },
+    base:   { name: "КІТАП",             price: "9 990 ₸"  },
+    pro:    { name: "КІТАП + КЕҢЕС",     price: "14 990 ₸" },
     expert: { name: "ТОЛЫҚ СҮЙЕМЕЛДЕУ",  price: "150 000 ₸" }
   }
 };
