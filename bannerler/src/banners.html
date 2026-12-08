@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="kk"><head><!--HEAD-->
+<style>
+:root { --bg:#0C1512; --card:#13201B; --ink:#F1F6F2; --txt:#CBD7D1; --mut:#7F918A; --line:#24352F; --lime:#C8F031; --red:#FF5A47; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #444; font-family: "Onest", sans-serif; color: var(--ink); padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.bn { position: relative; overflow: hidden; background: var(--bg); flex: none; }
+.R { width: 1080px; height: 1920px; } .P { width: 1080px; height: 1350px; } .S { width: 1080px; height: 1080px; }
+.a { position: absolute; }
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(200,240,49,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(200,240,49,.06) 1px, transparent 1px); background-size: 90px 90px; }
+.glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(200,240,49,.28), rgba(200,240,49,0) 65%); }
+.brand { position: absolute; display: flex; justify-content: space-between; font-size: 26px; font-weight: 800; letter-spacing: .22em; color: var(--lime); }
+.brand span:last-child { color: var(--mut); }
+.chip { display: inline-block; padding: 12px 24px; border-radius: 50px; border: 3px solid var(--lime); color: var(--lime); font-weight: 800; font-size: 28px; letter-spacing: .12em; text-transform: uppercase; }
+.h { font-weight: 900; text-transform: uppercase; letter-spacing: -.035em; line-height: .93; }
+.lime { color: var(--lime); }
+.strike { position: relative; color: var(--red); white-space: nowrap; }
+.strike::after { content: ""; position: absolute; left: -4%; right: -4%; top: 48%; height: .1em; background: var(--red); transform: rotate(-6deg); border-radius: 10px; }
+.sub { font-weight: 800; line-height: 1.12; letter-spacing: -.015em; }
+.book { position: absolute; perspective: 1600px; }
+.book .in { position: absolute; inset: 0; transform-style: preserve-3d; }
+.book img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px 14px 14px 6px; box-shadow: 30px 40px 80px rgba(0,0,0,.55), 0 0 0 2px rgba(200,240,49,.3); }
+.book .sp { position: absolute; left: 0; top: 0; bottom: 0; width: 7%; background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.1) 60%, rgba(0,0,0,.2)); border-radius: 6px 0 0 6px; }
+.book .gl { position: absolute; inset: 0; border-radius: 6px 14px 14px 6px; background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.22) 47%, rgba(255,255,255,0) 58%); }
+.badge { position: absolute; border-radius: 50%; background: var(--lime); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; line-height: .9; box-shadow: 0 0 0 10px rgba(12,21,18,1), 0 0 0 13px var(--lime); }
+.ben div { display: flex; align-items: center; gap: 20px; font-weight: 700; color: var(--ink); }
+.ben i { flex: none; border-radius: 12px; background: var(--lime); color: var(--bg); font-style: normal; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+.cta { position: absolute; display: flex; align-items: center; justify-content: center; gap: 18px; background: var(--lime); color: var(--bg); font-weight: 900; border-radius: 100px; letter-spacing: .01em; box-shadow: 0 0 0 10px rgba(200,240,49,.15), 0 20px 50px rgba(200,240,49,.25); }
+.note { position: absolute; text-align: center; font-weight: 700; color: var(--mut); letter-spacing: .04em; }
+.steps div { display: flex; align-items: center; gap: 22px; font-weight: 800; background: rgba(19,32,27,.92); border: 2px solid var(--line); border-radius: 22px; }
+.steps b { flex: none; color: var(--bg); background: var(--lime); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+.tag { position: absolute; background: var(--lime); color: var(--bg); font-weight: 900; border-radius: 10px; white-space: nowrap; }
+svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shade { position: absolute; inset: 0; }
+/* creative C (lime) */
+.C { background: var(--lime); color: var(--bg); }
+.C .grid { background-image: linear-gradient(rgba(12,21,18,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(12,21,18,.07) 1px, transparent 1px); }
+.C .brand { color: var(--bg); } .C .brand span:last-child { color: rgba(12,21,18,.55); }
+.C .big { font-weight: 900; text-transform: uppercase; letter-spacing: -.05em; line-height: .86; }
+.C .stamp { position: absolute; border: 6px solid var(--bg); border-radius: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; transform: rotate(-5deg); background: var(--lime); }
+.C .card { position: absolute; background: var(--bg); color: var(--ink); border-radius: 30px; }
+.C .card .t { font-weight: 800; letter-spacing: .16em; color: var(--lime); text-transform: uppercase; }
+.C .cta { background: var(--bg); color: var(--lime); box-shadow: 0 20px 50px rgba(12,21,18,.3); }
+.C .book img { box-shadow: 30px 40px 80px rgba(12,21,18,.45); }
+.wm { position: absolute; right: 30px; bottom: 22px; font-size: 20px; font-weight: 800; letter-spacing: .2em; opacity: .4; }
+</style></head><body>
+
+<!-- ============ A: КЕЗЕК — Reels ============ -->
+<div class="bn R A" id="A-reels">
+  <div class="grid"></div><div class="glow" style="left:380px;top:560px;width:800px;height:800px"></div>
+  <div class="brand" style="top:120px;left:70px;right:70px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a" style="top:280px;left:70px"><span class="chip">Жер экспертінің кітабы</span></div>
+  <div class="a h" style="top:370px;left:70px;right:60px;font-size:104px">Кезекте <span class="strike">10 жыл</span><br>күтпеңіз</div>
+  <div class="a sub" style="top:590px;left:70px;right:70px;font-size:60px"><span class="lime">25 сотық жерді заңмен —</span> кезексіз әрі тегін алыңыз</div>
+  <div class="book" style="left:600px;top:780px;width:390px;height:553px"><div class="in" style="transform:rotateY(-20deg) rotateX(5deg)"><img src="cover.png"><div class="sp"></div><div class="gl"></div></div></div>
+  <div class="badge" style="left:880px;top:740px;width:160px;height:160px;font-size:56px;transform:rotate(10deg)">0 ₸<small style="font-size:19px;letter-spacing:.1em;margin-top:6px">ТЕГІН</small></div>
+  <div class="a ben" style="top:800px;left:70px;width:520px;display:flex;flex-direction:column;gap:24px;font-size:36px">
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>Бос жерді табу әдісі</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>3 дайын өтініш үлгісі</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>Шағым үлгісі</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>2 сайтқа тегін доступ</div>
+  </div>
+  <div class="cta" style="left:70px;width:500px;top:1170px;height:124px;font-size:48px">Кітапты алу →</div>
+  <div class="a" style="left:70px;top:1420px;font-size:30px;font-weight:700;color:var(--mut);line-height:1.4">Жер кодексі · 50-бап<br>Автор: Досым Дауысбек</div>
+</div>
+
+<!-- ============ A: Post 4:5 ============ -->
+<div class="bn P A" id="A-post">
+  <div class="grid"></div><div class="glow" style="left:500px;top:420px;width:700px;height:700px"></div>
+  <div class="brand" style="top:60px;left:70px;right:70px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a h" style="top:130px;left:70px;right:60px;font-size:100px">Кезекте <span class="strike">10 жыл</span> күтпеңіз</div>
+  <div class="a sub" style="top:345px;left:70px;right:70px;font-size:54px"><span class="lime">25 сотық жерді заңмен —</span> кезексіз әрі тегін алыңыз</div>
+  <div class="book" style="left:600px;top:520px;width:390px;height:553px"><div class="in" style="transform:rotateY(-20deg) rotateX(5deg)"><img src="cover.png"><div class="sp"></div><div class="gl"></div></div></div>
+  <div class="badge" style="left:880px;top:470px;width:160px;height:160px;font-size:56px;transform:rotate(10deg)">0 ₸<small style="font-size:19px;letter-spacing:.1em;margin-top:6px">ТЕГІН</small></div>
+  <div class="a ben" style="top:560px;left:70px;width:520px;display:flex;flex-direction:column;gap:26px;font-size:36px">
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>Бос жерді табу әдісі</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>3 дайын өтініш үлгісі</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>Шағым үлгісі</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>Заң баптары</div>
+    <div><i style="width:54px;height:54px;font-size:32px">✓</i>2 сайтқа тегін доступ</div>
+  </div>
+  <div class="cta" style="left:70px;width:520px;top:1130px;height:120px;font-size:46px">Кітапты алу →</div>
+  <div class="a" style="left:640px;top:1150px;font-size:26px;font-weight:700;color:var(--mut);line-height:1.3">Жер кодексі · 50-бап<br>Досым Дауысбек</div>
+</div>
+
+<!-- ============ A: Threads 1:1 ============ -->
+<div class="bn S A" id="A-threads">
+  <div class="grid"></div><div class="glow" style="left:520px;top:300px;width:640px;height:640px"></div>
+  <div class="brand" style="top:56px;left:64px;right:64px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a h" style="top:120px;left:64px;right:40px;font-size:88px">Кезекте <span class="strike">10 жыл</span> күтпеңіз</div>
+  <div class="a sub" style="top:310px;left:64px;width:560px;font-size:48px"><span class="lime">25 сотық жерді заңмен —</span> кезексіз әрі тегін алыңыз</div>
+  <div class="book" style="left:660px;top:330px;width:340px;height:482px"><div class="in" style="transform:rotateY(-20deg) rotateX(5deg)"><img src="cover.png"><div class="sp"></div><div class="gl"></div></div></div>
+  <div class="badge" style="left:600px;top:700px;width:140px;height:140px;font-size:48px;transform:rotate(-10deg)">0 ₸<small style="font-size:17px;letter-spacing:.1em;margin-top:5px">ТЕГІН</small></div>
+  <div class="a ben" style="top:560px;left:64px;width:520px;display:flex;flex-direction:column;gap:20px;font-size:32px">
+    <div><i style="width:48px;height:48px;font-size:28px">✓</i>Бос жерді табу әдісі</div>
+    <div><i style="width:48px;height:48px;font-size:28px">✓</i>Дайын өтініш үлгілері</div>
+    <div><i style="width:48px;height:48px;font-size:28px">✓</i>2 сайтқа тегін доступ</div>
+  </div>
+  <div class="cta" style="left:64px;right:64px;top:900px;height:116px;font-size:46px">Кітапты алу →</div>
+</div>
+
+<!-- ============ B: ӘДІС — Reels ============ -->
+<div class="bn R B" id="B-reels">
+  <svg class="map" data-map="7,12,11,4,5"></svg>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(12,21,18,.97) 0%,rgba(12,21,18,.92) 34%,rgba(12,21,18,.15) 40%,rgba(12,21,18,.25) 50%,rgba(12,21,18,.95) 55%,#0C1512 100%)"></div>
+  <div class="brand" style="top:120px;left:70px;right:70px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a h" style="top:290px;left:70px;right:60px;font-size:108px">Бос жер бар.<br><span class="lime">Оны табуды<br>үйретемін</span></div>
+  <div class="a sub" style="top:620px;left:70px;right:70px;font-size:38px;color:var(--txt);font-weight:600">Тәжірибеде сыналған әдіс: картадан бос жер табу → әкімге өтініш</div>
+  <div class="tag" data-tag style="font-size:36px;padding:12px 24px">БОС · 0,25 ГА</div>
+  <div class="a steps" style="top:1080px;left:70px;right:70px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:32px">
+    <div style="padding:16px 20px"><b style="width:54px;height:54px;font-size:26px">01</b>Кадастр картасы</div>
+    <div style="padding:16px 20px"><b style="width:54px;height:54px;font-size:26px">02</b>Сызба</div>
+    <div style="padding:16px 20px"><b style="width:54px;height:54px;font-size:26px">03</b>3D тексеру</div>
+    <div style="padding:16px 20px"><b style="width:54px;height:54px;font-size:26px">04</b>Әкімге өтініш</div>
+  </div>
+  <div class="cta" style="left:110px;right:110px;top:1290px;height:124px;font-size:50px">Әдісті үйрену →</div>
+  <div class="note" style="left:0;right:0;top:1470px;font-size:28px">«Жеріңді кезексіз әрі тегін ал» · электронды кітап</div>
+</div>
+
+<!-- ============ B: Post ============ -->
+<div class="bn P B" id="B-post">
+  <svg class="map" data-map="6,8,21,3,4"></svg>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(12,21,18,.97) 0%,rgba(12,21,18,.88) 33%,rgba(12,21,18,.15) 52%,rgba(12,21,18,.3) 62%,rgba(12,21,18,.96) 75%,#0C1512 100%)"></div>
+  <div class="brand" style="top:60px;left:70px;right:70px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a h" style="top:130px;left:70px;right:60px;font-size:96px">Бос жер бар.<br><span class="lime">Оны табуды үйретемін</span></div>
+  <div class="tag" data-tag style="font-size:32px;padding:10px 22px">БОС · 0,25 ГА</div>
+  <div class="a steps" style="top:930px;left:70px;right:70px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;font-size:26px">
+    <div style="padding:16px;flex-direction:column;align-items:flex-start;gap:12px"><b style="width:52px;height:52px;font-size:24px">01</b>Кадастр картасы</div>
+    <div style="padding:16px;flex-direction:column;align-items:flex-start;gap:12px"><b style="width:52px;height:52px;font-size:24px">02</b>Сызба</div>
+    <div style="padding:16px;flex-direction:column;align-items:flex-start;gap:12px"><b style="width:52px;height:52px;font-size:24px">03</b>3D тексеру</div>
+    <div style="padding:16px;flex-direction:column;align-items:flex-start;gap:12px"><b style="width:52px;height:52px;font-size:24px">04</b>Әкімге өтініш</div>
+  </div>
+  <div class="cta" style="left:70px;right:70px;top:1150px;height:120px;font-size:48px">Әдісті үйрену →</div>
+</div>
+
+<!-- ============ B: Threads ============ -->
+<div class="bn S B" id="B-threads">
+  <svg class="map" data-map="6,6,31,4,3"></svg>
+  <div class="shade" style="background:linear-gradient(90deg,rgba(12,21,18,.97) 0%,rgba(12,21,18,.9) 48%,rgba(12,21,18,.2) 70%,rgba(12,21,18,.3) 100%)"></div>
+  <div class="brand" style="top:56px;left:64px;right:64px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a h" style="top:130px;left:64px;width:640px;font-size:88px">Бос жер бар.<br><span class="lime">Оны табуды үйретемін</span></div>
+  <div class="tag" data-tag style="font-size:30px;padding:10px 20px">БОС · 0,25 ГА</div>
+  <div class="a steps" style="top:490px;left:64px;width:520px;display:flex;flex-direction:column;gap:14px;font-size:30px">
+    <div style="padding:14px 18px"><b style="width:48px;height:48px;font-size:22px">01</b>Кадастр картасы</div>
+    <div style="padding:14px 18px"><b style="width:48px;height:48px;font-size:22px">02</b>Сызба</div>
+    <div style="padding:14px 18px"><b style="width:48px;height:48px;font-size:22px">03</b>3D тексеру</div>
+    <div style="padding:14px 18px"><b style="width:48px;height:48px;font-size:22px">04</b>Әкімге өтініш</div>
+  </div>
+  <div class="cta" style="left:64px;right:64px;top:900px;height:116px;font-size:46px">Әдісті үйрену →</div>
+</div>
+
+<!-- ============ C: ОФФЕР (lime) — Reels ============ -->
+<div class="bn R C" id="C-reels">
+  <div class="grid"></div><svg class="deco" style="position:absolute;left:0;top:1380px;width:1080px;height:540px" viewBox="0 0 1080 540"></svg>
+  <div class="a" style="left:70px;top:1430px;font-size:30px;font-weight:800;letter-spacing:.04em;background:var(--lime);padding:6px 12px;border-radius:8px">Автор: Досым Дауысбек · жер эксперті</div>
+  <div class="brand" style="top:120px;left:70px;right:70px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a big" style="top:280px;left:64px;font-size:180px">25 сотық<br>0 ₸<br>кезексіз</div>
+  <div class="stamp" style="left:70px;top:770px;font-size:40px;padding:10px 24px">Жер кодексі · 50-бап</div>
+  <div class="book" style="left:650px;top:800px;width:340px;height:482px"><div class="in" style="transform:rotateY(-22deg) rotateZ(6deg)"><img src="cover.png"><div class="sp"></div><div class="gl"></div></div></div>
+  <div class="card" style="left:70px;width:560px;top:880px;padding:30px 34px">
+    <div class="t" style="font-size:24px;margin-bottom:16px">Кітапта не бар</div>
+    <div class="ben" style="display:flex;flex-direction:column;gap:14px;font-size:31px">
+      <div><i style="width:46px;height:46px;font-size:28px">✓</i>Бос жерді табу әдісі</div>
+      <div><i style="width:46px;height:46px;font-size:28px">✓</i>Дайын өтініштер</div>
+      <div><i style="width:46px;height:46px;font-size:28px">✓</i>Шағым үлгісі</div>
+      <div><i style="width:46px;height:46px;font-size:28px;background:#fff">+</i><span><span class="lime">Бонус:</span> 2 сайт</span></div>
+    </div>
+  </div>
+  <div class="cta" style="left:70px;width:560px;top:1250px;height:124px;font-size:48px">Кітапты алу →</div>
+</div>
+
+<!-- ============ C: Post ============ -->
+<div class="bn P C" id="C-post">
+  <div class="grid"></div>
+  <div class="brand" style="top:60px;left:70px;right:70px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a big" style="top:130px;left:62px;font-size:150px">25 сотық<br>0 ₸<br>кезексіз</div>
+  <div class="stamp" style="left:70px;top:545px;font-size:36px;padding:10px 22px">Жер кодексі · 50-бап</div>
+  <div class="book" style="left:660px;top:560px;width:330px;height:468px"><div class="in" style="transform:rotateY(-22deg) rotateZ(6deg)"><img src="cover.png"><div class="sp"></div><div class="gl"></div></div></div>
+  <div class="card" style="left:70px;width:560px;top:650px;padding:30px 34px">
+    <div class="t" style="font-size:24px;margin-bottom:16px">Кітапта не бар</div>
+    <div class="ben" style="display:flex;flex-direction:column;gap:14px;font-size:31px">
+      <div><i style="width:46px;height:46px;font-size:28px">✓</i>Бос жерді табу әдісі</div>
+      <div><i style="width:46px;height:46px;font-size:28px">✓</i>Дайын өтініштер</div>
+      <div><i style="width:46px;height:46px;font-size:28px">✓</i>Шағым үлгісі</div>
+      <div><i style="width:46px;height:46px;font-size:28px;background:#fff">+</i><span><span class="lime">Бонус:</span> 2 сайт</span></div>
+    </div>
+  </div>
+  <div class="cta" style="left:70px;right:70px;top:1130px;height:120px;font-size:48px">Кітапты алу →</div>
+</div>
+
+<!-- ============ C: Threads ============ -->
+<div class="bn S C" id="C-threads">
+  <div class="grid"></div>
+  <div class="brand" style="top:56px;left:64px;right:64px"><span>KZ_JER</span><span>ЖЕР ЭКСПЕРТІ</span></div>
+  <div class="a big" style="top:124px;left:58px;font-size:122px">25 сотық<br>0 ₸<br>кезексіз</div>
+  <div class="stamp" style="left:64px;top:470px;font-size:32px;padding:8px 20px">Жер кодексі · 50-бап</div>
+  <div class="book" style="left:680px;top:200px;width:320px;height:454px"><div class="in" style="transform:rotateY(-22deg) rotateZ(6deg)"><img src="cover.png"><div class="sp"></div><div class="gl"></div></div></div>
+  <div class="a" style="left:64px;top:620px;width:600px;font-size:34px;font-weight:800;line-height:1.35">Бос жерді табу әдісі + дайын өтініштер + <span style="background:var(--bg);color:var(--lime);padding:0 10px;border-radius:8px">2 сайтқа доступ</span></div>
+  <div class="cta" style="left:64px;right:64px;top:900px;height:116px;font-size:46px">Кітапты алу →</div>
+</div>
+
+<script>
+// maps for creative B: data-map = cols,rows,seed,hiX,hiY
+document.querySelectorAll('svg.map').forEach(svg => {
+  const [cols, rows, seed, hx, hy] = svg.dataset.map.split(',').map(Number);
+  const bn = svg.parentElement; const w = bn.offsetWidth, h = bn.offsetHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const P = buildParcels(svg, { w, h, cols, rows, seed, hi: [hx, hy] });
+  const H = P.find(p => p.isHi);
+  H.poly.setAttribute('fill', 'rgba(200,240,49,.55)'); H.poly.setAttribute('stroke', '#C8F031'); H.poly.setAttribute('stroke-width', 6); H.poly.setAttribute('stroke-dasharray', '18 10');
+  const ns = 'http://www.w3.org/2000/svg';
+  [70, 130].forEach((r, i) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', H.cx); c.setAttribute('cy', H.cy); c.setAttribute('r', r); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#C8F031'); c.setAttribute('stroke-opacity', i ? .25 : .5); c.setAttribute('stroke-width', 3); svg.appendChild(c); });
+  const tag = bn.querySelector('[data-tag]');
+  let L = H.cx + 60, T = H.cy - 140; if (L + tag.offsetWidth > w - 30) { L = w - tag.offsetWidth - 40; T = H.cy + 150; } tag.style.left = L + 'px'; tag.style.top = T + 'px';
+});
+document.querySelectorAll('svg.deco').forEach(svg => { buildParcels(svg, { w: 1080, h: 540, cols: 6, rows: 3, seed: 8, labels: false, builtP: 0 }).forEach(p => p.poly.setAttribute('stroke', 'rgba(12,21,18,.25)')); svg.querySelector('g g').setAttribute('stroke', 'rgba(12,21,18,.1)'); });
+// watermark on every banner
+document.querySelectorAll('.bn').forEach(b => { const d = document.createElement('div'); d.className = 'wm'; d.textContent = '© kz_jer'; b.appendChild(d); });
+</script>
+</body></html>
