@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Дизайн үлгісі 2</title>
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/300.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/600-italic.css">
+<link rel="stylesheet" href="node_modules/@fontsource/pt-serif/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/pt-serif/400-italic.css">
+<link rel="stylesheet" href="node_modules/@fontsource/pt-serif/700.css">
+<style>
+  @page { size: 148mm 210mm; margin: 0; }
+  :root {
+    --deep: #0F2A20;
+    --deep-2: #163A2C;
+    --gold: #A8834A;
+    --gold-l: #C9AA72;
+    --paper: #F7F4EE;
+    --paper-2: #EFEAE0;
+    --ink: #1C201D;
+    --muted: #6E716A;
+    --rule: #D6CDBB;
+    --wine: #7A3B2E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #777; }
+  body { font-family: "PT Serif", serif; color: var(--ink); font-size: 9.2pt; line-height: 1.58; -webkit-print-color-adjust: exact; print-color-adjust: exact; hyphens: auto; font-variant-numeric: lining-nums; }
+  .page { width: 148mm; height: 210mm; background: var(--paper); position: relative; overflow: hidden; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .sans { font-family: "Inter", sans-serif; }
+  .cap { font-family: "Inter", sans-serif; font-size: 6.2pt; letter-spacing: .28em; text-transform: uppercase; font-weight: 500; }
+  .serif-d { font-family: "Cormorant Garamond", serif; }
+  .inner { position: absolute; top: 22mm; left: 17mm; right: 15mm; bottom: 20mm; }
+  .running { position: absolute; top: 10mm; left: 17mm; right: 15mm; display: flex; justify-content: space-between; color: var(--muted); padding-bottom: 2.2mm; border-bottom: .4pt solid var(--rule); }
+  .folio { position: absolute; bottom: 9mm; left: 17mm; right: 15mm; display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); }
+  .folio .n { font-family: "Cormorant Garamond"; font-size: 11pt; font-weight: 600; color: var(--gold); letter-spacing: 0; }
+  h2 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 17pt; line-height: 1.1; color: var(--deep); margin-bottom: 3mm; }
+  h3 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 12.5pt; line-height: 1.15; color: var(--deep); margin: 4mm 0 1.5mm; }
+  p { margin-bottom: 2.3mm; text-align: justify; }
+  b, strong { font-weight: 700; color: var(--deep); }
+
+  /* COVER */
+  .cover { background: var(--deep); color: var(--paper); }
+  .frame { position: absolute; inset: 7mm; border: .5pt solid rgba(201,170,114,.55); }
+  .frame::after { content: ""; position: absolute; inset: 1.4mm; border: .3pt solid rgba(201,170,114,.3); }
+  .cover svg.topo { position: absolute; left: 0; bottom: 46mm; width: 148mm; height: 72mm; }
+  .cover .kick { position: absolute; top: 20mm; left: 0; right: 0; text-align: center; color: var(--gold-l); }
+  .cover .orn { position: absolute; top: 27mm; left: 50%; transform: translateX(-50%); width: 30mm; }
+  .cover h1 { position: absolute; top: 36mm; left: 13mm; right: 13mm; text-align: center; font-family: "Cormorant Garamond"; font-weight: 500; font-size: 30pt; line-height: 1.02; letter-spacing: .005em; color: #F3EEE3; }
+  .cover h1 i { font-style: italic; font-weight: 600; color: var(--gold-l); }
+  .cover .sub { position: absolute; top: 72mm; left: 24mm; right: 24mm; text-align: center; font-size: 8.4pt; line-height: 1.55; color: #B9C4BD; font-style: italic; }
+  .cover .bottom { position: absolute; bottom: 17mm; left: 15mm; right: 15mm; text-align: center; z-index: 2; }
+  .cover .bottom .rule { width: 18mm; height: .5pt; background: var(--gold-l); margin: 0 auto 3.5mm; }
+  .cover .author { font-family: "Cormorant Garamond"; font-size: 13pt; font-weight: 600; letter-spacing: .06em; color: #F3EEE3; }
+  .cover .role { color: var(--gold-l); margin-top: 1.2mm; }
+  .cover .bonusline { position: absolute; bottom: 36mm; left: 0; right: 0; text-align: center; color: #D9CDB3; z-index: 2; font-size: 5.9pt; }
+
+  /* TOC */
+  .toc h1 { font-family: "Cormorant Garamond"; font-weight: 500; font-size: 26pt; color: var(--deep); line-height: 1; }
+  .toc .lede { color: var(--gold); margin: 1.5mm 0 4mm; }
+  .toc-part { color: var(--gold); margin: 3mm 0 .6mm; }
+  .toc-row { display: flex; align-items: baseline; gap: 2.5mm; padding: .2mm 0; font-size: 8.5pt; }
+  .toc-row .n { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 10pt; color: var(--gold); width: 6mm; }
+  .toc-row .d { flex: 1; border-bottom: .4pt dotted #B3AA97; transform: translateY(-.9mm); }
+  .toc-row .p { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 10pt; color: var(--deep); }
+  .toc-row.key .t { font-weight: 700; color: var(--deep); }
+
+  /* PART */
+  .part { background: var(--deep); color: var(--paper); }
+  .part svg.topo { position: absolute; inset: 0; width: 148mm; height: 210mm; }
+  .part .roman { position: absolute; top: 28mm; left: 0; right: 0; text-align: center; font-family: "Cormorant Garamond"; font-weight: 300; font-size: 92pt; line-height: 1; color: var(--gold-l); }
+  .part .lab { position: absolute; top: 66mm; left: 0; right: 0; text-align: center; color: var(--gold-l); }
+  .part h1 { position: absolute; top: 74mm; left: 18mm; right: 18mm; text-align: center; font-family: "Cormorant Garamond"; font-weight: 500; font-size: 24pt; line-height: 1.08; color: #F3EEE3; }
+  .part .list { position: absolute; top: 112mm; left: 28mm; right: 28mm; }
+  .part .list div { display: flex; gap: 4mm; padding: 1.8mm 0; border-bottom: .3pt solid rgba(201,170,114,.3); font-size: 8.8pt; color: #D7DDD8; }
+  .part .list span { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 11pt; color: var(--gold-l); width: 7mm; }
+
+  /* CHAPTER OPENER */
+  .chap .plate { position: absolute; top: 0; left: 0; right: 0; height: 88mm; background: var(--paper-2); border-bottom: .4pt solid var(--rule); }
+  .chap .plate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .chap .num { position: absolute; top: 76mm; left: 17mm; width: 24mm; height: 24mm; background: var(--deep); color: var(--gold-l); display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond"; font-weight: 500; font-size: 30pt; }
+  .chap .lab { position: absolute; top: 105mm; left: 17mm; color: var(--gold); }
+  .chap h1 { position: absolute; top: 110mm; left: 17mm; right: 15mm; font-family: "Cormorant Garamond"; font-weight: 600; font-size: 23pt; line-height: 1.05; color: var(--deep); }
+  .chap .lead { position: absolute; top: 137mm; left: 17mm; right: 15mm; font-size: 9.4pt; line-height: 1.6; }
+  .chap .lead::first-letter { font-family: "Cormorant Garamond"; font-weight: 600; float: left; font-size: 34pt; line-height: .8; padding: 1.2mm 1.8mm 0 0; color: var(--gold); }
+  .chap .learn { position: absolute; bottom: 20mm; left: 17mm; right: 15mm; border-top: .5pt solid var(--gold); padding-top: 2.6mm; }
+  .chap .learn .cap { color: var(--muted); margin-bottom: 1.6mm; }
+  .chap .learn ol { list-style: none; columns: 2; column-gap: 6mm; counter-reset: l; font-size: 8.2pt; }
+  .chap .learn li { counter-increment: l; padding-left: 5mm; position: relative; margin-bottom: .8mm; break-inside: avoid; }
+  .chap .learn li::before { content: counter(l, decimal-leading-zero); position: absolute; left: 0; font-family: "Inter"; font-size: 6pt; color: var(--gold); top: .7mm; font-weight: 600; }
+
+  /* STEPS */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 3mm 0 4.5mm; position: relative; }
+  .steps::before { content: ""; position: absolute; top: 4.2mm; left: 10%; right: 10%; height: .4pt; background: var(--gold); }
+  .st { text-align: center; position: relative; }
+  .st .c { width: 8.4mm; height: 8.4mm; border-radius: 50%; border: .6pt solid var(--gold); background: var(--paper); margin: 0 auto 1.8mm; display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond"; font-weight: 600; font-size: 12pt; color: var(--deep); }
+  .st .t { font-family: "Inter"; font-size: 6.2pt; line-height: 1.3; color: var(--ink); letter-spacing: .02em; }
+
+  /* NOTES */
+  .note { margin: 3.5mm 0; padding: 0 0 0 4mm; border-left: 1.2pt solid var(--gold); }
+  .note .cap { color: var(--gold); margin-bottom: .8mm; }
+  .note p { margin: 0; font-size: 8.7pt; }
+  .note.warn { border-left-color: var(--wine); }
+  .note.warn .cap { color: var(--wine); }
+  .law { margin: 3.5mm 0; background: var(--deep); color: #E9E6DE; padding: 3.6mm 4.5mm; position: relative; }
+  .law .cap { color: var(--gold-l); margin-bottom: 1mm; }
+  .law p { margin: 0; font-size: 8.7pt; text-align: left; }
+  .law b { color: #fff; }
+  .law .art { position: absolute; right: 4mm; top: 2mm; font-family: "Cormorant Garamond"; font-size: 26pt; font-weight: 300; color: rgba(201,170,114,.45); line-height: 1; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 2.5mm 0 3.5mm; }
+  th { font-family: "Inter"; font-size: 6pt; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--gold); text-align: left; padding: 0 2mm 1.6mm 0; border-bottom: .8pt solid var(--deep); }
+  td { padding: 1.7mm 2mm 1.7mm 0; border-bottom: .3pt solid var(--rule); vertical-align: top; }
+  td:first-child { color: var(--deep); font-weight: 700; }
+
+  /* FIGURE */
+  figure { margin: 3mm 0 3.5mm; }
+  figure .img { border: .4pt solid var(--rule); padding: 1.5mm; background: #fff; }
+  figure svg { display: block; width: 100%; }
+  figcaption { font-size: 7.4pt; color: var(--muted); margin-top: 1.6mm; font-style: italic; }
+  figcaption b { font-style: normal; font-family: "Inter"; font-size: 6pt; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-right: 1.5mm; }
+
+  /* QUOTE */
+  .quote { margin: 5mm 0 2mm; padding: 4mm 0 3mm; border-top: .4pt solid var(--rule); border-bottom: .4pt solid var(--rule); position: relative; text-align: center; }
+  .quote .qm { font-family: "Cormorant Garamond"; font-size: 40pt; line-height: .5; color: var(--gold); display: block; height: 6mm; }
+  .quote q { quotes: none; font-family: "Cormorant Garamond"; font-style: italic; font-weight: 600; font-size: 13pt; line-height: 1.3; color: var(--deep); display: block; padding: 0 4mm; }
+  .quote .who { margin-top: 2.5mm; color: var(--gold); }
+
+  /* BONUS */
+  .bonus { border: .5pt solid var(--gold); padding: 4.5mm 5mm; margin: 1mm 0 4mm; position: relative; background: #fff; }
+  .bonus::before { content: ""; position: absolute; inset: 1.2mm; border: .3pt solid rgba(168,131,74,.35); pointer-events: none; }
+  .bonus .cap { color: var(--gold); text-align: center; }
+  .bonus .ttl { font-family: "Cormorant Garamond"; font-weight: 600; font-size: 15pt; color: var(--deep); text-align: center; margin: 1mm 0 3mm; }
+  .bonus .tools { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 4mm; align-items: start; }
+  .bonus .sep { background: var(--rule); height: 100%; }
+  .bonus .tool { text-align: center; font-size: 7.8pt; color: var(--muted); }
+  .bonus .tool b { display: block; font-family: "Inter"; letter-spacing: .18em; font-size: 8pt; color: var(--deep); margin-bottom: .8mm; }
+  .bonus .how { text-align: center; font-size: 7.4pt; font-style: italic; color: var(--muted); margin-top: 3mm; }
+
+  /* CHECKLIST */
+  .check { list-style: none; margin: 1mm 0 3mm; counter-reset: c; }
+  .check li { display: grid; grid-template-columns: 6mm 1fr 4mm; gap: 2mm; align-items: center; padding: 1.7mm 0; border-bottom: .3pt solid var(--rule); font-size: 8.7pt; counter-increment: c; }
+  .check li::before { content: counter(c, decimal-leading-zero); font-family: "Inter"; font-size: 6.2pt; color: var(--gold); font-weight: 600; }
+  .check li::after { content: ""; width: 3.2mm; height: 3.2mm; border: .6pt solid var(--deep); }
+
+  /* SUMMARY */
+  .sum { background: var(--deep); color: #E4E6E0; }
+  .sum svg.topo { position: absolute; left: 0; bottom: 0; width: 148mm; height: 80mm; }
+  .sum .inner { top: 24mm; }
+  .sum .cap.l { color: var(--gold-l); }
+  .sum h2 { color: #F3EEE3; font-size: 22pt; font-weight: 500; margin: 2mm 0 6mm; }
+  .sum .it { display: grid; grid-template-columns: 11mm 1fr; padding: 2.8mm 0; border-top: .3pt solid rgba(201,170,114,.3); font-size: 8.9pt; line-height: 1.5; }
+  .sum .it:last-of-type { border-bottom: .3pt solid rgba(201,170,114,.3); }
+  .sum .it span { font-family: "Cormorant Garamond"; font-size: 16pt; font-weight: 500; color: var(--gold-l); line-height: 1; }
+  .sum b { color: #fff; }
+  .sum .next { position: absolute; bottom: 20mm; left: 17mm; right: 15mm; display: flex; justify-content: space-between; align-items: baseline; border-top: .5pt solid var(--gold-l); padding-top: 3mm; z-index: 2; }
+  .sum .next .t { font-family: "Cormorant Garamond"; font-size: 14pt; font-weight: 600; color: #F3EEE3; }
+</style>
+</head>
+<body>
+
+<!-- reusable topographic pattern -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="contours" fill="none" stroke-width="1">
+      <path d="M-20 300 C60 250 150 280 220 240 C300 195 380 250 460 215 C520 190 560 200 600 185"/>
+      <path d="M-20 330 C70 285 150 312 225 272 C305 230 385 282 465 248 C525 224 565 232 600 220"/>
+      <path d="M-20 362 C75 320 155 344 230 305 C312 264 392 315 470 282 C530 258 570 266 600 255"/>
+      <path d="M-20 395 C80 355 160 377 236 340 C318 300 398 350 476 318 C536 294 574 302 600 292"/>
+      <path d="M-20 430 C85 392 166 412 242 377 C324 338 404 387 482 356 C540 333 578 340 600 330"/>
+      <path d="M-20 466 C90 430 172 449 248 415 C330 378 410 425 488 396 C545 374 582 380 600 372"/>
+      <path d="M-20 504 C95 470 178 488 254 455 C336 420 416 465 494 438 C550 418 586 423 600 416"/>
+      <path d="M-20 544 C100 512 184 528 260 497 C342 464 422 507 500 482 C555 464 590 468 600 462"/>
+      <path d="M300 420 C330 400 370 404 380 425 C390 448 350 462 322 455 C296 448 286 432 300 420Z"/>
+      <path d="M286 418 C322 388 382 394 396 426 C410 460 352 480 316 470 C280 460 266 436 286 418Z"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1. COVER -->
+<section class="page cover">
+  <svg class="topo" viewBox="0 0 560 492" preserveAspectRatio="xMidYMax slice">
+    <use href="#contours" stroke="#C9AA72" stroke-opacity=".22" transform="translate(0 -40)"/>
+    <g fill="none" stroke="#C9AA72" stroke-width=".9" stroke-opacity=".45">
+      <path d="M150 320 L250 300 L268 362 L166 384Z"/>
+      <path d="M250 300 L352 282 L372 344 L268 362Z"/>
+      <path d="M352 282 L446 266 L470 326 L372 344Z"/>
+      <path d="M166 384 L268 362 L288 428 L184 452Z"/>
+      <path d="M372 344 L470 326 L494 392 L392 410Z"/>
+    </g>
+    <path d="M268 362 L372 344 L392 410 L288 428Z" fill="#C9AA72" fill-opacity=".16" stroke="#C9AA72" stroke-width="1.4"/>
+    <g stroke="#C9AA72" stroke-width=".6" stroke-opacity=".7">
+      <path d="M278 372 L300 425"/><path d="M296 368 L318 421"/><path d="M314 365 L336 418"/><path d="M332 362 L354 415"/><path d="M350 359 L372 412"/><path d="M366 356 L384 400"/>
+    </g>
+    <circle cx="330" cy="386" r="3" fill="#C9AA72"/>
+  </svg>
+  <div class="frame"></div>
+  <div class="kick cap">Жер экспертінің нұсқаулығы</div>
+  <svg class="orn" viewBox="0 0 120 10"><path d="M0 5 L50 5 M70 5 L120 5" stroke="#C9AA72" stroke-width=".8"/><path d="M60 1 L64 5 L60 9 L56 5Z" fill="none" stroke="#C9AA72" stroke-width=".8"/></svg>
+  <h1>Мемлекеттен өзіңе тиесілі жеріңді <i>кезексіз</i> әрі <i>тегін</i> ал</h1>
+  <div class="sub">Бос жерді табудан бастап құқықты тіркегенге дейін: тәжірибеде сыналған әдіс, дайын өтініш үлгілері және заң нормалары</div>
+  <div class="bonusline cap">KZ JER · АРХИТЕКТОР — құралдарына қолжетімділікпен</div>
+  <div class="bottom">
+    <div class="rule"></div>
+    <div class="author">Аты-жөні</div>
+    <div class="role cap">Жер эксперті</div>
+  </div>
+</section>
+
+<!-- 2. TOC -->
+<section class="page toc">
+  <div class="inner" style="top:18mm">
+    <h1>Мазмұны</h1>
+    <div class="lede cap">Төрт бөлім · он бес тарау</div>
+    <div class="toc-row"><span class="n"></span><span class="t">Алғы сөз</span><span class="d"></span><span class="p">4</span></div>
+    <div class="toc-part cap">I · Құқығыңды біл</div>
+    <div class="toc-row"><span class="n">1</span><span class="t">Жер — сіздің заңды құқығыңыз</span><span class="d"></span><span class="p">7</span></div>
+    <div class="toc-row"><span class="n">2</span><span class="t">Кезек жүйесі және одан тыс жол</span><span class="d"></span><span class="p">11</span></div>
+    <div class="toc-row"><span class="n">3</span><span class="t">Жер түрлері: қайсысы сізге керек</span><span class="d"></span><span class="p">15</span></div>
+    <div class="toc-row"><span class="n">4</span><span class="t">Кімге болады, кімге болмайды</span><span class="d"></span><span class="p">19</span></div>
+    <div class="toc-part cap">II · Әдіс</div>
+    <div class="toc-row"><span class="n">5</span><span class="t">Дайындық</span><span class="d"></span><span class="p">24</span></div>
+    <div class="toc-row key"><span class="n">6</span><span class="t">ЕГКН картасынан бос жер іздеу</span><span class="d"></span><span class="p">28</span></div>
+    <div class="toc-row"><span class="n">7</span><span class="t">Жерді өз көзіңізбен тексеру</span><span class="d"></span><span class="p">35</span></div>
+    <div class="toc-row key"><span class="n">8</span><span class="t">Әкімге өтініш жазу</span><span class="d"></span><span class="p">39</span></div>
+    <div class="toc-row"><span class="n">9</span><span class="t">Өтініш берілгеннен кейін</span><span class="d"></span><span class="p">46</span></div>
+    <div class="toc-row"><span class="n">10</span><span class="t">Бас тартса не істеу керек</span><span class="d"></span><span class="p">49</span></div>
+    <div class="toc-part cap">III · Жер қолыңда</div>
+    <div class="toc-row"><span class="n">11</span><span class="t">Жерді рәсімдеу</span><span class="d"></span><span class="p">54</span></div>
+    <div class="toc-row"><span class="n">12</span><span class="t">Жерді жоғалтып алмау</span><span class="d"></span><span class="p">58</span></div>
+    <div class="toc-row"><span class="n">13</span><span class="t">Алаяқтардан сақтаныңыз</span><span class="d"></span><span class="p">62</span></div>
+    <div class="toc-part cap">IV · Тәжірибе</div>
+    <div class="toc-row"><span class="n">14</span><span class="t">Нақты кейстер</span><span class="d"></span><span class="p">64</span></div>
+    <div class="toc-row"><span class="n">15</span><span class="t">Жиі қойылатын сұрақтар</span><span class="d"></span><span class="p">67</span></div>
+    <div class="toc-part cap">Қосымшалар</div>
+    <div class="toc-row"><span class="n">А</span><span class="t">Өтініш үлгілері</span><span class="d"></span><span class="p">70</span></div>
+    <div class="toc-row"><span class="n">Ә</span><span class="t">Шағым үлгісі</span><span class="d"></span><span class="p">74</span></div>
+  </div>
+  <div class="folio"><span class="cap">Мазмұны</span><span class="n">3</span></div>
+</section>
+
+<!-- 3. PART -->
+<section class="page part">
+  <svg class="topo" viewBox="0 0 560 794" preserveAspectRatio="xMidYMid slice">
+    <use href="#contours" stroke="#C9AA72" stroke-opacity=".13" transform="translate(0 260)"/>
+  </svg>
+  <div class="frame"></div>
+  <div class="roman">II</div>
+  <div class="lab cap">Екінші бөлім</div>
+  <h1>Әдіс: жерді қадам-қадаммен алу</h1>
+  <div class="list">
+    <div><span>05</span>Дайындық</div>
+    <div><span>06</span>ЕГКН картасынан бос жер іздеу</div>
+    <div><span>07</span>Жерді өз көзіңізбен тексеру</div>
+    <div><span>08</span>Әкімге өтініш жазу</div>
+    <div><span>09</span>Өтініш берілгеннен кейін</div>
+    <div><span>10</span>Бас тартса не істеу керек</div>
+  </div>
+</section>
+
+<!-- 4. CHAPTER OPENER -->
+<section class="page chap">
+  <div class="plate">
+    <svg viewBox="0 0 560 333" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#B9AE97" stroke-width=".8">
+        <path d="M-10 118 L570 104"/><path d="M-10 246 C150 236 300 256 570 226"/>
+        <path d="M196 -10 L188 350"/><path d="M402 -10 L414 350"/>
+      </g>
+      <g fill="none" stroke="#0F2A20" stroke-width=".7" stroke-opacity=".55">
+        <rect x="34" y="22" width="70" height="44"/><rect x="104" y="22" width="68" height="44"/>
+        <rect x="34" y="66" width="70" height="36"/>
+        <rect x="214" y="22" width="60" height="44"/><rect x="274" y="22" width="60" height="44"/><rect x="334" y="22" width="56" height="44"/>
+        <rect x="34" y="132" width="70" height="46"/><rect x="104" y="132" width="68" height="46"/>
+        <rect x="214" y="132" width="60" height="46"/><rect x="334" y="132" width="56" height="46"/>
+        <rect x="214" y="178" width="60" height="40"/>
+        <rect x="430" y="22" width="70" height="48"/><rect x="430" y="132" width="70" height="52"/>
+        <rect x="34" y="262" width="70" height="46"/><rect x="214" y="266" width="60" height="44"/>
+      </g>
+      <g font-family="Inter" font-size="6.4" fill="#0F2A20" fill-opacity=".5" letter-spacing=".5">
+        <text x="38" y="32">03-045-112-004</text><text x="218" y="142">03-045-112-019</text><text x="338" y="142">03-045-112-021</text><text x="434" y="32">03-045-113-002</text>
+      </g>
+      <!-- free parcel -->
+      <rect x="274" y="132" width="60" height="46" fill="#A8834A" fill-opacity=".14" stroke="#A8834A" stroke-width="1.4"/>
+      <g stroke="#A8834A" stroke-width=".6" stroke-opacity=".8"><path d="M280 178 L314 132"/><path d="M292 178 L326 132"/><path d="M304 178 L334 138"/><path d="M274 172 L304 132"/><path d="M316 178 L334 154"/></g>
+      <!-- callout -->
+      <path d="M334 132 L372 96 L470 96" stroke="#A8834A" stroke-width=".7" fill="none"/>
+      <circle cx="334" cy="132" r="2.2" fill="#A8834A"/>
+      <text x="376" y="91" font-family="Inter" font-size="6.6" fill="#A8834A" letter-spacing="1.6">БОС ТЕЛІМ · 0,25 ГА</text>
+      <!-- north arrow -->
+      <g transform="translate(520 290)" stroke="#0F2A20" stroke-opacity=".6" fill="none"><circle r="12" stroke-width=".6"/><path d="M0 -10 L4 4 L0 1 L-4 4Z" fill="#0F2A20" fill-opacity=".6"/></g>
+      <text x="516.5" y="272" font-family="Inter" font-size="7" fill="#0F2A20" fill-opacity=".6">N</text>
+      <!-- scale -->
+      <g transform="translate(34 322)" font-family="Inter" font-size="5.5" fill="#6E716A"><path d="M0 0 L60 0" stroke="#6E716A" stroke-width=".8"/><path d="M0 -2 L0 2 M30 -2 L30 2 M60 -2 L60 2" stroke="#6E716A" stroke-width=".8"/><text x="64" y="2">100 м</text></g>
+    </svg>
+  </div>
+  <div class="num">06</div>
+  <div class="lab cap">Тарау · Басты тарау</div>
+  <h1>ЕГКН кадастр картасынан бос жер іздеу</h1>
+  <div class="lead">Бұл — кітаптың ең маңызды тарауы. Мұнда мен клиенттеріме нақты жер тауып берген әдісімді бес қадаммен, тәжірибеде қалай істейтінімді көрсетемін.</div>
+  <div class="learn">
+    <div class="cap">Бұл тараудан білесіз</div>
+    <ol>
+      <li>Картаны ашып, ауданды таңдау</li>
+      <li>Бос жерді қай жерден іздеу</li>
+      <li>Скриншот пен кадастр нөмірлері</li>
+      <li>АРХИТЕКТОР-да сызба жасау</li>
+      <li>Яндекс 3D арқылы тексеру</li>
+      <li>Жиі кездесетін жеті қате</li>
+    </ol>
+  </div>
+  <div class="folio"><span class="cap">VI тарау</span><span class="n">28</span></div>
+</section>
+
+<!-- 5. CONTENT -->
+<section class="page">
+  <div class="running cap"><span>VI тарау</span><span>Бос жер іздеу</span></div>
+  <div class="inner">
+    <h2>Әдіс бес қадамнан тұрады</h2>
+    <div class="steps">
+      <div class="st"><div class="c">1</div><div class="t">Картаны<br>ашу</div></div>
+      <div class="st"><div class="c">2</div><div class="t">Бос жерді<br>іздеу</div></div>
+      <div class="st"><div class="c">3</div><div class="t">Скриншот<br>алу</div></div>
+      <div class="st"><div class="c">4</div><div class="t">Сызба<br>жасау</div></div>
+      <div class="st"><div class="c">5</div><div class="t">3D арқылы<br>тексеру</div></div>
+    </div>
+    <h3>Негізгі қағида: кадастры бар жерлердің жанынан іздеңіз</h3>
+    <p>Картада кадастр нөмірі бар телімдер <b>контурмен</b> белгіленген. Олардың арасындағы немесе жанындағы <b>контуры жоқ</b> жерлер — әлі ешкімге берілмеген әлеуетті бос жерлер.</p>
+    <div class="law">
+      <span class="art">§ 50</span>
+      <div class="cap">Заң не дейді</div>
+      <p>Жеке қосалқы шаруашылық пен бағбандық жеріне заңда <b>кезек көзделмеген</b>. Ауыл шегінде жерді ауыл әкімі береді.</p>
+    </div>
+    <table>
+      <tr><th style="width:44%">Не тексеру керек</th><th>Неге маңызды</th></tr>
+      <tr><td>Елді мекен шекарасы</td><td>ЖҚШ жерін ауыл әкімі ауыл шегінде береді</td></tr>
+      <tr><td>Бас жоспардағы аймақ</td><td>Тұрғын аймақ болуы керек</td></tr>
+      <tr><td>Электр желісі</td><td>Күзет аймағында құрылысқа тыйым салынған</td></tr>
+      <tr><td>Алаңы</td><td>ЖҚШ — 25 сотық, бағбандық — 12 сотық</td></tr>
+    </table>
+    <div class="note">
+      <div class="cap">Кеңес</div>
+      <p>Көрші телімдердің <b>кадастр нөмірлерін</b> жазып алыңыз. Өтініште оларды көрсету жерді табуды өте жеңілдетеді.</p>
+    </div>
+  </div>
+  <div class="folio"><span class="cap">Кезексіз әрі тегін</span><span class="n">29</span></div>
+</section>
+
+<!-- 6. CONTENT 2 -->
+<section class="page">
+  <div class="running cap"><span>VI тарау</span><span>Бос жер іздеу</span></div>
+  <div class="inner">
+    <h2>Яндекс 3D арқылы тексеру</h2>
+    <p>ЕГКН картасында жер бос болып көрінуі мүмкін. Бірақ іс жүзінде онда біреу үй, қора не қоршау тұрғызып қойған болуы ықтимал.</p>
+    <figure>
+      <div class="img">
+        <svg viewBox="0 0 400 170">
+          <rect width="400" height="170" fill="#7F8C70"/>
+          <path d="M0 0 L400 0 L400 52 C300 62 190 44 0 64Z" fill="#8C987B"/>
+          <path d="M-10 118 C110 108 250 132 410 110" stroke="#BDB6A3" stroke-width="9" fill="none"/>
+          <g fill="#6E7B5F"><rect x="22" y="28" width="82" height="60"/><rect x="254" y="26" width="72" height="62"/></g>
+          <g fill="#CFC8B8"><rect x="44" y="44" width="30" height="21"/><rect x="274" y="42" width="28" height="21"/></g>
+          <rect x="128" y="27" width="104" height="62" fill="#95A182" stroke="#E6D3A6" stroke-width="2" stroke-dasharray="7 4"/>
+          <g fill="#5E6A50"><circle cx="352" cy="146" r="9"/><circle cx="366" cy="154" r="7"/><circle cx="58" cy="150" r="8"/></g>
+        </svg>
+      </div>
+      <figcaption><b>Сурет 6.4</b>Ортадағы телім бос: үй, қора, қоршау жоқ. Көрші телімдерде үйлер салынған.</figcaption>
+    </figure>
+    <table>
+      <tr><th style="width:50%">Қауіп белгілері</th><th>Жақсы белгілер</th></tr>
+      <tr><td>Үй немесе құрылыс</td><td>Таза, бос жер</td></tr>
+      <tr><td>Қоршау, дуал, шарбақ</td><td>Жақын маңда көше, жол бар</td></tr>
+      <tr><td>Жыртылған, егілген жер</td><td>Көрші телімдерде құрылыс жүріп жатыр</td></tr>
+    </table>
+    <div class="note warn">
+      <div class="cap">Назар аударыңыз</div>
+      <p>Спутник суреттері <b>ескірген</b> болуы мүмкін. Мүмкіндігінше жерді өз көзіңізбен көріп шығыңыз.</p>
+    </div>
+    <div class="quote">
+      <span class="qm">“</span>
+      <q>Әр тапқан жерімді Яндекс 3D арқылы тексеремін. Бір скриншот айлап кететін әурешіліктен құтқарады.</q>
+      <div class="who cap">Автордың тәжірибесінен</div>
+    </div>
+  </div>
+  <div class="folio"><span class="cap">Кезексіз әрі тегін</span><span class="n">33</span></div>
+</section>
+
+<!-- 7. BONUS + CHECKLIST -->
+<section class="page">
+  <div class="running cap"><span>VI тарау</span><span>Бос жер іздеу</span></div>
+  <div class="inner">
+    <div class="bonus">
+      <div class="cap">Кітап иелеріне</div>
+      <div class="ttl">Жеке құралдарға қолжетімділік</div>
+      <div class="tools">
+        <div class="tool"><b>KZ JER</b>Бос жер іздеуді жеңілдететін көмекші сайт</div>
+        <div class="sep"></div>
+        <div class="tool"><b>АРХИТЕКТОР</b>Жер телімінің сызбасын жасау</div>
+      </div>
+      <div class="how">Логин мен парольді алу үшін WhatsApp-қа «Кітап. Қолжетімділік» деп жазып, түбіртекті тіркеңіз.</div>
+    </div>
+    <h2>Өтінішке дайын папка</h2>
+    <ul class="check">
+      <li>ЕГКН скриншоты: жалпы көрініс</li>
+      <li>ЕГКН скриншоты: жер белгіленген жақын көрініс</li>
+      <li>Көрші телімдердің кадастр нөмірлері</li>
+      <li>АРХИТЕКТОР-да жасалған сызба</li>
+      <li>Яндекс 3D скриншоты</li>
+      <li>Жердің қысқаша сипаттамасы</li>
+    </ul>
+    <div class="note">
+      <div class="cap">Кеңес</div>
+      <p>Әр тапқан жерге <b>жеке папка</b> ашыңыз. Бір өтініш қабылданбаса, келесісі дайын тұрады.</p>
+    </div>
+  </div>
+  <div class="folio"><span class="cap">Кезексіз әрі тегін</span><span class="n">34</span></div>
+</section>
+
+<!-- 8. SUMMARY -->
+<section class="page sum">
+  <svg class="topo" viewBox="0 0 560 302" preserveAspectRatio="xMidYMax slice">
+    <use href="#contours" stroke="#C9AA72" stroke-opacity=".14" transform="translate(0 -220)"/>
+  </svg>
+  <div class="inner">
+    <div class="cap l">VI тараудың қорытындысы</div>
+    <h2>Есте сақтайтын бес қағида</h2>
+    <div class="it"><span>I</span><div><b>ЕГКН картасы</b> eGov арқылы ашылады. Онда бос және бос емес телімдер көрінеді.</div></div>
+    <div class="it"><span>II</span><div>Бос жерді <b>кадастры бар телімдердің жанынан</b>, ауыл шетінен іздеңіз.</div></div>
+    <div class="it"><span>III</span><div>Скриншот алып, көрші телімдердің <b>кадастр нөмірлерін</b> жазыңыз.</div></div>
+    <div class="it"><span>IV</span><div><b>АРХИТЕКТОР</b>-да шекарасы мен алаңы көрсетілген сызба жасаңыз.</div></div>
+    <div class="it"><span>V</span><div><b>Яндекс 3D</b> арқылы жерде құрылыс жоқ екенін тексеріңіз.</div></div>
+  </div>
+  <div class="next"><span class="cap" style="color:var(--gold-l)">Келесі тарау · VII</span><span class="t">Жерді өз көзіңізбен тексеру</span></div>
+</section>
+
+</body>
+</html>
