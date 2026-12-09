@@ -4,10 +4,10 @@ from data import CH, PARTS, ROMAN, md, ROOT
 
 # ---- links: replace with the real ones when the author sends them ----
 LINKS = {
-    "zhqsh": "https://example.com/otinish-zhqsh.docx",
-    "bagban": "https://example.com/otinish-bagbandyq.docx",
-    "sayazhay": "https://example.com/otinish-sayazhay.docx",
-    "shagym": "https://example.com/shagym.docx",
+    "zhqsh": "https://docs.google.com/document/d/1Obm-1Vu2pFxh8e7AQLPgvyJGgAp326wo/export?format=docx",
+    "bagban": "https://docs.google.com/document/d/1tW990_IXJPcAjTAyNmUY03RzX7Ls4rgf/export?format=docx",
+    "sayazhay": "https://docs.google.com/document/d/1t5odkKAlr-oCFP_aQjC23gOdG58A3p1Y/export?format=docx",
+    "shagym": "https://docs.google.com/document/d/1FmsaoGbaF_qzP6HZx6oMtOSLie2WLINw/export?format=docx",
     "kzjer": "https://kz-jer-land-scout.dosym-sakybelov.chatgpt.site",
     "arch": "https://architektorr-kz.dosym-sakybelov.chatgpt.site",
     "wa": "https://wa.me/77014425616",

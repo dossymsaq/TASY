@@ -89,3 +89,9 @@ a.inl b { color: #000; border-bottom-color: #000; }
 .waqr b { display: block; font-size: 10pt; color: #000; }
 .waqr small { display: block; font-size: 7.6pt; color: #444; margin-top: .8mm; line-height: 1.3; }
 .res .btn .ar { display: none; }
+.dlgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm; margin-bottom: 2mm; }
+.dlqr { display: flex; gap: 2.6mm; align-items: center; border: .7pt solid #C8CCC9; border-radius: 2.5mm; padding: 2.4mm; background: #F2F3F1; break-inside: avoid; }
+.dlqr img.qr { width: 16mm; height: 16mm; flex: none; background: #fff; }
+.dlqr .ic { display: inline-block; background: #000; color: #fff; font-weight: 800; font-size: 6pt; padding: .5mm 1.4mm; border-radius: .8mm; margin-bottom: 1mm; }
+.dlqr b { display: block; font-size: 8pt; line-height: 1.2; color: #000; }
+.dlqr small { display: block; font-size: 6.8pt; color: #555; margin-top: .6mm; }

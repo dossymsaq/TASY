@@ -28,8 +28,19 @@ wa_block = (f'<div class="waqr"><img class="qr" src="{qr(WA)}" alt="">'
             f'<div><b>WhatsApp: {WA_TEXT}</b><small>Телефон камерасымен сканерлеп, бірден жазыңыз</small></div></div>')
 html, n_wa = re.subn(r'<a class="wa" href="[^"]+">[^<]*</a>', wa_block, html)
 
+# Word download buttons: 2x2 grid of QR cards
+def btn(m):
+    url, ic, title, small = m.group(1), m.group(2), m.group(3), m.group(4)
+    return (f'<div class="dlqr"><img class="qr" src="{qr(url)}" alt=""><div><span class="ic">{ic}</span>'
+            f'<b>{title}</b><small>{small}</small></div></div>')
+html, n_btn = re.subn(r'<a class="btn" href="([^"]+)"><span class="ic">([^<]*)</span><span class="t"><b>([^<]*)</b><small>([^<]*)</small></span><span class="ar">[^<]*</span></a>', btn, html)
+html = re.sub(r'((?:<div class="dlqr">.*?</div></div>){4})', r'<div class="dlgrid">\1</div>', html, count=1, flags=re.S)
+# appendix download buttons point to the QR page
+html = re.sub(r'(<a class="dl" href="[^"]+">↓ [^—<]*— )Word үлгісін жүктеу', r'\1Word үлгісі: 4-беттегі QR-кодпен жүктеңіз', html)
+print("qr: word", n_btn)
+
 # printed paper cannot be clicked: explain how to get the Word files
 html = html.replace("Батырманы басыңыз — Word үлгісі бірден ашылады. Толтырып, басып шығарасыз.",
-                    "Word үлгілерін алу үшін осы беттегі QR арқылы WhatsApp-қа жазыңыз. Үлгілердің толық мәтіні кітаптың соңындағы қосымшаларда да берілген.")
+                    "QR-кодты телефон камерасымен сканерлеңіз — Word үлгісі бірден жүктеледі. Толтырып, басып шығарасыз.")
 (ROOT / "book-print.html").write_text(html, encoding="utf-8")
 print("qr: sites", n_go, "whatsapp", n_wa)
