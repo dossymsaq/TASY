@@ -35,7 +35,15 @@
 .pagedjs_first_page .wm { color: rgba(200,240,49,.05); }
 
 /* ---- full pages (parts, closing): light map ---- */
-.partpage svg.map, .closing svg.map, .chhead .plate svg.map { filter: invert(1) hue-rotate(180deg) grayscale(1) contrast(.85) brightness(1.06); }
+/* light map colours set directly (no CSS filter: some PDF viewers mis-render filtered layers) */
+.partpage svg.map, .closing svg.map, .chhead .plate svg.map { background: #fff; }
+:is(.partpage,.closing,.chhead) svg.map g[stroke="#1C2B26"] { stroke: #E4E7E3; }
+:is(.partpage,.closing,.chhead) svg.map polygon[stroke="#2C423A"] { stroke: #C9CEC9; }
+:is(.partpage,.closing,.chhead) svg.map polygon[fill="#16241F"] { fill: #F0F2EF; }
+:is(.partpage,.closing,.chhead) svg.map rect[fill="#22352E"] { fill: #D8DCD7; }
+:is(.partpage,.closing,.chhead) svg.map text { fill: #A3AAA5; }
+:is(.partpage,.closing,.chhead) svg.map [fill="#C8F031"] { fill: #000; }
+:is(.partpage,.closing,.chhead) svg.map [stroke="#C8F031"] { stroke: #000; }
 .partpage .shade { background: linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.7) 35%, rgba(255,255,255,.96) 55%, #fff 100%); }
 .closing .shade { background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.93) 60%, rgba(255,255,255,.35) 100%); }
 .chhead .plate { border-color: #BFC4C0; }
