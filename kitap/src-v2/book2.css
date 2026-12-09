@@ -166,7 +166,7 @@ a.inl b { color: var(--lime); border-bottom: .6pt solid var(--lime); }
 .law p, .law li { font-size: 9.6pt; }
 .law p:last-child, .law ul:last-child { margin-bottom: 0; }
 .law b, .law strong { color: var(--lime); }
-.quote { margin: 5mm 0 4mm; padding: 4mm 4mm 3.5mm 13mm; position: relative; background: linear-gradient(90deg, rgba(200,240,49,.1), rgba(200,240,49,0)); border-radius: 2mm; break-inside: avoid; }
+.quote { margin: 5mm 0 4mm; padding: 4mm 4mm 3.5mm 13mm; position: relative; background: linear-gradient(90deg, #1F2B15, #0C1512); border-radius: 2mm; break-inside: avoid; }
 .quote::before { content: "“"; position: absolute; left: 3.5mm; top: 2mm; font-weight: 900; font-size: 34pt; line-height: 1; color: var(--lime); }
 .quote p { font-weight: 600; font-size: 11.6pt; line-height: 1.38; color: var(--ink); margin: 0; }
 .quote::after { content: "Автордың тәжірибесінен"; display: block; margin-top: 2.2mm; font-size: 6.4pt; letter-spacing: .2em; text-transform: uppercase; color: var(--lime); font-weight: 700; }

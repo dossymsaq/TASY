@@ -71,3 +71,11 @@ a.inl b { color: #000; border-bottom-color: #000; }
 /* printed paper: show the WhatsApp number instead of a link label */
 .wa { font-size: 0 !important; }
 .wa::after { content: "WhatsApp: +7 (701) 442-56-16"; font-size: 9pt; }
+/* no semi-transparent gradient overlays: some PDF viewers paint them pink */
+.chhead .plate .fade, .partpage .shade, .closing .shade { display: none; }
+:is(.partpage,.closing) svg.map g[stroke="#1C2B26"] { stroke: #F1F3F0; }
+:is(.partpage,.closing) svg.map polygon[stroke="#2C423A"] { stroke: #E3E6E2; }
+:is(.partpage,.closing) svg.map polygon[fill="#16241F"] { fill: #F8F9F7; }
+:is(.partpage,.closing) svg.map rect[fill="#22352E"] { fill: #ECEEEB; }
+:is(.partpage,.closing) svg.map [fill="#C8F031"] { fill: #BFC4C0; }
+:is(.partpage,.closing) svg.map [stroke="#C8F031"] { stroke: #9AA19C; }
