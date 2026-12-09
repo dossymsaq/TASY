@@ -258,3 +258,4 @@ figcaption b { font-size: 6.6pt; letter-spacing: .16em; text-transform: uppercas
 .res .sub { margin-bottom: 3mm; }
 .res .btn { padding: 2.2mm 3mm; margin-bottom: 1.8mm; }
 .res .h2 { margin: 3.5mm 0 2mm; }
+.sitebtn { display: block; text-align: center; margin-top: 2.4mm; border: .8pt solid var(--lime); color: var(--lime) !important; font-weight: 800; font-size: 8.4pt; padding: 2.8mm; border-radius: 2mm; break-inside: avoid; }

@@ -11,6 +11,7 @@ LINKS = {
     "kzjer": "https://kz-jer-land-scout.dosym-sakybelov.chatgpt.site",
     "arch": "https://architektorr-kz.dosym-sakybelov.chatgpt.site",
     "wa": "https://wa.me/77014425616",
+    "site": "https://kzjer.netlify.app",
 }
 WA_TEXT = "+7 (701) 442-56-16"
 
@@ -175,6 +176,7 @@ CLOSING = f'''<section class="closing">{cmap(420, 600, {(3, 8)}, 77, (8, 11), la
 <p>Ең бастысы — бүгін бастау. Кадастр картасын ашып, бірінші ауылыңызды таңдаңыз.</p>
 <p>Сұрақтарыңыз болса немесе толық сүйемелдеу керек болса, маған хабарласыңыз.</p>
 <a class="wa" href="{LINKS["wa"]}">WhatsApp-қа жазу →</a>
+<a class="sitebtn" href="{LINKS["site"]}">Сайт: kzjer.netlify.app →</a>
 <div class="name">ДОСЫМ ДАУЫСБЕК</div><div class="role">Жер эксперті · kz_jer</div></div></section>'''
 
 

@@ -39,6 +39,13 @@ html = re.sub(r'((?:<div class="dlqr">.*?</div></div>){4})', r'<div class="dlgri
 html = re.sub(r'(<a class="dl" href="[^"]+">↓ [^—<]*— )Word үлгісін жүктеу', r'\1Word үлгісі: 4-беттегі QR-кодпен жүктеңіз', html)
 print("qr: word", n_btn)
 
+# site link on the closing page: QR card
+SITE = "https://kzjer.netlify.app"
+site_block = (f'<div class="waqr"><img class="qr" src="{qr(SITE)}" alt="">'
+              f'<div><b>Сайт: kzjer.netlify.app</b><small>Кітап, бағалар және кеңес туралы</small></div></div>')
+html, n_site = re.subn(r'<a class="sitebtn" href="[^"]+">[^<]*</a>', site_block, html)
+print("qr: site", n_site)
+
 # printed paper cannot be clicked: explain how to get the Word files
 html = html.replace("Батырманы басыңыз — Word үлгісі бірден ашылады. Толтырып, басып шығарасыз.",
                     "QR-кодты телефон камерасымен сканерлеңіз — Word үлгісі бірден жүктеледі. Толтырып, басып шығарасыз.")
