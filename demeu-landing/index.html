@@ -147,9 +147,9 @@ section{scroll-margin-top:80px}
 .person{background:#fff;border-radius:26px;padding:12px;box-shadow:0 20px 44px -26px rgba(80,20,160,.45);border:1px solid #f0e7ff;transition:transform .25s}
 .person:hover{transform:translateY(-6px)}
 .person .ph{aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#f6c6ec,#c79bff 60%,#9a55ff);position:relative}
-.person .ph img{width:100%;height:100%;object-fit:cover}
+.person .ph img{width:100%;height:100%;object-fit:cover;position:relative;z-index:1}
 .person .ph .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:54px;opacity:.9}
-.person .ph .tag{position:absolute;top:12px;left:12px;background:#fff;color:var(--violet-d);font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px}
+.person .ph .tag{position:absolute;z-index:2;top:12px;left:12px;background:#fff;color:var(--violet-d);font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px}
 .person .info{padding:16px 8px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .person b{font-size:16px}
 .person small{display:block;color:var(--muted);font-size:13px}
@@ -388,22 +388,21 @@ footer a:hover{color:#fff}
 </a>
 
 <script>
-/* Көмек алған жандар: суреттерді img/komek/ папкасына 1.jpg … 6.jpg деп салыңыз,
-   есімдерін төменде өзгертіңіз. Сурет жоқ болса, әдемі бос карточка көрсетіледі. */
+/* Көмек алған жандар: суреттер img/komek/ папкасында (640×800). Жаңа адам қосу үшін тізімге жол қосыңыз. */
 const PEOPLE = [
-  {name:"Қатысушы №1", note:"Жоба қорынан көмек алды", photo:"img/komek/1.jpg"},
-  {name:"Қатысушы №2", note:"Жоба қорынан көмек алды", photo:"img/komek/2.jpg"},
-  {name:"Қатысушы №3", note:"Жоба қорынан көмек алды", photo:"img/komek/3.jpg"},
-  {name:"Қатысушы №4", note:"Жоба қорынан көмек алды", photo:"img/komek/4.jpg"},
-  {name:"Қатысушы №5", note:"Жоба қорынан көмек алды", photo:"img/komek/5.jpg"},
-  {name:"Қатысушы №6", note:"Жоба қорынан көмек алды", photo:"img/komek/6.jpg"},
+  {name:"Жолдасбаева Гүлсім", note:"Қаржылай көмекке ие болды", photo:"img/komek/1.jpg"},
+  {name:"Джаксылыкова Мадина", note:"Қаржылай көмекке ие болды", photo:"img/komek/2.jpg"},
+  {name:"Тазабекова Нұржамал", note:"Қаржылай көмекке ие болды", photo:"img/komek/3.jpg"},
+  {name:"Нұрғожаева Нурбуби", note:"Таңдау-3 · ақшалай көмекке ие болды", photo:"img/komek/4.jpg"},
+  {name:"Бекбергенова Гүлзар", note:"Таңдау-2 · қаржылай көмекке ие болды", photo:"img/komek/5.jpg"},
+  {name:"Жаксыбаева Балғын", note:"Таңдау-4 · қаржылай көмекке ие болды", photo:"img/komek/6.jpg"},
 ];
 const box = document.getElementById('people');
 PEOPLE.forEach((p,i)=>{
   const el = document.createElement('div');
   el.className = 'person rv';
   el.innerHTML = `<div class="ph"><div class="ph-empty">${String(i+1).padStart(3,'0')}</div>
-      <img src="${p.photo}" alt="${p.name}" loading="lazy" onerror="this.remove()">
+      <img src="${p.photo}" alt="${p.name}" onerror="this.remove()">
       <span class="tag">✓ Көмек алды</span></div>
     <div class="info"><div><b>${p.name}</b><small>${p.note}</small></div>
       <span class="heart"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span></div>`;
