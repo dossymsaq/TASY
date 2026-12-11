@@ -145,8 +145,8 @@ section{scroll-margin-top:80px}
 .helped .head{text-align:center;max-width:680px;margin:0 auto 46px}
 .helped .head p{margin-top:12px}
 .people{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.person{background:#fff;border-radius:26px;padding:12px;box-shadow:0 20px 44px -26px rgba(80,20,160,.45);border:1px solid #f0e7ff;transition:transform .25s}
-.person:hover{transform:translateY(-6px)}
+.person{background:#fff;border-radius:26px;padding:12px;box-shadow:0 20px 44px -26px rgba(80,20,160,.45);border:1px solid #f0e7ff}
+.person.in:hover{transform:translateY(-6px)}
 .person .ph{aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#f6c6ec,#c79bff 60%,#9a55ff);position:relative}
 .person .ph img{width:100%;height:100%;object-fit:cover;position:relative;z-index:1}
 .person .ph .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:54px;opacity:.9}
@@ -171,9 +171,23 @@ footer a:hover{color:#fff}
 .fab{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.35)}
 .fab svg{width:30px;height:30px}
 
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+/* scroll motion: blocks enter when scrolled to (down or up) and leave again */
+.rv{opacity:0;transform:translateY(60px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.up{transform:translateY(-60px)}
+.rv-l{transform:translateX(-80px)}.rv-l.up{transform:translateX(-80px)}
+.rv-r{transform:translateX(80px)}.rv-r.up{transform:translateX(80px)}
+.rv-z{transform:scale(.88)}.rv-z.up{transform:scale(.88)}
 .rv.in{opacity:1;transform:none}
+.stg>*{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.stg.in>*{opacity:1;transform:none}
+.px{will-change:transform}
+.hero-photo .circle,.hero-photo .ring{translate:0 var(--py,0px)}
+.about-photo .bg img{translate:0 var(--py,0px);scale:1.04}
+.step.in:hover,.card.in:hover{transform:translateY(-6px)}
+.step,.card,.person{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),box-shadow .3s;transition-delay:var(--d,0s)}
+.step.in:hover,.card.in:hover,.person.in:hover{--d:0s}
+.reg::after{transform:rotate(var(--rot,0deg));transition:transform .2s linear}
+@media (prefers-reduced-motion:reduce){.rv,.stg>*{opacity:1!important;transform:none!important;transition:none!important}.chip{animation:none}}
 
 /* responsive */
 @media (max-width:1020px){
@@ -242,7 +256,7 @@ footer a:hover{color:#fff}
 <!-- БЛОК 1 — Өзімді таныстыру -->
 <section class="hero" id="men">
   <div class="wrap hero-grid">
-    <div class="hero-text rv">
+    <div class="hero-text rv rv-l">
       <span class="pill">ДЕМЕУ әлеуметтік жобасы</span>
       <h1>Бір-бірімізге <em>демеу</em> болайық</h1>
       <p class="hi">Сәлеметсіз бе! Менің есімім <b>Асия Тұрар</b>.</p>
@@ -253,13 +267,13 @@ footer a:hover{color:#fff}
         <a href="#joba" class="btn btn-ghost">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Жоба қалай жұмыс істейді</a>
       </div>
-      <div class="facts">
+      <div class="facts stg">
         <div class="fact"><b>~700</b><span>адам қарыздан құтылды</span></div>
         <div class="fact"><b>6</b><span>баланың анасы</span></div>
         <div class="fact"><b>Алматы</b><span>қаласының тумасы</span></div>
       </div>
     </div>
-    <div class="hero-photo rv">
+    <div class="hero-photo rv rv-z">
       <div class="ring"></div>
       <div class="circle"></div>
       <div class="clip"><img src="img/asiya-1.webp" alt="Асия Тұрар — ДЕМЕУ жобасының ұйымдастырушысы" width="599" height="825"></div>
@@ -271,7 +285,7 @@ footer a:hover{color:#fff}
 </section>
 
 <div class="strip">
-  <div class="wrap">
+  <div class="wrap stg">
     <div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Қауымдастық</div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Ресми тізім</div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="15" height="10" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>Тікелей эфир</div>
@@ -282,15 +296,15 @@ footer a:hover{color:#fff}
 <!-- БЛОК 2 — Жоба жайлы -->
 <section class="about" id="joba">
   <div class="wrap about-grid">
-    <div class="about-photo rv">
+    <div class="about-photo rv rv-l">
       <div class="bg"><img src="img/asiya-2.webp" alt="Асия Тұрар" width="651" height="638" loading="lazy"></div>
       <div class="badge">Асия Тұрар<span>жоба ұйымдастырушысы</span></div>
     </div>
-    <div class="rv">
+    <div class="rv rv-r">
       <span class="pill">Жоба жайлы</span>
       <h2 class="h-sec">ДЕМЕУ — <em>бірге</em> болсақ, қарыздан құтыламыз</h2>
       <p class="lead">ДЕМЕУ әлеуметтік жобасына қосылатын жандардың басында қарыздары көп: несие мен МФО-дан алған қарыздарынан құтыла алмай жүр. Сол жандар бірігіп, бір-біріне көмектесіп, демеу болуды қолға алды.</p>
-      <ul class="list">
+      <ul class="list stg">
         <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><div><b>Несие мен МФО қарыздары</b><span>Банктен, микроқаржы ұйымдарынан алған қарыздан шыға алмай жүргендерге арналған.</span></div></li>
         <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><b>Бірлесіп көмектесу</b><span>Әр қатысушының шағын жарнасы — біреуге үлкен көмек болады.</span></div></li>
         <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><div><b>Ашықтық пен әділдік</b><span>Ресми тізім, реттік нөмір және тікелей эфирдегі автоматты таңдау.</span></div></li>
@@ -318,7 +332,7 @@ footer a:hover{color:#fff}
     </div>
 
     <div class="pay">
-      <div class="card pay-card rv">
+      <div class="card pay-card rv rv-l">
         <div class="qr"><img src="img/kaspi-qr.jpg" alt="Kaspi QR — төлем жасау үшін сканерлеңіз" width="484" height="800"></div>
         <div>
           <h3>Kaspi арқылы төлеу</h3>
@@ -332,14 +346,14 @@ footer a:hover{color:#fff}
           </div>
           <p class="note">Төлем жасағаннан кейін чекті міндетті түрде WhatsApp нөміріне жіберіңіз: +7 701 470 88 92</p>
         </div>
-        <div class="howpay">
+        <div class="howpay stg">
           <div><b>1</b>«ЖОБАҒА ТІРКЕЛУ» батырмасын басып, Kaspi арқылы 3 000 ₸ төлеңіз</div>
           <div><b>2</b>Төлем чегін WhatsApp арқылы жіберіңіз</div>
           <div><b>3</b>Ресми тізімге енгізіліп, реттік нөміріңізді аласыз</div>
         </div>
       </div>
 
-      <div class="card app-card rv">
+      <div class="card app-card rv rv-r">
         <span class="pill">Ресми қосымша</span>
         <h3 style="margin-top:12px">Жобаның ресми қосымшасы</h3>
         <p>Қатысушылар тізімі, көмек тарихы және жұма сайынғы рандомайзер — бәрі бір жерде, бәрі ашық.</p>
@@ -347,7 +361,7 @@ footer a:hover{color:#fff}
           <div class="bar"><i></i><i></i><i></i><span>demeu · ресми қосымша</span></div>
           <img src="img/app.jpg" alt="ДЕМЕУ ресми қосымшасының скриншоты" width="1761" height="1139" loading="lazy">
         </div>
-        <div class="app-feats"><span>🎲 Рандомайзер</span><span>📋 Ресми тізім</span><span>📺 Тікелей эфир</span><span>📱 Телефонға орнату</span></div>
+        <div class="app-feats stg"><span>🎲 Рандомайзер</span><span>📋 Ресми тізім</span><span>📺 Тікелей эфир</span><span>📱 Телефонға орнату</span></div>
       </div>
     </div>
   </div>
@@ -363,7 +377,7 @@ footer a:hover{color:#fff}
     </div>
     <div class="people" id="people"></div>
 
-    <div class="final rv">
+    <div class="final rv rv-z">
       <div>
         <h3>Келесі жұмада көмек алатын адам — сіз болуыңыз мүмкін</h3>
         <p>Бір-бірімізге демеу болайық. Бүгін тіркеліңіз.</p>
@@ -411,8 +425,30 @@ PEOPLE.forEach((p,i)=>{
 });
 
 /* scroll reveal */
-const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+/* stagger delays for cards in a row and children of lists */
+document.querySelectorAll('.steps .rv, .people .rv').forEach((el,i,all)=>{
+  const sib=[...el.parentNode.children].indexOf(el); el.style.setProperty('--d',(sib%4*0.12)+'s');
+});
+document.querySelectorAll('.stg').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--d',(0.15+i*0.1)+'s')));
+/* enter on scroll down AND up; leave when scrolled away, so it animates every time */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  const el=e.target;
+  if(e.isIntersecting){el.classList.add('in');el.classList.remove('up')}
+  else{el.classList.remove('in');el.classList.toggle('up',e.boundingClientRect.top<0)}
+}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv,.stg').forEach(el=>io.observe(el));
+/* soft parallax */
+const pxEls=[...document.querySelectorAll('.hero-photo .circle,.hero-photo .ring,.about-photo .bg img')];
+const reg=document.querySelector('.reg');
+let tick=false;
+function par(){tick=false;const vh=innerHeight;
+  pxEls.forEach(el=>{const r=el.parentNode.getBoundingClientRect();const k=(r.top+r.height/2-vh/2)/vh;
+    el.style.setProperty('--py',(k*(el.tagName==='IMG'?-30:40)).toFixed(1)+'px')});
+  if(reg){const r=reg.getBoundingClientRect();reg.style.setProperty('--rot',(r.top/8).toFixed(1)+'deg')}
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(par)}},{passive:true});par();
+}
 document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>document.getElementById('menu').classList.remove('open')));
 </script>
 </body>
