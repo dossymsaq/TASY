@@ -200,7 +200,7 @@ E(grad_text('«САУ БУЫНДАР»\nЖИЫНТЫҒЫ', 88), 540, 390, 22.2, 
 setE = shadowed(SET.resize((int(SET.width * 0.7), int(SET.height * 0.7)), Image.LANCZOS), blur=24, off=(0, 26), color=(10, 0, 25), strength=150)[0]
 setE_el = E(setE, 540, 940, 22.4, 99, scale_in=0.6, dur=1.2, ease=soft_back, bob=5)
 price = Image.new('RGBA', (1, 1))
-pt = text_img('24 800 ₸', 112, 'Black', fill=WHITE)
+pt = text_img('ЖЕТКІЗУ ТЕГІН', 86, 'Black', fill=WHITE)
 pw, ph = pt.width + 90, pt.height + 40
 price = Image.new('RGBA', (pw, ph), (0, 0, 0, 0))
 ImageDraw.Draw(price).rounded_rectangle((0, 0, pw - 1, ph - 1), radius=40, fill=(230, 40, 90))
