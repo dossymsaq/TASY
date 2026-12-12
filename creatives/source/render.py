@@ -273,8 +273,8 @@ for i, c in enumerate(cards):
     exitd = (-1300, 0) if i % 2 == 0 else (1300, 0)
     els.append(El(c, 540, 880 + i * 160, t0, 11.4 + i * 0.05, frm=dirs[i], dur=1.0, ease=e_out_cubic, exit=exitd, exit_dur=0.5))
 # ----- Scene C1 (10 - 14) : product + compounds -----
-prod_c = product.resize((int(product.width * 0.74), int(product.height * 0.74)), Image.LANCZOS)
-prod_c = shadowed(prod_c, blur=26, off=(0, 24), strength=160)[0]
+prod_c = product.resize((int(product.width * 0.75), int(product.height * 0.75)), Image.LANCZOS)
+prod_c = shadowed(prod_c, blur=22, off=(0, 28), strength=110)[0]
 els += [
     El(c_head, 540, 330, 12.1, 16.6, frm=(0, -500), dur=1.0, ease=e_out_cubic, exit=(0, -600), exit_dur=0.5),
 ]
