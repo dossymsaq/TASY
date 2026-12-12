@@ -3,7 +3,7 @@ from scipy.signal import fftconvolve, butter, sosfilt
 import wave
 
 SR = 44100
-DUR = 17.0
+DUR = 22.5
 BPM = 120
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -53,7 +53,7 @@ def riser(length):
         fc = 400 + 9000 * (i / n) ** 2
         out[i:i + ch] = bp(x[i:i + ch], fc * 0.7, min(fc * 1.4, 20000))
     return out * (t / length) ** 2 * 0.35
-def whoosh(length=0.45):
+def whoosh(length=0.7):
     n = int(length * SR); t = t_arr(n)
     env = np.sin(np.pi * t / length) ** 2
     return bp(rng.standard_normal(n), 600, 3500) * env * 0.18
@@ -69,17 +69,17 @@ roots = [36, 31, 33, 29]
 
 drums = np.zeros(N); bass = np.zeros(N); pad = np.zeros(N); pluck = np.zeros(N); fx = np.zeros(N)
 nbeats = int(DUR / BEAT)
-END = 16.0  # last downbeat hit
+END = 21.5  # last downbeat hit
 K, C = kick(), clap()
 for b in range(nbeats):
     tb = b * BEAT
     if tb >= END: break
     # little breaks before transitions (drop the kick on the beat right before 4.0,10.0,14.0)
-    pre = any(abs(tb - (x - BEAT)) < 1e-6 for x in (4.0, 10.0, 14.0))
+    pre = any(abs(tb - (x - BEAT)) < 1e-6 for x in (5.0, 12.0, 17.0))
     if not pre: add(drums, K, tb)
     if b % 2 == 1 and tb >= 2.0: add(drums, C, tb)
     add(drums, hat(open_=(b % 2 == 1)), tb + BEAT / 2)
-    if tb >= 4.0:
+    if tb >= 5.0:
         add(drums, hat(), tb + BEAT / 4); add(drums, hat(), tb + 3 * BEAT / 4)
 
 # bass: offbeat 8ths
@@ -125,11 +125,11 @@ pad *= duck; bass *= (0.4 + 0.6 * duck)
 
 # FX synced to visuals
 add(fx, impact() * 0.8, 0.0)
-for tc in (4.0, 10.0, 14.0):
+for tc in (5.0, 12.0, 17.0):
     r = riser(1.5); add(fx, r, tc - 1.5)
     add(fx, crash(), tc); add(fx, impact() * 0.5, tc)
-for tw in (0.3, 0.6, 1.6, 3.9, 4.5, 5.4, 6.3, 7.2, 8.1, 9.9, 10.7, 11.05, 11.4, 11.75, 12.1, 14.3, 15.0):
-    add(fx, whoosh(0.4), tw - 0.15)
+for tw in (0.4, 1.0, 1.8, 1.2, 2.6, 4.9, 5.8, 6.9, 8.0, 9.1, 10.2, 11.9, 13.2, 13.75, 14.3, 14.85, 15.4, 15.9, 17.7, 18.1, 18.5, 19.1):
+    add(fx, whoosh(0.7) * 0.8, tw - 0.2)
 # final hit + chord
 add(fx, impact(), END); add(fx, crash() * 1.2, END)
 n = int(1.0 * SR); t = t_arr(n)

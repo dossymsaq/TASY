@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 D = '/tmp/claude-0/s/516767168392/scratchpad/'
-W, H, FPS, DUR = 1080, 1920, 30, 17.0
+W, H, FPS, DUR = 1080, 1920, 30, 22.5
 NF = int(DUR * FPS)
 FONT = D + 'fonts/Montserrat.ttf'
 
@@ -82,8 +82,8 @@ def circle_crop(img, cx, cy, r, scale):
 # ---------- assets ----------
 src = Image.open(D + 'src.jpg').convert('RGB')
 woman = Image.open(D + 'woman.png').convert('RGBA')
-product = Image.open(D + 'product.png').convert('RGBA')
-mg = Image.open(D + 'mg.png').convert('RGBA')
+product = Image.open(D + 'product2.png').convert('RGBA')
+mg = Image.open(D + 'mg2.png').convert('RGBA')
 
 # clean product small specks
 pa = np.array(product)
@@ -122,7 +122,7 @@ bg_big = bg_base.resize((int(W * 1.12), int(H * 1.12)), Image.LANCZOS)
 # bokeh particles
 rng = np.random.default_rng(7)
 parts = [dict(x=rng.uniform(0, W), y=rng.uniform(0, H), r=rng.uniform(6, 34),
-              sp=rng.uniform(20, 70), ph=rng.uniform(0, 6.28), a=rng.uniform(40, 120)) for _ in range(38)]
+              sp=rng.uniform(10, 32), ph=rng.uniform(0, 6.28), a=rng.uniform(40, 120)) for _ in range(38)]
 def bokeh_sprite(r, a):
     s = int(r * 4)
     r = float(r)
@@ -246,87 +246,87 @@ class El:
             x += self.exit[0] * q; y += self.exit[1] * q
             a *= 1 - q
             if self.exit == (0, 0): s *= 1 + 0.3 * q
-        if self.bob: y += math.sin(t * 2.4 + self.x * 0.01) * self.bob
-        if self.pulse: s *= 1 + self.pulse * max(0, math.sin(t * 2 * math.pi * 1.0)) ** 4
+        if self.bob: y += math.sin(t * 1.1 + self.x * 0.01) * self.bob
+        if self.pulse: s *= 1 + self.pulse * max(0, math.sin(t * 2 * math.pi * 0.5)) ** 4
         place(fr, self.img, x, y, a, max(0.01, s), rot)
 
 els = []
 # ----- Scene A (0 - 4) : hook -----
 mg_big = mg.resize((int(mg.width * 2.0), int(mg.height * 2.0)), Image.LANCZOS)
 els += [
-    El(logo, 540, 250, 0.05, 3.7, frm=(0, -200), dur=0.6),
-    El(t_magn, 540, 400, 0.30, 3.7, frm=(-1100, 0), dur=0.7, exit=(-1200, 0)),
-    El(t_multi, 540, 530, 0.60, 3.7, frm=(1100, 0), dur=0.7, exit=(1200, 0)),
-    El(t_formula, 540, 660, 1.00, 3.7, scale_in=0.0, dur=0.6, exit=(0, 0)),
-    El(mg_big, 560, 1060, 0.70, 3.7, frm=(0, 900), dur=0.9, scale_in=0.3, rot_in=-40, bob=14, exit=(0, 0)),
-    El(hook, 540, 1480, 1.60, 3.7, frm=(0, 500), dur=0.7, exit=(0, 600)),
+    El(logo, 540, 250, 0.1, 4.5, frm=(0, -200), dur=1.0, ease=e_out_cubic, exit_dur=0.5),
+    El(t_magn, 540, 400, 0.4, 4.5, frm=(-1100, 0), dur=1.1, ease=e_out_cubic, exit=(-1200, 0), exit_dur=0.5),
+    El(t_multi, 540, 530, 1.0, 4.5, frm=(1100, 0), dur=1.1, ease=e_out_cubic, exit=(1200, 0), exit_dur=0.5),
+    El(t_formula, 540, 660, 1.8, 4.5, scale_in=0.2, dur=0.9, ease=lambda x: e_out_back(x, 1.0), exit=(0, 0), exit_dur=0.5),
+    El(mg_big, 540, 1060, 1.2, 4.5, frm=(0, 900), dur=1.4, ease=e_out_cubic, scale_in=0.4, rot_in=-25, bob=6, exit=(0, 0), exit_dur=0.5),
+    El(hook, 540, 1480, 2.6, 4.5, frm=(0, 500), dur=1.0, ease=e_out_cubic, exit=(0, 600), exit_dur=0.5),
 ]
 # ----- Scene B (4 - 10) : woman + benefits -----
 woman_b = woman.resize((int(woman.width * 1.75), int(woman.height * 1.75)), Image.LANCZOS)
 els += [
-    El(woman_b, 560, 330 + woman_b.height / 2, 3.9, 9.7, frm=(700, 0), dur=0.8, ease=e_out_cubic, exit=(900, 0)),
-    El(b_head, 540, 250, 4.0, 9.7, frm=(0, -300), dur=0.6, exit=(0, -400)),
+    El(woman_b, W - woman_b.width / 2, 330 + woman_b.height / 2, 4.9, 11.5, frm=(900, 0), dur=1.3, ease=e_out_cubic, exit=(1000, 0), exit_dur=0.5),
+    El(b_head, 540, 250, 5.1, 11.5, frm=(0, -300), dur=1.0, ease=e_out_cubic, exit=(0, -400), exit_dur=0.5),
 ]
 dirs = [(-1200, 0), (1200, 0), (0, 900), (-1200, 0), (1200, 0)]
 for i, c in enumerate(cards):
-    t0 = 4.5 + i * 0.9
+    t0 = 5.8 + i * 1.1
     exitd = (-1300, 0) if i % 2 == 0 else (1300, 0)
-    els.append(El(c, 540, 880 + i * 160, t0, 9.6 + i * 0.05, frm=dirs[i], dur=0.65, exit=exitd, rot_in=(8 if i == 2 else 0)))
+    els.append(El(c, 540, 880 + i * 160, t0, 11.4 + i * 0.05, frm=dirs[i], dur=1.0, ease=e_out_cubic, exit=exitd, exit_dur=0.5))
 # ----- Scene C1 (10 - 14) : product + compounds -----
-prod_c = product.resize((int(product.width * 1.75), int(product.height * 1.75)), Image.LANCZOS)
+prod_c = product.resize((int(product.width * 0.74), int(product.height * 0.74)), Image.LANCZOS)
 prod_c = shadowed(prod_c, blur=26, off=(0, 24), strength=160)[0]
 els += [
-    El(c_head, 540, 330, 10.0, 13.6, frm=(0, -500), dur=0.7, exit=(0, -600)),
+    El(c_head, 540, 330, 12.1, 16.6, frm=(0, -500), dur=1.0, ease=e_out_cubic, exit=(0, -600), exit_dur=0.5),
 ]
 # product handled separately (continuous across C1/C2)
 chip_layout = [((210, 640), (-900, -200)), ((880, 720), (900, -100)), ((180, 1180), (-900, 300)),
                ((850, 1250), (900, 300)), ((540, 1440), (0, 800))]
 for i, (pos, frm) in enumerate(chip_layout):
-    els.append(El(chips[i], pos[0], pos[1], 10.7 + i * 0.35, 13.6, frm=frm, dur=0.6, exit=(0, 0), bob=6))
-els.append(El(b6, 540, 1580, 12.6, 13.6, scale_in=0.0, dur=0.5, exit=(0, 400)))
+    els.append(El(chips[i], pos[0], pos[1], 13.2 + i * 0.55, 16.6, frm=frm, dur=0.9, ease=e_out_cubic, exit=(0, 0), exit_dur=0.5))
+els.append(El(b6, 540, 1580, 15.9, 16.6, scale_in=0.3, dur=0.8, ease=lambda x: e_out_back(x, 1.0), exit=(0, 400), exit_dur=0.5))
 # ----- Scene C2 (14 - 17) : badges + CTA -----
 mg_small = mg.resize((int(mg.width * 0.95), int(mg.height * 0.95)), Image.LANCZOS)
 els += [
-    El(logo, 540, 240, 13.9, 99, frm=(0, -200), dur=0.5),
-    El(mg_small, 930, 420, 14.0, 99, scale_in=0.0, dur=0.7, bob=10, rot_in=60),
+    El(logo, 540, 240, 17.0, 99, frm=(0, -200), dur=0.9, ease=e_out_cubic),
+    El(mg_small, 930, 420, 17.3, 99, scale_in=0.2, dur=1.0, ease=e_out_cubic, bob=5, rot_in=30),
 ]
 for i, b in enumerate(badges):
     xs = [190, 540, 890][i]
     frm = [(-600, 0), (0, 700), (600, 0)][i]
-    els.append(El(b, xs, 1250, 14.3 + i * 0.2, 99, frm=frm, dur=0.6))
+    els.append(El(b, xs, 1250, 17.7 + i * 0.4, 99, frm=frm, dur=0.9, ease=e_out_cubic))
 els += [
-    El(CTA, 540, 1500, 15.0, 99, scale_in=0.0, dur=0.6, ease=e_out_elastic, pulse=0.06),
-    El(cta_sub, 540, 1615, 15.4, 99, frm=(0, 200), dur=0.5),
+    El(CTA, 540, 1500, 19.1, 99, scale_in=0.3, dur=0.9, ease=lambda x: e_out_back(x, 1.2), pulse=0.04),
+    El(cta_sub, 540, 1615, 19.7, 99, frm=(0, 200), dur=0.8, ease=e_out_cubic),
 ]
 
 def product_draw(fr, t):
-    if t < 9.9: return
+    if t < 11.9: return
     # C1: rises from bottom; C2: shrinks & moves up
-    p = (t - 9.9) / 0.9
-    k = e_out_back(p, 1.3)
+    p = (t - 11.9) / 1.3
+    k = e_out_back(p, 0.9)
     x, y, s = 540, 960 + 1200 * (1 - k), 0.92 + 0.08 * k
     rot = -12 * (1 - e_out_cubic(p))
-    if t > 13.7:
-        q = e_out_cubic((t - 13.7) / 0.7)
+    if t > 16.7:
+        q = e_out_cubic((t - 16.7) / 1.0)
         y = 960 - 170 * q; s = 1.0 - 0.22 * q
-    y += math.sin(t * 2.0) * 8
+    y += math.sin(t * 1.0) * 4
     place(fr, prod_c, x, y, 1.0, s, rot)
 
 # glow burst & flash at transitions
 def flash(fr, t):
-    for tc in (4.0, 10.0, 14.0):
+    for tc in (5.0, 12.0, 17.0):
         d = t - tc
         if -0.12 < d < 0.35:
             a = (1 - abs(d) / 0.35) if d > 0 else (1 - abs(d) / 0.12)
-            ov = Image.new('RGBA', (W, H), (235, 255, 200, int(150 * clamp(a))))
+            ov = Image.new('RGBA', (W, H), (235, 255, 200, int(70 * clamp(a))))
             fr.alpha_composite(ov)
 
 def sparkles(fr, t):
     rr = np.random.default_rng(int(t * 6))
-    for i in range(6):
-        ph = (t * 1.3 + i * 0.37) % 1.0
+    for i in range(3):
+        ph = (t * 0.5 + i * 0.37) % 1.0
         if ph > 0.5: continue
-        r2 = np.random.default_rng(i * 13 + int((t * 1.3 + i * 0.37)))
+        r2 = np.random.default_rng(i * 13 + int((t * 0.5 + i * 0.37)))
         x, y = r2.uniform(80, 1000), r2.uniform(300, 1700)
         s = math.sin(ph / 0.5 * math.pi) * 0.9 + 0.05
         place(fr, SPARK, x, y, min(1, s * 1.2), s, ph * 90)
