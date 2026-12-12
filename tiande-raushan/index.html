@@ -70,16 +70,14 @@ header{position:sticky;top:0;z-index:50;background:rgba(91,34,201,.9);backdrop-f
 @keyframes fl{50%{translate:0 -8px}}
 
 /* profile card (block 1) */
-.profile{background:var(--grad);border-radius:36px;color:#fff;display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden;position:relative}
+.profile{background:var(--grad);border-radius:36px;color:#fff;display:grid;grid-template-columns:1fr;overflow:hidden;position:relative}
 .profile .txt{padding:clamp(30px,5vw,60px)}
 .profile h2{font-weight:900;text-transform:uppercase;font-size:clamp(30px,4vw,46px);line-height:1.05}
 .profile .who{margin:10px 0 18px;opacity:.9;font-weight:600}
-.profile p{opacity:.92;margin-bottom:12px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-top:24px}
+.profile p{opacity:.92;margin-bottom:12px;max-width:760px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 26px;margin-top:24px}
 .facts div{font-size:13.5px;opacity:.95;line-height:1.35}
 .facts b{display:block;font-size:20px;font-weight:900}
-.profile .pic{display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 60%,#ffffff35,transparent 60%)}
-.profile .pic img{width:92%}
 .socials{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .soc{display:inline-flex;align-items:center;gap:10px;background:#ffffff1f;border:1px solid #ffffff40;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;min-height:44px}
 .soc svg{width:20px;height:20px}
@@ -149,8 +147,7 @@ footer{padding:26px 0 90px;text-align:center;color:var(--muted);font-size:13.5px
   .hero-grid,.profile,.order{grid-template-columns:1fr}
   .hero-txt{padding-bottom:10px}
   .photo img{width:min(380px,90%)}
-  .profile .pic{order:-1;padding-top:24px}
-  .profile .pic img{width:min(340px,80%)}
+  .facts{grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){
   .nav .btn{display:none}
@@ -228,7 +225,6 @@ footer{padding:26px 0 90px;text-align:center;color:var(--muted);font-size:13.5px
           <a class="soc js-tt" href="#"><svg><use href="#tt-i"/></svg><span class="js-ttname"></span></a>
         </div>
       </div>
-      <div class="pic"><img src="img/raushan-emerald.webp" alt="Туребаева Раушан" width="800" height="933"></div>
     </div>
   </div>
 </section>
