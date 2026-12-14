@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Onest;src:url(fonts/Onest.ttf);font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0D1712}
+body{font-family:Onest,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+#stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,#13241b 0%,#0D1712 55%,#060b08 100%)}
+.scene{position:absolute;inset:0;transform-origin:50% 45%;display:none}
+.neon{color:#C6F432}
+.lbl{font-weight:700;letter-spacing:.3em;font-size:22px;text-transform:uppercase}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(198,244,50,.22);border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(14px)}
+.big{font-weight:900;letter-spacing:-.04em;line-height:.92;text-align:center;width:1080px;left:0}
+.persp{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 42%}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d}
+.book3d{position:absolute;transform-style:preserve-3d}
+.face{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf{position:absolute;transform-style:preserve-3d;transform-origin:0 50%}
+.leaf>.face{inset:0}
+.pg{background:#f3f1ea;color:#1b241f;padding:34px 30px;font-size:15px;line-height:1.5;overflow:hidden}
+.pg .ln{height:9px;border-radius:5px;background:#cfd3cb;margin:10px 0}
+.pgd{background:#0f1a14}
+.ctag{position:absolute;padding:6px 12px;border-radius:8px;background:rgba(13,23,18,.9);border:1.5px solid rgba(198,244,50,.6);color:#C6F432;font-weight:700;font-size:19px;letter-spacing:.04em;white-space:nowrap}
+.q{position:absolute;left:0;width:1080px;top:300px;text-align:center;font-weight:900;font-size:92px;line-height:.98;letter-spacing:-.035em}
+.doc{position:absolute;width:300px;height:400px;border-radius:14px;background:#f4f3ee;color:#16201a;padding:26px 24px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.doc h4{font-size:24px;font-weight:800;line-height:1.1;margin-bottom:14px}
+.doc .ln{height:8px;border-radius:4px;background:#d4d7cf;margin:11px 0}
+.ib{position:absolute;width:400px;height:132px;display:flex;align-items:center;gap:20px;padding:0 26px}
+.ib .n{font-weight:900;font-size:76px;color:#C6F432;letter-spacing:-.04em;text-shadow:0 0 30px rgba(198,244,50,.4)}
+.ib .l{font-weight:800;font-size:26px;line-height:1.08}
+.chip{display:inline-block;padding:6px 12px;border-radius:8px;background:#C6F432;color:#0D1712;font-weight:800;font-size:15px;letter-spacing:.12em}
+#cta{position:absolute;left:150px;width:780px;height:120px;border-radius:999px;background:#C6F432;color:#0D1712;font-weight:900;font-size:44px;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#cta .shine{position:absolute;top:-20px;width:120px;height:160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg)}
+#subs{position:absolute;left:0;width:1080px;top:1452px;display:flex;justify-content:center}
+#subs .box{max-width:920px;padding:18px 34px;border-radius:22px;background:rgba(6,12,9,.74);border:1px solid rgba(198,244,50,.16);font-weight:700;font-size:46px;line-height:1.22;text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.5)}
+#subs .w{display:inline-block;margin:0 .13em}
+#hud{position:absolute;left:80px;right:80px;top:200px;display:flex;justify-content:space-between;align-items:center}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;mix-blend-mode:overlay;opacity:.32}
+#vig{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
+#flash{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 45%,rgba(198,244,50,.55),rgba(198,244,50,0) 70%);opacity:0}
+#black{position:absolute;inset:0;background:#000;opacity:0}
+#dust{position:absolute;inset:0;mix-blend-mode:screen}
+.ext{color:#fff;text-shadow:0 1px 0 #b8c4bc,0 2px 0 #a6b3aa,0 3px 0 #94a299,0 4px 0 #829087,0 5px 0 #707f75,0 6px 0 #5e6d63,0 7px 0 #4c5b51,0 8px 0 #3a493f,0 10px 6px rgba(0,0,0,.5),0 22px 40px rgba(0,0,0,.6)}
+.extn{color:#C6F432;text-shadow:0 1px 0 #b2db2d,0 2px 0 #a0c628,0 3px 0 #8eb123,0 4px 0 #7c9c1f,0 5px 0 #6a871a,0 6px 0 #587216,0 7px 0 #465d11,0 8px 0 #34480d,0 10px 6px rgba(0,0,0,.5),0 0 80px rgba(198,244,50,.55)}
+</style></head>
+<body>
+<div id="stage">
+ <!-- ===== S1: drone village ===== -->
+ <div class="scene" id="s1">
+  <div class="persp" style="perspective:1300px"><div class="world" id="w1"><canvas id="vill" width="4800" height="4800" style="width:2400px;height:2400px;position:absolute"></canvas><svg id="plotsvg" width="2400" height="2400" style="position:absolute;left:0;top:0;overflow:visible"></svg></div></div>
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(6,11,8,.75) 0%,rgba(6,11,8,0) 25%,rgba(6,11,8,0) 70%,rgba(6,11,8,.8) 100%)"></div>
+  <div class="abs" id="t25wrap" style="left:0;width:1080px;top:560px;perspective:900px">
+    <div id="t25" style="text-align:center;transform-origin:50% 100%">
+      <div style="font-weight:900;font-size:184px;letter-spacing:-.045em;line-height:.9"><span class="extn">25</span> <span class="ext">СОТЫҚ</span></div>
+      <div id="m2" style="margin-top:26px;display:inline-block;padding:12px 30px;border-radius:999px;background:rgba(13,23,18,.85);border:2px solid #C6F432;font-weight:800;font-size:50px;letter-spacing:.04em">2 500 м²</div>
+    </div>
+  </div>
+ </div>
+
+ <!-- ===== S2: Land code ===== -->
+ <div class="scene" id="s2">
+  <div class="abs" id="s2light" style="left:140px;top:280px;width:800px;height:1100px;background:radial-gradient(50% 50% at 50% 50%,rgba(198,244,50,.13),transparent 70%)"></div>
+  <div class="persp" style="perspective:2200px"><div id="b2wrap" class="abs" style="left:0;top:0;transform-style:preserve-3d"></div></div>
+  <div class="abs" id="s2dim" style="inset:0;background:rgba(6,11,8,.6);opacity:0"></div>
+  <div class="abs big" id="kod" style="top:300px;font-size:76px"><span>ҚР ЖЕР КОДЕКСІ</span></div>
+  <div class="abs big extn" id="bap" style="top:600px;font-size:230px">50-БАП</div>
+  <div class="abs big" id="jqsh" style="top:870px;font-size:64px;letter-spacing:-.01em">ЖЕКЕ ҚОСАЛҚЫ<br>ШАРУАШЫЛЫҚ</div>
+  <div class="abs glass" id="norm" style="left:110px;width:860px;top:1100px;padding:26px 34px;text-align:center;font-weight:700;font-size:36px;line-height:1.3">Суармалы емес жерде — <span class="neon">25 сотық</span>,<br>суармалы жерде — <span class="neon">15 сотық</span></div>
+ </div>
+
+ <!-- ===== S3: questions ===== -->
+ <div class="scene" id="s3">
+  <!-- Q1 -->
+  <div class="abs" id="q1g" style="inset:0">
+   <div class="persp"><div class="world" id="w3"></div></div>
+   <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(9,16,12,.95) 0%,rgba(9,16,12,.2) 34%,rgba(9,16,12,.1) 70%,rgba(9,16,12,.9) 100%)"></div>
+   <div class="abs glass" id="egkn" style="left:110px;top:560px;width:860px;height:84px;display:flex;align-items:center;gap:18px;padding:0 26px;border-radius:18px">
+     <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="14" cy="14" r="10" fill="none" stroke="#C6F432" stroke-width="3.5"/><path d="M22 22 L31 31" stroke="#C6F432" stroke-width="4" stroke-linecap="round"/></svg>
+     <span style="font-weight:700;font-size:26px">ЕГКН · Жария кадастрлық карта</span><span style="flex:1"></span><span class="chip" id="egkn2">БОС</span>
+   </div>
+   <div class="q" id="q1"><span>ҚАНДАЙ ЖЕРДІ</span><br><span class="neon">ІЗДЕУ КЕРЕК?</span></div>
+  </div>
+  <!-- Q2 -->
+  <div class="abs" id="q2g" style="inset:0">
+   <div class="abs" id="akim" style="left:40px;top:640px;width:620px;height:640px"></div>
+   <div class="abs" id="phone2" style="left:600px;top:600px;width:360px;height:720px;border-radius:52px;background:#050806;border:3px solid #2b3a31;padding:14px;box-shadow:0 50px 100px rgba(0,0,0,.7),0 0 60px rgba(198,244,50,.15)">
+     <div style="width:100%;height:100%;border-radius:40px;background:#f2f4f1;overflow:hidden;color:#1a2520;position:relative">
+       <div style="height:110px;background:#0D1712;color:#fff;padding:52px 24px 0;font-weight:800;font-size:24px;display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:8px;background:#C6F432;display:inline-block"></span>eOtinish</div>
+       <div style="padding:22px 22px;font-size:15px">
+         <div style="font-weight:800;font-size:21px;margin-bottom:16px">Жаңа өтініш</div>
+         <div style="color:#6b7a71;font-weight:600">Қабылдаушы</div><div class="fld" id="f1" style="margin:6px 0 14px;padding:12px;border-radius:10px;background:#fff;border:1.5px solid #d5dbd6;font-weight:700;min-height:44px"></div>
+         <div style="color:#6b7a71;font-weight:600">Тақырыбы</div><div class="fld" id="f2" style="margin:6px 0 14px;padding:12px;border-radius:10px;background:#fff;border:1.5px solid #d5dbd6;font-weight:700;min-height:44px"></div>
+         <div style="color:#6b7a71;font-weight:600">Тіркемелер</div><div style="margin:6px 0 18px;display:flex;gap:8px" id="att"><span class="chip" style="font-size:12px;letter-spacing:.04em">ӨТІНІШ.pdf</span><span class="chip" style="font-size:12px;letter-spacing:.04em">СЫЗБА.pdf</span></div>
+         <div id="send" style="height:58px;border-radius:14px;background:#0D1712;color:#C6F432;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;letter-spacing:.06em">ЖІБЕРУ</div>
+       </div>
+     </div>
+   </div>
+   <div class="q" id="q2"><span>ҚАЙДА</span><br><span class="neon">ӨТІНІШ ЖАЗАСЫЗ?</span></div>
+  </div>
+  <!-- Q3 -->
+  <div class="abs" id="q3g" style="inset:0">
+   <div class="persp" style="perspective:1600px">
+     <div class="abs" id="fold" style="left:240px;top:780px;width:600px;height:460px;transform-style:preserve-3d">
+       <div class="abs" style="inset:0;top:-40px;border-radius:22px;background:linear-gradient(180deg,#a9cf2b,#86a81f);clip-path:polygon(0 0,38% 0,44% 40px,100% 40px,100% 100%,0 100%)"></div>
+       <div id="docs3"></div>
+       <div id="ffront" class="abs" style="inset:0;top:60px;border-radius:22px;background:linear-gradient(170deg,#d4f55a,#C6F432 40%,#9bc21f);transform-origin:50% 100%;box-shadow:0 -10px 40px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center"><span style="color:#0D1712;font-weight:900;font-size:46px;letter-spacing:.12em">ҚҰЖАТТАР</span></div>
+     </div>
+   </div>
+   <div class="q" id="q3"><span>ҚАНДАЙ ҚҰЖАТТАР</span><br><span class="neon">ҚАЖЕТ?</span></div>
+  </div>
+ </div>
+
+ <!-- ===== S4: book reveal ===== -->
+ <div class="scene" id="s4">
+  <div class="abs" id="spot" style="left:-200px;top:-300px;width:1480px;height:1700px;background:conic-gradient(from 168deg at 50% 0%,transparent 0deg,rgba(198,244,50,.0) 2deg,rgba(220,255,140,.16) 12deg,rgba(220,255,140,.16) 12deg,rgba(198,244,50,0) 24deg,transparent 360deg);filter:blur(30px)"></div>
+  <div class="abs" id="pool" style="left:190px;top:1080px;width:700px;height:160px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(198,244,50,.25),transparent 70%)"></div>
+  <div class="persp" style="perspective:2200px"><div id="b4wrap" class="abs" style="left:0;top:0;transform-style:preserve-3d"></div></div>
+  <div id="ibs"></div>
+  <div class="persp" style="perspective:1800px" id="dev">
+    <div class="abs" id="laptop" style="left:60px;top:860px;width:680px;transform-style:preserve-3d">
+      <div style="width:680px;height:430px;border-radius:22px 22px 6px 6px;background:#050806;border:3px solid #2e3d34;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.7)"><div id="lapscr" style="width:100%;height:100%;border-radius:8px;overflow:hidden;background:#0a130f;position:relative"></div></div>
+      <div style="width:780px;height:26px;margin-left:-50px;border-radius:0 0 26px 26px;background:linear-gradient(180deg,#3a4a40,#1a241e)"></div>
+      <div style="text-align:center;margin-top:22px;font-weight:800;font-size:30px;letter-spacing:.12em">KZ JER</div>
+    </div>
+    <div class="abs" id="phone4" style="left:760px;top:820px;width:260px;transform-style:preserve-3d">
+      <div style="width:260px;height:520px;border-radius:40px;background:#050806;border:3px solid #2e3d34;padding:10px;box-shadow:0 40px 90px rgba(0,0,0,.7)"><div id="phscr" style="width:100%;height:100%;border-radius:30px;overflow:hidden;background:#0a130f;position:relative"></div></div>
+      <div style="text-align:center;margin-top:22px;font-weight:800;font-size:30px;letter-spacing:.12em">АРХИТЕКТОР</div>
+    </div>
+  </div>
+ </div>
+
+ <!-- ===== S5: CTA ===== -->
+ <div class="scene" id="s5">
+  <div class="persp"><div class="world" id="w5"></div></div>
+  <div class="abs" id="beams" style="inset:0;overflow:hidden;mix-blend-mode:screen"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(13,23,18,.88) 0%,rgba(13,23,18,.35) 30%,rgba(13,23,18,.35) 55%,rgba(13,23,18,.93) 80%)"></div>
+  <div class="persp" style="perspective:2200px"><div id="b5wrap" class="abs" style="left:0;top:0;transform-style:preserve-3d"></div></div>
+  <div class="abs big" id="h5" style="top:290px;font-size:96px;line-height:.98"><div id="h5a">ӨЗ ҚҰҚЫҒЫҢДЫ</div><div id="h5b" class="neon" style="text-shadow:0 0 60px rgba(198,244,50,.45)">БІЛ!</div></div>
+  <div class="abs" id="auth" style="left:0;width:1080px;top:1170px;text-align:center"><span class="lbl" style="color:#8aa197;font-size:20px">Автор</span><div style="font-weight:800;font-size:44px;margin-top:6px;letter-spacing:.02em">Досым Дауысбек</div></div>
+  <div class="abs" id="price" style="left:0;width:1080px;top:1290px;text-align:center;font-weight:900;font-size:96px;letter-spacing:-.03em">14 990 <span class="neon">₸</span></div>
+  <div id="cta" style="top:1420px"><span style="position:relative;z-index:2">КІТАПТЫ САТЫП АЛУ</span><div class="shine"></div></div>
+  <div class="abs" id="arrow" style="left:500px;top:1556px;width:80px;height:80px"><svg width="80" height="80" viewBox="0 0 80 80"><path d="M40 8 V64 M16 42 L40 66 L64 42" fill="none" stroke="#C6F432" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="abs" id="disc" style="left:110px;width:860px;top:1660px;text-align:center;font-size:22px;line-height:1.35;color:#7d9388">Жер беру заң талаптарына, жердің қолжетімділігіне және уәкілетті органның шешіміне байланысты.</div>
+ </div>
+
+ <canvas id="dust" width="1080" height="1920"></canvas>
+ <div id="hud"><div style="font-weight:800;font-size:24px;letter-spacing:.24em" class="neon">KZ_JER</div><div id="hudr" style="font-weight:600;font-size:20px;letter-spacing:.3em;color:#8aa197">01 / 05</div></div>
+ <div id="flash"></div>
+ <div id="black"></div>
+ <div id="subs"><div class="box" id="subbox"></div></div>
+ <canvas id="grain" width="540" height="960"></canvas>
+ <div id="vig"></div>
+</div>
+<script src="vo/timing.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const NEON='#C6F432';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eo5=x=>1-Math.pow(1-x,5);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const fade=(el,o)=>{el.style.opacity=o};
+
+/* ================= VILLAGE (drone) ================= */
+const PLOT={x:1200,y:1200,w:200,h:125}; // 25 sotyk ≈ 50x50m stylized; plot rectangle in world px
+(function(){
+  const c=$('vill').getContext('2d'); c.scale(2,2); const R=rng(5);
+  // ground
+  c.fillStyle='#1a2318';c.fillRect(0,0,2400,2400);
+  for(let i=0;i<9000;i++){c.fillStyle=`rgba(${30+R()*30|0},${40+R()*35|0},${25+R()*20|0},${.15+R()*.25})`;const r=4+R()*30;c.beginPath();c.arc(R()*2400,R()*2400,r,0,7);c.fill()}
+  // fields outskirts (strips)
+  c.save();c.translate(1200,1200);c.rotate(-0.12);c.translate(-1200,-1200);
+  const streetsX=[],streetsY=[];for(let k=0;k<7;k++){streetsX.push(150+k*360);streetsY.push(150+k*300)}
+  // plots between streets
+  for(let a=0;a<streetsX.length-1;a++)for(let b=0;b<streetsY.length-1;b++){
+    const x0=streetsX[a]+24,x1=streetsX[a+1]-24,y0=streetsY[b]+24,y1=streetsY[b+1]-24;
+    const lotsX=Math.round((x1-x0)/155), lotsY=2;
+    for(let i=0;i<lotsX;i++)for(let j=0;j<lotsY;j++){
+      const lx=x0+i*(x1-x0)/lotsX, ly=y0+j*(y1-y0)/lotsY, lw=(x1-x0)/lotsX, lh=(y1-y0)/lotsY;
+      const isTarget = Math.abs(lx-PLOT.x)<lw/2+1 && Math.abs(ly-PLOT.y)<lh/2+1;
+      // garden ground
+      c.fillStyle=isTarget?'#2a3520':['#222d1c','#1f2a1a','#27311e','#1c2618'][R()*4|0];c.fillRect(lx+3,ly+3,lw-6,lh-6);
+      if(isTarget){window.TGT={x:lx+3,y:ly+3,w:lw-6,h:lh-6};
+        for(let k=0;k<1400;k++){c.fillStyle=`rgba(${60+R()*40|0},${75+R()*40|0},${40+R()*20|0},${.25+R()*.3})`;c.fillRect(lx+6+R()*(lw-12),ly+6+R()*(lh-12),2+R()*3,2+R()*3)}
+        continue}
+      // garden rows
+      if(R()<.7){c.strokeStyle='rgba(60,80,40,.45)';c.lineWidth=3;const n=6+R()*6|0;for(let r=0;r<n;r++){const yy=ly+lh*.55+r*(lh*.4/n);c.beginPath();c.moveTo(lx+12,yy);c.lineTo(lx+lw-12,yy);c.stroke()}}
+      // fence
+      c.strokeStyle='rgba(120,110,90,.55)';c.lineWidth=1.6;c.strokeRect(lx+3,ly+3,lw-6,lh-6);
+      // house
+      const hw=48+R()*30, hh=38+R()*22, hx=lx+lw*.2+R()*lw*.3, hy=ly+10+R()*10;
+      c.fillStyle='rgba(0,0,0,.5)';c.fillRect(hx+12,hy+12,hw,hh); // shadow
+      const roofs=[['#5b6a6c','#3e4a4c'],['#6d4a3f','#4a3029'],['#47604f','#2f4235'],['#7a7f84','#53575b'],['#3c5a6e','#2a3f4e']];
+      const [r1,r2]=roofs[R()*roofs.length|0];
+      c.fillStyle=r1;c.fillRect(hx,hy,hw,hh/2);c.fillStyle=r2;c.fillRect(hx,hy+hh/2,hw,hh/2);
+      c.fillStyle='rgba(255,255,255,.12)';c.fillRect(hx,hy+hh/2-1,hw,2);
+      if(R()<.6){const bw=20+R()*14;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(hx+hw+18,hy+8,bw,bw*.8);c.fillStyle='#6b6458';c.fillRect(hx+hw+12,hy+2,bw,bw*.8)}
+      // trees
+      const nt=R()*4|0;for(let k=0;k<nt;k++){const tx=lx+10+R()*(lw-20),ty=ly+lh*.5+R()*lh*.45,tr=9+R()*10;c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(tx+8,ty+8,tr,0,7);c.fill();const g=c.createRadialGradient(tx-3,ty-3,1,tx,ty,tr);g.addColorStop(0,'#3f5a2c');g.addColorStop(1,'#1c2c16');c.fillStyle=g;c.beginPath();c.arc(tx,ty,tr,0,7);c.fill()}
+    }
+  }
+  // streets
+  c.strokeStyle='#4a4b3f';c.lineCap='butt';
+  streetsX.forEach(x=>{c.lineWidth=30;c.strokeStyle='#3d3f35';c.beginPath();c.moveTo(x,0);c.lineTo(x,2400);c.stroke();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.06)';c.beginPath();c.moveTo(x-15,0);c.lineTo(x-15,2400);c.stroke()});
+  streetsY.forEach(y=>{c.lineWidth=30;c.strokeStyle='#3d3f35';c.beginPath();c.moveTo(0,y);c.lineTo(2400,y);c.stroke()});
+  c.restore();
+  // dusk grade
+  const g=c.createRadialGradient(1300,1150,100,1200,1200,1500);g.addColorStop(0,'rgba(198,244,50,.06)');g.addColorStop(1,'rgba(0,10,5,.55)');c.fillStyle=g;c.fillRect(0,0,2400,2400);
+  // plot overlay (rotated same as village)
+  const T=window.TGT; const cx=1200,cy=1200,a=-0.12;
+  const rot=(x,y)=>{const dx=x-cx,dy=y-cy;return[cx+dx*Math.cos(a)-dy*Math.sin(a),cy+dx*Math.sin(a)+dy*Math.cos(a)]};
+  const P=[rot(T.x,T.y),rot(T.x+T.w,T.y),rot(T.x+T.w,T.y+T.h),rot(T.x,T.y+T.h)];
+  window.PC=[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2];
+  let s=`<polygon id="pfill" points="${P.map(p=>p.join(',')).join(' ')}" fill="rgba(198,244,50,.14)" opacity="0"/>`;
+  for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4];s+=`<line class="pe" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${NEON}" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${NEON})"/>`}
+  P.forEach((p,i)=>{s+=`<g class="pc"><circle cx="${p[0]}" cy="${p[1]}" r="12" fill="none" stroke="${NEON}" stroke-width="2.5"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${NEON}" style="filter:drop-shadow(0 0 8px ${NEON})"/></g>`});
+  $('plotsvg').innerHTML=s;
+  document.querySelectorAll('.pe').forEach(l=>{const L=Math.hypot(l.x2.baseVal.value-l.x1.baseVal.value,l.y2.baseVal.value-l.y1.baseVal.value);l.dataset.len=L;l.style.strokeDasharray=L});
+})();
+function cam(el,fx,fy,s,tilt,rz,oy=1000){el.style.transform=`translate(540px,${oy}px) rotateX(${tilt}deg) rotateZ(${rz}deg) scale(${s}) translate(${-fx}px,${-fy}px)`}
+
+/* ================= CADASTRAL MAP ================= */
+function buildMap(el,seed,hl,labels){
+  const R=rng(seed), C=24, RW=24, S=150, J=48;
+  const P=[];for(let j=0;j<=RW;j++){P[j]=[];for(let i=0;i<=C;i++){P[j][i]=[i*S+(i&&i<C?(R()-.5)*J*2:0),j*S+(j&&j<RW?(R()-.5)*J*2:0)]}}
+  const fills=['#0f1c15','#122019','#0b150f','#14241b','#101d17','#0c1712'];
+  let svg=`<svg width="${C*S}" height="${RW*S}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#09110d"/>`;
+  const cen=(i,j)=>{const q=[P[j][i],P[j][i+1],P[j+1][i+1],P[j+1][i]];return[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4,q]};
+  for(let j=0;j<RW;j++)for(let i=0;i<C;i++){
+    const [cx,cy,q]=cen(i,j);
+    svg+=`<polygon points="${q.map(p=>p.join(',')).join(' ')}" fill="${fills[R()*fills.length|0]}" stroke="#2b3f34" stroke-width="2"/>`;
+    if(R()<.55) svg+=`<rect x="${cx-14+(R()-.5)*30}" y="${cy-14+(R()-.5)*30}" width="${18+R()*14}" height="${16+R()*12}" fill="#22342a"/>`;
+  }
+  svg+=`<path d="M0 ${S*9.5} C ${S*8} ${S*9} ${S*14} ${S*11} ${C*S} ${S*10.4}" stroke="#060b08" stroke-width="22" fill="none"/>`;
+  const hls=[];
+  hl.forEach(([i,j],k)=>{const [cx,cy,q]=cen(i,j);
+    svg+=`<g id="${el.id}_hl${k}" style="opacity:0"><polygon points="${q.map(p=>p.join(',')).join(' ')}" fill="rgba(198,244,50,.18)" stroke="${NEON}" stroke-width="6" stroke-dasharray="18 12" stroke-linejoin="round" style="filter:drop-shadow(0 0 14px rgba(198,244,50,.9))"/><circle cx="${cx}" cy="${cy}" r="9" fill="${NEON}"/></g>`;hls.push([cx,cy])});
+  svg+='</svg>'; el.innerHTML=svg; el.style.width=C*S+'px'; el.style.height=RW*S+'px';
+  const tags=[];
+  (labels||[]).forEach(([i,j,txt],k)=>{const [cx,cy]=cen(i,j);const d=document.createElement('div');d.className='ctag';d.textContent=txt;d.style.left=(cx-70)+'px';d.style.top=(cy-20)+'px';d.style.opacity=0;el.appendChild(d);tags.push(d)});
+  return {hls,tags};
+}
+const M3=buildMap($('w3'),11,[[11,11]],[[10,11,'03-045-118'],[12,11,'03-045-120'],[11,10,'03-045-097'],[11,12,'03-045-141'],[10,12,'03-045-140'],[12,10,'03-045-098']]);
+const M5=buildMap($('w5'),11,[[11,11]]);
+
+/* ================= BOOK FACTORY ================= */
+function makeBook(wrap,W,H,D,o){
+  const b=document.createElement('div');b.className='book3d';b.style.width=W+'px';b.style.height=H+'px';
+  const f=(st,html='',cls='')=>{const e=document.createElement('div');e.className='face '+cls;e.style.cssText=st;e.innerHTML=html;b.appendChild(e);return e};
+  f(`width:${W}px;height:${H}px;transform:translateZ(${-D/2}px) rotateY(180deg);background:${o.backBg};border-radius:4px 10px 10px 4px`,o.backHtml||'');
+  f(`width:${D}px;height:${H}px;left:${-D/2}px;transform:rotateY(-90deg);background:${o.spineBg};display:flex;align-items:center;justify-content:center`,`<div style="transform:rotate(90deg);white-space:nowrap;font-weight:800;font-size:${D*.4}px;letter-spacing:.2em;color:#C6F432">${o.spine}</div>`);
+  f(`width:${D-4}px;height:${H-12}px;top:6px;left:${W-D/2+2}px;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#e4e9e2 0 2px,#b9c2b8 2px 3px)`);
+  f(`width:${W-8}px;height:${D-4}px;left:2px;top:${-D/2+2}px;transform:rotateX(90deg);background:repeating-linear-gradient(0deg,#e4e9e2 0 2px,#b9c2b8 2px 3px)`);
+  f(`width:${W-8}px;height:${D-4}px;left:2px;top:${H-D/2-2}px;transform:rotateX(-90deg);background:repeating-linear-gradient(0deg,#e4e9e2 0 2px,#b9c2b8 2px 3px)`);
+  f(`width:${W-8}px;height:${H-10}px;top:5px;transform:translateZ(${D/2-3}px);border-radius:2px;${o.innerStyle}`,o.innerHtml||'',o.innerCls||'');
+  const leaves=[];
+  o.leaves.forEach(([fr,bk],i)=>{
+    const l=document.createElement('div');l.className='leaf';l.style.cssText=`width:${W-8}px;height:${H-10}px;top:5px;left:0`;
+    l.innerHTML=`<div class="face ${fr.cls||''}" style="${fr.st||''}">${fr.html||''}</div><div class="face ${bk.cls||''}" style="transform:rotateY(180deg);${bk.st||''}">${bk.html||''}</div>`;
+    b.appendChild(l);leaves.push(l)});
+  const cov=document.createElement('div');cov.className='leaf';cov.style.cssText=`width:${W}px;height:${H}px`;
+  cov.innerHTML=`<div class="face" style="${o.coverStyle};border-radius:3px 8px 8px 3px;box-shadow:inset 3px 0 6px rgba(0,0,0,.5)">${o.coverHtml||''}<div class="gloss" style="position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.18) 48%,rgba(255,255,255,0) 60%);background-size:250% 100%;border-radius:inherit"></div></div><div class="face" style="transform:rotateY(180deg);${o.coverBackStyle||'background:#0D1712'};border-radius:8px 3px 3px 8px">${o.coverBackHtml||''}</div>`;
+  b.appendChild(cov); wrap.appendChild(b);
+  return {el:b,cov,leaves,gloss:cov.querySelector('.gloss'),W,H,D};
+}
+function bookTf(B,cx,cy,s,ry,rx,rz,open,flips,gl){
+  B.el.style.transform=`translate(${cx-B.W/2}px,${cy-B.H/2}px) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+  B.cov.style.transform=`translateZ(${B.D/2}px) rotateY(${-open}deg)`;
+  B.leaves.forEach((l,i)=>l.style.transform=`translateZ(${B.D/2-1.5+i*0.25}px) rotateY(${-(flips[i]||0)}deg)`);
+  B.gloss.style.backgroundPosition=`${gl}% 0`;
+}
+// Land code book (stylised)
+const lines=n=>Array.from({length:n},(_,i)=>`<div class="ln" style="width:${70+((i*37)%30)}%"></div>`).join('');
+const pageL=(no)=>`<div style="font-weight:800;font-size:20px;margin-bottom:14px">${no}-бап</div>${lines(22)}`;
+const page50=`<div style="font-weight:900;font-size:26px;color:#0D1712">50-бап</div><div style="font-weight:700;font-size:15px;margin:6px 0 12px;line-height:1.3">Азаматтарға жер учаскелерін тегін жеке меншікке беру және нормалары</div>${lines(5)}
+ <div id="hlrow" style="position:relative;margin:14px -8px;padding:10px 8px;border-radius:6px;font-weight:700;font-size:15px;line-height:1.35"><div id="hlbg" style="position:absolute;inset:0;border-radius:6px;background:#C6F432;transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 30px rgba(198,244,50,.8)"></div><span style="position:relative">жеке қосалқы шаруашылық жүргізу үшін: суармалы емес жерде — 0,25 га, суармалы жерде — 0,15 га</span></div>${lines(9)}`;
+const BK=makeBook($('b2wrap'),500,700,46,{
+  backBg:'#0c1a12',spineBg:'linear-gradient(90deg,#08130d,#163223,#08130d)',spine:'ЖЕР КОДЕКСІ',
+  coverStyle:'background:radial-gradient(120% 90% at 30% 20%,#1d3a29,#0b1a11 70%)',
+  coverHtml:`<div style="position:absolute;inset:26px;border:2px solid rgba(198,244,50,.55);border-radius:6px"></div><div style="position:absolute;inset:36px;border:1px solid rgba(198,244,50,.25);border-radius:4px"></div>
+   <div style="position:absolute;left:0;right:0;top:220px;text-align:center"><div style="font-weight:700;font-size:20px;letter-spacing:.22em;color:#cfe8a0">ҚАЗАҚСТАН<br>РЕСПУБЛИКАСЫНЫҢ</div><div style="font-weight:900;font-size:66px;line-height:1;margin-top:26px;color:#C6F432;letter-spacing:.02em;text-shadow:0 2px 0 #6a871a,0 0 30px rgba(198,244,50,.4)">ЖЕР<br>КОДЕКСІ</div></div>`,
+  coverBackStyle:'background:#f3f1ea',coverBackHtml:`<div class="pg" style="position:absolute;inset:0">${pageL(49)}</div>`,
+  innerStyle:'background:#f3f1ea',innerHtml:`<div class="pg" style="position:absolute;inset:0">${page50}</div>`,
+  leaves:[[{cls:'pg',html:pageL(12)},{cls:'pg',html:pageL(13)}],[{cls:'pg',html:pageL(27)},{cls:'pg',html:pageL(28)}],[{cls:'pg',html:pageL(41)},{cls:'pg',html:pageL(42)}]]
+});
+// Original KZ JER book (unchanged cover image)
+const kzOpts=(D)=>({backBg:'#0D1712',backHtml:'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:44px;color:#C6F432;letter-spacing:.1em">KZ_JER</div>',
+  spineBg:'linear-gradient(90deg,#0a120e,#16281e,#0a120e)',spine:'KZ_JER · КЕЗЕКСІЗ ӘРІ ТЕГІН',coverStyle:'background:url(assets/cover-01.png) center/cover',
+  coverBackStyle:'background:url(assets/p-02.png) center/cover',innerStyle:'background:url(assets/p-03.png) center/cover',
+  leaves:[['p-04','p-05'],['p-06','p-07'],['p-08','p-09'],['p-10','p-11'],['p-12','p-03']].map(([a,b])=>[{st:`background:url(assets/${a}.png) center/cover`},{st:`background:url(assets/${b}.png) center/cover`}]).reverse()});
+const B4=makeBook($('b4wrap'),440,624,34,kzOpts());
+const B5=makeBook($('b5wrap'),430,610,32,kzOpts());
+
+/* ================= AKIMAT BUILDING (stylised) ================= */
+(function(){
+  let s=`<svg width="620" height="640" viewBox="0 0 620 640"><defs>
+   <linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9ece6"/><stop offset="1" stop-color="#aeb6ae"/></linearGradient>
+   <linearGradient id="win" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b4a3a"/><stop offset="1" stop-color="#0d1b14"/></linearGradient>
+   <linearGradient id="glow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(198,244,50,.0)"/><stop offset="1" stop-color="rgba(198,244,50,.25)"/></linearGradient></defs>
+   <ellipse cx="310" cy="600" rx="300" ry="26" fill="rgba(0,0,0,.6)"/>
+   <rect x="40" y="200" width="540" height="360" fill="url(#wall)"/>
+   <rect x="40" y="200" width="540" height="360" fill="url(#glow)"/>
+   <rect x="20" y="180" width="580" height="30" fill="#f4f6f1"/><rect x="160" y="110" width="300" height="80" fill="#dfe4dd"/><rect x="150" y="100" width="320" height="18" fill="#f4f6f1"/>
+   <text x="310" y="165" text-anchor="middle" font-family="Onest" font-weight="800" font-size="30" fill="#0D1712" letter-spacing="4">ӘКІМДІК</text>`;
+  for(let i=0;i<8;i++){const x=70+i*62;s+=`<rect x="${x}" y="230" width="16" height="300" fill="#cfd5ce"/><rect x="${x+4}" y="230" width="4" height="300" fill="rgba(255,255,255,.6)"/>`}
+  for(let r=0;r<3;r++)for(let i=0;i<7;i++){const lit=((i*7+r*3)%5)<2;s+=`<rect x="${96+i*62}" y="${245+r*95}" width="30" height="70" fill="${lit?'#d8f27a':'url(#win)'}" opacity="${lit?.85:1}"/>`}
+  for(let k=0;k<5;k++)s+=`<rect x="${10+k*8}" y="${560+k*8}" width="${600-k*16}" height="8" fill="${k%2?'#c2c9c1':'#dfe4dd'}"/>`;
+  s+=`<rect x="270" y="440" width="80" height="120" fill="#0d1b14"/><rect x="270" y="440" width="80" height="120" fill="none" stroke="#C6F432" stroke-width="2" opacity=".7"/></svg>`;
+  $('akim').innerHTML=s;
+})();
+
+/* ================= DOCS into folder ================= */
+const DOCS=[['ӨТІНІШ','Аудан әкіміне'],['ЖЕР УЧАСКЕСІНІҢ СЫЗБАСЫ',''],['ЖЕКЕ КУӘЛІК КӨШІРМЕСІ','']];
+DOCS.forEach(([t,s],i)=>{const d=document.createElement('div');d.className='doc abs';d.id='d'+i;
+  let inner=`<h4>${t}</h4>${s?`<div style="font-size:15px;color:#5f6d64;margin-bottom:8px">${s}</div>`:''}`;
+  if(i===1)inner+=`<svg width="250" height="230" viewBox="0 0 250 230"><rect x="1" y="1" width="248" height="228" fill="#eef0ea" stroke="#c9cec5"/><path d="M0 70 H250 M0 160 H250 M90 0 V230 M180 0 V230" stroke="#cfd4cb" stroke-width="2"/><polygon points="100,80 172,78 176,150 96,154" fill="rgba(198,244,50,.35)" stroke="#5c7a0f" stroke-width="3" stroke-dasharray="8 5"/><text x="120" y="72" font-size="13" font-family="Onest" fill="#3d4a40">50 м</text><text x="180" y="120" font-size="13" font-family="Onest" fill="#3d4a40">50 м</text></svg>`;
+  else if(i===2)inner+=`<div style="display:flex;gap:14px;margin-top:6px"><div style="width:90px;height:110px;border-radius:8px;background:#cdd3ca"></div><div style="flex:1">${'<div class="ln"></div>'.repeat(5)}</div></div>${'<div class="ln"></div>'.repeat(5)}`;
+  else inner+='<div class="ln" style="width:60%"></div>'+'<div class="ln"></div>'.repeat(12)+'<div style="margin-top:14px;font-weight:800;font-size:14px">Қолы: ________</div>';
+  d.innerHTML=inner;$('docs3').appendChild(d)});
+
+/* ================= INFO BLOCKS ================= */
+const IB=[['98','БЕТ',90,300],['15','ТАРАУ',590,300],['4','ДАЙЫН<br>ҚҰЖАТ',90,1150],['2','САЙТҚА ТЕГІН<br>ҚОЛЖЕТІМДІЛІК',590,1150]];
+IB.forEach(([n,l,x,y],i)=>{const d=document.createElement('div');d.className='ib glass';d.id='ib'+i;d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=`<div class="n">${n}</div><div class="l">${l}</div>`;$('ibs').appendChild(d)});
+// device screens
+function mini(seed,w,h,cell){const R=rng(seed);let s=`<svg width="${w}" height="${h}">`;for(let y=-10;y<h;y+=cell)for(let x=-10;x<w;x+=cell*1.1){s+=`<rect x="${x+(R()-.5)*8}" y="${y+(R()-.5)*8}" width="${cell*1.05}" height="${cell*.95}" fill="${['#0f1c15','#13221a','#0b150f'][R()*3|0]}" stroke="#2b3f34" stroke-width="1.5"/>`}return s+'</svg>'}
+$('lapscr').innerHTML=`${mini(3,650,400,60)}<div style="position:absolute;left:14px;top:14px;width:200px;padding:14px;border-radius:12px;background:rgba(13,23,18,.93);border:1px solid rgba(198,244,50,.35)"><div style="font-weight:800;font-size:18px;color:#C6F432;letter-spacing:.08em">KZ JER</div><div style="font-size:12px;color:#8aa197;margin-top:6px">Бос жер іздеу</div><div style="height:7px;width:150px;background:#2f4439;border-radius:4px;margin-top:12px"></div><div style="height:7px;width:120px;background:#2f4439;border-radius:4px;margin-top:8px"></div><div style="margin-top:14px" class="chip">0,25 ГА</div></div>
+ <svg style="position:absolute;left:0;top:0" width="650" height="400"><polygon id="lapp" points="330,150 430,140 440,236 336,246" fill="rgba(198,244,50,.2)" stroke="#C6F432" stroke-width="3.5" stroke-dasharray="10 7"/></svg>`;
+$('phscr').innerHTML=`<div style="height:64px;background:#0D1712;display:flex;align-items:flex-end;padding:0 16px 10px;font-weight:800;font-size:16px;letter-spacing:.08em;color:#C6F432">АРХИТЕКТОР</div>
+ <svg width="236" height="420" viewBox="0 0 236 420"><rect width="236" height="420" fill="#0a130f"/>${Array.from({length:12},(_,i)=>`<path d="M0 ${i*36} H236 M${i*24} 0 V420" stroke="#14231b" stroke-width="1"/>`).join('')}
+ <polygon id="arch" points="50,110 186,98 196,262 44,272" fill="rgba(198,244,50,.16)" stroke="#C6F432" stroke-width="3"/>
+ <text x="104" y="92" fill="#C6F432" font-family="Onest" font-size="13" font-weight="700">50,0 м</text><text x="200" y="185" fill="#C6F432" font-family="Onest" font-size="13" font-weight="700" transform="rotate(90 200 185)">50,0 м</text>
+ <text x="80" y="195" fill="#fff" font-family="Onest" font-size="20" font-weight="800">0,25 га</text>
+ <rect x="20" y="330" width="196" height="46" rx="12" fill="#C6F432"/><text x="118" y="359" text-anchor="middle" fill="#0D1712" font-family="Onest" font-size="15" font-weight="800">СЫЗБАНЫ САҚТАУ</text></svg>`;
+const archP=$('arch');const archL=archP.getTotalLength();archP.style.strokeDasharray=archL;
+
+/* ================= BEAMS / DUST ================= */
+for(let i=0;i<3;i++){const b=document.createElement('div');b.className='abs beam';b.style.cssText='top:-400px;width:220px;height:2800px;background:linear-gradient(90deg,transparent,rgba(198,244,50,.10),transparent)';$('beams').appendChild(b)}
+const dc=$('dust').getContext('2d');const DR=rng(99);const DUST=Array.from({length:90},()=>({x:DR()*1080,y:DR()*1920,r:.8+DR()*2.6,v:6+DR()*20,p:DR()*6}));
+function dust(t,a){dc.clearRect(0,0,1080,1920);if(a<=0)return;DUST.forEach(d=>{const y=(d.y-t*d.v+1920*4)%1920;const x=d.x+Math.sin(t*.4+d.p)*20;const al=a*(.25+.35*Math.sin(t*1.3+d.p)**2);dc.fillStyle=`rgba(210,250,120,${al})`;dc.beginPath();dc.arc(x,y,d.r,0,7);dc.fill()})}
+
+/* ================= SUBTITLES ================= */
+const TIM=window.__TIM||[]; const VO=[0.9,4.4,11.3,14.3,17.3,20.5,28.4];
+const CHUNKS=[];
+TIM.forEach((ln,li)=>{const ws=ln.words;let cur=[];
+  const push=()=>{if(cur.length){CHUNKS.push({s:VO[li]+cur[0].s-0.05,e:VO[li]+cur[cur.length-1].e+0.15,words:cur.map(w=>({w:w.w,s:VO[li]+w.s}))});cur=[]}};
+  ws.forEach(w=>{cur.push(w);const len=cur.map(x=>x.w).join(' ').length;if(len>=20||/[,?!.]$/.test(w.w))push()});push()});
+for(let i=0;i<CHUNKS.length-1;i++){if(CHUNKS[i+1].s-CHUNKS[i].e<0.4)CHUNKS[i].e=CHUNKS[i+1].s}
+let lastChunk=-1;
+function subs(t){
+  const i=CHUNKS.findIndex(c=>t>=c.s&&t<c.e);const box=$('subbox');
+  if(i<0){box.style.opacity=0;return}
+  const c=CHUNKS[i]; if(i!==lastChunk){box.innerHTML=c.words.map(w=>`<span class="w">${w.w}</span>`).join('');lastChunk=i}
+  const a=prog(t,c.s,c.s+.16),z=prog(t,c.e-.12,c.e);
+  box.style.opacity=a*(1-z);box.style.transform=`translateY(${(1-eo(a))*24}px) scale(${.96+.04*eo(a)})`;
+  const cur=c.words.map(w=>t>=w.s).lastIndexOf(true);
+  [...box.children].forEach((sp,k)=>{sp.style.color=k===cur?NEON:(k<cur?'#fff':'rgba(255,255,255,.38)')});
+}
+
+/* ================= GRAIN ================= */
+const gc=$('grain').getContext('2d');const gimg=gc.createImageData(540,960);
+function grain(f){const R=rng(f*7919+3);const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=R()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=40}gc.putImageData(gimg,0,0)}
+
+/* ================= SCENE ENVELOPES & TRANSITIONS ================= */
+const SC=[['s1',0,4],['s2',4,11],['s3',11,20],['s4',20,28],['s5',28,35.5]];
+function envScene(t){
+  SC.forEach(([id,a,b],k)=>{
+    const el=$(id); const T=0.42;
+    if(t<a-T||t>b+T){el.style.display='none';el.dataset.tf='';return}
+    el.style.display='block';
+    let op=1,tf='',bl=0;
+    if(k===1&&t<a+T){const p=eio(prog(t,a-T*.3,a+T));op=p;tf=`translateX(${(1-p)*700}px) scale(${lerp(1.08,1,p)})`;bl=(1-p)*22}   // whip pan in
+    if(k===0&&t>b-T){const p=eio(prog(t,b-T,b+T*.3));op=1-p;tf=`translateX(${-p*700}px) scale(${lerp(1,1.08,p)})`;bl=p*22}       // whip pan out
+    if(k===2&&t<a+T){const p=eio(prog(t,a-T*.3,a+T));op=p;tf=`scale(${lerp(.8,1,p)})`;bl=(1-p)*14}
+    if(k===1&&t>b-T){const p=eio(prog(t,b-T,b+T*.3));op=Math.min(op,1-p);tf=`scale(${lerp(1,1.35,p)})`;bl=p*18}               // zoom through
+    if(k===2&&t>b-.5){op=1-prog(t,b-.5,b)}                                                                                       // to black
+    if(k===3&&t<a+.1){op=0}
+    if(k===3&&t>b-T){const p=eio(prog(t,b-T,b+T*.3));op=1-p;tf=`scale(${lerp(1,1.25,p)})`;bl=p*16}
+    if(k===4&&t<a+T){const p=eio(prog(t,a-T*.3,a+T));op=p;tf=`scale(${lerp(.86,1,p)})`;bl=(1-p)*14}
+    el.style.opacity=op;el.style.filter=bl>.2?`blur(${bl.toFixed(1)}px)`:'none';el.dataset.tf=tf;
+  });
+}
+const STF=id=>$(id).dataset.tf||'';
+
+/* ================= RENDER ================= */
+window.render=function(t,frame){
+  envScene(t);
+  $('flash').style.opacity=Math.max(...[[1.0,1],[4.0,.5],[11.0,.6],[20.15,.7],[28.0,.8],[29.8,.35]].map(([x,g])=>{const d=t-x;return d<0||d>0.6?0:g*Math.exp(-d*7)}));
+  $('hudr').textContent='0'+(1+Math.max(0,SC.findIndex(([i,a,b])=>t>=a&&t<b)))+' / 05';
+  $('hud').style.opacity=prog(t,1.4,2.0)*(1-.8*(prog(t,19.6,20)-prog(t,20.4,20.9)));
+  $('black').style.opacity=prog(t,19.5,20.0)*(1-prog(t,20.1,21.0)*.0) * (t<21?1:0) * (1-prog(t,20.05,21.2));
+  let dustA=0;
+
+  /* ---- S1 drone ---- */
+  if(t<4.6){
+    const z=eo5(prog(t,0,1.05));
+    const fx=lerp(PC[0]-700,PC[0],z), fy=lerp(PC[1]+500,PC[1]+40,z);
+    const s=lerp(.42,1.45,z)*(1+prog(t,1.05,4.4)*.12);
+    cam($('w1'),fx,fy,s,lerp(28,42,z),lerp(-30,-6,z)+t*1.2,1080);
+    $('s1').style.transform=STF('s1');
+    $('w1').style.filter=`blur(${((1-z)*3).toFixed(1)}px)`;
+    const e=prog(t,.55,1.0);
+    document.querySelectorAll('.pe').forEach((l,i)=>{const p=eo(prog(t,.55+i*.08,.85+i*.08));l.style.strokeDashoffset=l.dataset.len*(1-p)});
+    document.querySelectorAll('.pc').forEach((g,i)=>{const p=back(prog(t,.5+i*.07,.8+i*.07));g.style.opacity=clamp(p*2);g.setAttribute('transform',`translate(0,0)`);g.style.transformOrigin='center';g.style.transformBox='fill-box';g.style.transform=`scale(${clamp(p,0,1.3)*(1+.15*Math.sin(t*8))})`});
+    $('pfill').setAttribute('opacity',eo(prog(t,.9,1.2))*(.7+.3*Math.sin(t*6)));
+    const r=eo5(prog(t,1.0,1.5));
+    $('t25').style.opacity=clamp(r*1.5); $('t25').style.transform=`translateY(${(1-r)*260}px) rotateX(${(1-r)*75}deg) scale(${lerp(.5,1,r)*(1+prog(t,1.5,4)*.05)})`;
+    $('t25').style.filter=`blur(${(1-r)*10}px)`;
+    const m=eo(prog(t,1.5,1.9)); $('m2').style.opacity=m; $('m2').style.transform=`translateY(${(1-m)*30}px)`;
+    $('t25wrap').style.transform=`translateY(${Math.sin(t*1.5)*4}px)`;
+    dustA=.4;
+  }
+
+  /* ---- S2 land code ---- */
+  if(t>3.5&&t<11.5){
+    $('s2').style.transform=STF('s2');
+    const ent=eo(prog(t,3.9,5.2));
+    const open=eio(prog(t,5.6,6.5))*168;
+    const fl=[eio(prog(t,6.3,6.9))*164,eio(prog(t,6.5,7.1))*162,eio(prog(t,6.7,7.3))*160];
+    const op=open/168;
+    const zoom=eio(prog(t,7.4,8.6));
+    const s=lerp(lerp(.7,.95,ent),.82,op)*lerp(1,1.9,zoom);
+    const ry=lerp(lerp(-40,-22,prog(t,3.9,5.6)),-2,eio(prog(t,5.4,6.4)))+Math.sin(t)*2;
+    const cx=540+op*250*s - zoom*230*s/1.9*1.6;
+    const cy=lerp(1050,820,ent)+zoom*-40+Math.sin(t*1.2)*6;
+    bookTf(BK,cx,cy,s,ry,lerp(16,6,ent)+zoom*10,lerp(-5,0,ent),open,fl.map(x=>x).reverse(),lerp(140,-40,prog(t,4,6.5)));
+    $('b2wrap').style.opacity=ent;
+    $('b2wrap').style.filter=`drop-shadow(0 60px 80px rgba(0,0,0,.7)) blur(${(prog(t,8.3,9.0)*5).toFixed(1)}px)`;
+    $('hlbg').style.transform=`scaleX(${eo(prog(t,7.3,7.9))})`;
+    $('s2dim').style.opacity=prog(t,8.2,8.9);
+    $('s2light').style.opacity=.6+.4*Math.sin(t*2);
+    const k=eo5(prog(t,4.5,5.0)); $('kod').style.opacity=k*(1-prog(t,7.2,7.6)); $('kod').style.transform=`translateY(${(1-k)*50}px)`; $('kod').style.letterSpacing=`${lerp(.3,-.02,k)}em`;
+    const b=eo5(prog(t,8.0,8.45)); $('bap').style.opacity=b; $('bap').style.transform=`scale(${lerp(1.8,1,b)*(1+prog(t,8.4,11)*.05)}) rotateX(${(1-b)*40}deg)`; $('bap').style.filter=`blur(${(1-b)*14}px)`;
+    const j=eo5(prog(t,8.5,8.95)); $('jqsh').style.opacity=j; $('jqsh').style.transform=`translateY(${(1-j)*50}px)`; $('jqsh').style.filter=`blur(${(1-j)*8}px)`;
+    const n=eo5(prog(t,9.1,9.6)); $('norm').style.opacity=n; $('norm').style.transform=`translateY(${(1-n)*40}px) scale(${lerp(.95,1,n)})`;
+    dustA=.6;
+  }
+
+  /* ---- S3 questions ---- */
+  if(t>10.5&&t<20.1){
+    $('s3').style.transform=STF('s3');
+    const qIn=(id,a)=>{const el=$(id);const p=eo5(prog(t,a,a+.45));el.style.opacity=p;el.style.transform=`translateY(${(1-p)*-60}px) scale(${lerp(1.25,1,p)})`;el.style.filter=`blur(${(1-p)*12}px)`;
+      [...el.children].filter(x=>x.tagName==='SPAN').forEach((sp,i)=>{const pp=eo5(prog(t,a+i*.12,a+.5+i*.12));sp.style.display='inline-block';sp.style.transform=`translateY(${(1-pp)*40}px)`;sp.style.opacity=pp})};
+    const grp=(id,a,b)=>{const g=$(id);if(t<a-.3||t>b+.3){g.style.display='none';return false}g.style.display='block';
+      const pin=eio(prog(t,a-.25,a+.2)),pout=eio(prog(t,b-.2,b+.25));g.style.opacity=pin*(1-pout);
+      g.style.transform=`translateX(${(1-pin)*400-pout*400}px) scale(${lerp(.92,1,pin)*lerp(1,1.06,pout)})`;g.style.filter=`blur(${((1-pin)+pout)*12}px)`;return true};
+    if(grp('q1g',11.0,14.0)){
+      qIn('q1',11.1);
+      const e=prog(t,11.0,14.2);
+      cam($('w3'),M3.hls[0][0]+lerp(150,0,eio(e)),M3.hls[0][1]+lerp(260,40,eio(e)),lerp(.55,1.05,eio(e)),lerp(30,48,e),lerp(-14,-4,e),1080);
+      $('w3_hl0').style.opacity=eo(prog(t,11.9,12.4)); $('w3_hl0').querySelector('polygon').style.strokeDashoffset=-t*40;
+      M3.tags.forEach((d,i)=>{const p=back(prog(t,12.4+i*.12,12.8+i*.12));d.style.opacity=clamp(p);d.style.transform=`scale(${1.5*clamp(p,0,1.2)})`});
+      const g=eo(prog(t,11.3,11.8)); $('egkn').style.opacity=g; $('egkn').style.transform=`translateY(${(1-g)*30}px)`; $('egkn2').style.opacity=prog(t,12.2,12.5);
+    }
+    if(grp('q2g',14.0,17.0)){
+      qIn('q2',14.1);
+      const a=eo5(prog(t,14.1,14.8)); $('akim').style.opacity=a; $('akim').style.transform=`translateY(${(1-a)*120}px) scale(${lerp(.9,1,a)*(1+prog(t,14,17)*.04)}) perspective(900px) rotateY(${lerp(18,10,a)}deg)`;
+      const p=eo5(prog(t,14.4,15.1)); $('phone2').style.opacity=p; $('phone2').style.transform=`translateY(${(1-p)*300+Math.sin(t*1.5)*6}px) perspective(1200px) rotateY(${lerp(-40,-14,p)}deg) rotateX(4deg)`;
+      const typ=(str,a,b)=>str.slice(0,Math.floor(str.length*prog(t,a,b)));
+      $('f1').textContent=typ('Ауыл әкімдігі',15.0,15.5); $('f2').textContent=typ('Жер учаскесін беру туралы',15.4,16.0);
+      $('att').style.opacity=prog(t,15.9,16.1);
+      const snd=prog(t,16.25,16.4); $('send').style.transform=`scale(${1-.06*Math.sin(snd*Math.PI)})`;
+      $('send').textContent=t>16.4?'ЖІБЕРІЛДІ ✓':'ЖІБЕРУ'; $('send').style.background=t>16.4?'#C6F432':'#0D1712'; $('send').style.color=t>16.4?'#0D1712':'#C6F432';
+    }
+    if(grp('q3g',17.0,20.2)){
+      qIn('q3',17.1);
+      const f=eo5(prog(t,17.2,17.8)); $('fold').style.opacity=f; $('fold').style.transform=`translateY(${(1-f)*200}px) rotateX(${lerp(30,12,f)}deg) rotateY(${Math.sin(t)*6}deg) scale(${1+prog(t,17.8,20)*.05})`;
+      [17.7,18.0,18.3].forEach((a,i)=>{const d=$('d'+i);const p=eio(prog(t,a,a+.6));const st=eo5(prog(t,a-.35,a));
+        const sx=[-560,150,760][i], sy=[-120,-420,-160][i], ex=150+i*14, ey=-20-i*12;
+        d.style.left=lerp(sx,ex,p)+'px'; d.style.top=lerp(sy,ey,p)+'px'; d.style.opacity=st;
+        d.style.transform=`rotate(${lerp([-14,6,16][i],(i-1)*3,p)}deg) scale(${lerp(.9,.78,p)})`;});
+      const cl=eio(prog(t,18.75,19.05)); $('ffront').style.transform=`rotateX(${lerp(-62,0,cl)}deg)`;
+      $('ffront').style.zIndex=5;
+    }
+    dustA=.35;
+  }
+
+  /* ---- S4 book reveal ---- */
+  if(t>19.9&&t<28.5){
+    $('s4').style.transform=STF('s4');
+    const rv=eo(prog(t,20.0,21.6));
+    const open=eio(prog(t,21.3,21.8))*170*(1-eio(prog(t,22.9,23.4)));
+    const fl=[0,1,2,3,4].map(i=>eio(prog(t,21.55+i*.12,21.95+i*.12))*(166-i*2)*(1-eio(prog(t,22.8,23.3))));
+    const dv=eio(prog(t,24.3,25.1));
+    const op=open/170;
+    const s=lerp(.75,1,rv)*lerp(1,.8,op)*lerp(1,.62,dv);
+    const cx=540+op*220*s;
+    const cy=lerp(860,790,rv)+lerp(0,-260,dv)+Math.sin(t*1.3)*8;
+    const ry=lerp(-60,-20,rv)+t*4%360*0+Math.sin(t*.9)*12*(1-op)+ (rv<1?0:0);
+    bookTf(B4,cx,cy,s,lerp(ry,-4,op),lerp(14,7,rv),-3+3*op,open,fl.reverse(),lerp(170,-60,prog(t,20.3,22.5)));
+    $('b4wrap').style.filter=`brightness(${lerp(.05,1,rv)}) drop-shadow(0 60px 80px rgba(0,0,0,.7)) drop-shadow(0 0 ${40+20*Math.sin(t*2)}px rgba(198,244,50,${.2*rv}))`;
+    $('spot').style.opacity=rv*(1-dv*.5)*(.85+.15*Math.sin(t*3)); $('pool').style.opacity=rv*(1-dv);
+    IB.forEach((_,i)=>{const a=22.0+i*.5;const p=back(prog(t,a,a+.5));const el=$('ib'+i);
+      el.style.opacity=clamp(prog(t,a,a+.25))*(1-dv);
+      el.style.transform=`translate(${(i%2?1:-1)*(1-clamp(p))*160}px,${(1-clamp(p))*20 + Math.sin(t*1.4+i)*5 - dv*120*(i<2?1:-1)*-1}px) scale(${clamp(p,0,1.2)})`;
+      el.querySelector('.n').textContent=Math.round(+IB[i][0]*eo(prog(t,a,a+.6)))});
+    const l=eo5(prog(t,24.6,25.4)); $('laptop').style.opacity=l; $('laptop').style.transform=`translateY(${(1-l)*300}px) rotateX(${lerp(40,10,l)}deg) rotateY(${lerp(25,12,l)}deg) translateZ(${-(1-l)*400}px)`;
+    const ph=eo5(prog(t,25.0,25.8)); $('phone4').style.opacity=ph; $('phone4').style.transform=`translateY(${(1-ph)*360+Math.sin(t*1.6)*6}px) rotateY(${lerp(-50,-18,ph)}deg) rotateX(6deg)`;
+    $('lapp').style.strokeDashoffset=-t*30; $('lapp').style.opacity=prog(t,25.6,26.0);
+    archP.style.strokeDashoffset=archL*(1-eo(prog(t,25.8,27.0)));
+    dustA=.9*rv;
+  }
+
+  /* ---- S5 CTA ---- */
+  if(t>27.5){
+    $('s5').style.transform=STF('s5');
+    const e=prog(t,27.6,35);
+    cam($('w5'),M5.hls[0][0]+lerp(120,40,e),M5.hls[0][1]+lerp(-200,-120,e),lerp(.55,.7,eio(e)),50,lerp(-10,-2,e));
+    $('w5').style.opacity=.75;
+    $('w5_hl0').style.opacity=prog(t,28.3,29.0); $('w5_hl0').querySelector('polygon').style.strokeDashoffset=-t*40;
+    [...document.querySelectorAll('.beam')].forEach((b,i)=>{const x=((t*(90+i*40)+i*420)%1700)-300;b.style.left=x+'px';b.style.transform=`rotate(${22+i*6}deg)`});
+    const be=eo(prog(t,28.0,29.2));
+    bookTf(B5,540,lerp(1000,830,be)+Math.sin(t*1.4)*10,lerp(.7,.95,be),lerp(-50,-20,be)+Math.sin(t*0.8)*8,lerp(12,6,be),-4,0,[],lerp(160,-60,((t-28)/3.2)%1.6));
+    $('b5wrap').style.opacity=be;
+    $('b5wrap').style.filter=`drop-shadow(0 70px 90px rgba(0,0,0,.7)) drop-shadow(0 0 ${70+20*Math.sin(t*2)}px rgba(198,244,50,.22))`;
+    const ha=eo5(prog(t,28.2,28.7)),hb=eo5(prog(t,28.45,28.95));
+    $('h5a').style.opacity=ha;$('h5a').style.transform=`translateY(${(1-ha)*60}px)`;$('h5a').style.filter=`blur(${(1-ha)*10}px)`;
+    $('h5b').style.opacity=hb;$('h5b').style.transform=`scale(${lerp(1.6,1,hb)})`;$('h5b').style.filter=`blur(${(1-hb)*12}px)`;
+    const au=eo(prog(t,29.2,29.8)); $('auth').style.opacity=au; $('auth').style.transform=`translateY(${(1-au)*24}px)`;
+    const pr=eo5(prog(t,29.8,30.3)); $('price').style.opacity=pr; $('price').style.transform=`scale(${lerp(1.4,1,pr)})`; $('price').style.filter=`blur(${(1-pr)*10}px)`;
+    const ct=back(prog(t,31.2,31.8)); $('cta').style.opacity=prog(t,31.2,31.5); $('cta').style.transform=`scale(${lerp(.6,1,ct)*(1+.025*Math.sin(t*5))})`;
+    $('cta').style.boxShadow=`0 0 ${50+30*Math.sin(t*5)}px rgba(198,244,50,.55),0 20px 60px rgba(0,0,0,.5)`;
+    $('cta').querySelector('.shine').style.left=(((t-31.6)*700)%1400-200)+'px';
+    $('arrow').style.opacity=prog(t,31.6,32.0); $('arrow').style.transform=`translateY(${Math.abs(Math.sin((t-31.6)*Math.PI/1.2))*22}px)`;
+    $('disc').style.opacity=prog(t,31.7,32.3)*.95;
+    $('s5').style.opacity=+$('s5').style.opacity*(1-prog(t,34.4,35));
+    dustA=.5;
+  }
+  dust(t,dustA);
+  subs(t);
+  grain(frame||0);
+};
+document.fonts.ready.then(()=>{window.READY=true});
+</script>
+</body></html>
