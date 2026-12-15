@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krisha — только от хозяев</title>
+<style>
+  :root { --g:#1a7f37; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:#f4f6f5; color:#1d2421; }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  p.lead { color:#55605b; margin:0 0 20px; }
+  form { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.06); display:grid; gap:14px; }
+  label { display:grid; gap:4px; font-size:14px; color:#3a443f; }
+  select, input { font:inherit; padding:10px 12px; border:1px solid #cfd8d3; border-radius:8px; background:#fff; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; }
+  .seg label { display:block; }
+  .seg input { display:none; }
+  .seg span { display:inline-block; padding:8px 14px; border:1px solid #cfd8d3; border-radius:20px; cursor:pointer; }
+  .seg input:checked + span { background:var(--g); border-color:var(--g); color:#fff; }
+  button { font:inherit; font-weight:600; padding:14px; border:0; border-radius:10px; background:var(--g); color:#fff; cursor:pointer; }
+  .help { margin-top:24px; background:#fff; border-radius:14px; padding:16px 20px; font-size:14px; }
+  .help ol { padding-left:20px; }
+  code { background:#eef2f0; padding:1px 5px; border-radius:4px; }
+  #url { word-break:break-all; font-size:12px; color:#55605b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🏠 Krisha — только от хозяев</h1>
+  <p class="lead">Задайте запрос — откроется поиск на krisha.kz с фильтром «от хозяев», а скрипт-фильтр уберёт оставшихся риелторов.</p>
+
+  <form id="f">
+    <div class="seg">
+      <label><input type="radio" name="deal" value="arenda" checked><span>Аренда</span></label>
+      <label><input type="radio" name="deal" value="prodazha"><span>Продажа</span></label>
+    </div>
+    <div class="row">
+      <label>Город
+        <select name="city" id="city"></select>
+      </label>
+      <label>Район
+        <select name="district" id="district"></select>
+      </label>
+    </div>
+    <label>Микрорайон / улица (необязательно)
+      <input name="mkr" placeholder="например: Самал-2">
+    </label>
+    <div>
+      <div style="font-size:14px;color:#3a443f;margin-bottom:4px">Комнат</div>
+      <div class="seg">
+        <label><input type="radio" name="rooms" value="" checked><span>Любое</span></label>
+        <label><input type="radio" name="rooms" value="1"><span>1</span></label>
+        <label><input type="radio" name="rooms" value="2"><span>2</span></label>
+        <label><input type="radio" name="rooms" value="3"><span>3</span></label>
+        <label><input type="radio" name="rooms" value="4"><span>4</span></label>
+        <label><input type="radio" name="rooms" value="5.100"><span>5+</span></label>
+      </div>
+    </div>
+    <div class="row">
+      <label>Цена от, ₸ <input name="pfrom" inputmode="numeric" placeholder="0"></label>
+      <label>Цена до, ₸ <input name="pto" inputmode="numeric" placeholder="300 000" value="300000"></label>
+    </div>
+    <label id="periodWrap"><span><input type="checkbox" name="monthly" checked style="width:auto"> Только помесячно (убрать посуточные)</span></label>
+    <button>Найти объявления хозяев</button>
+    <div id="url"></div>
+  </form>
+
+  <div class="help">
+    <b>Один раз установите фильтр (2 минуты):</b>
+    <ol>
+      <li>Поставьте в браузер расширение <b>Tampermonkey</b> (Chrome, Edge, Firefox, Safari; на Android — браузер Kiwi или Firefox).</li>
+      <li>Откройте файл <code>krisha-owners.user.js</code> → Tampermonkey предложит «Установить».</li>
+      <li>Готово. На krisha.kz справа внизу появится панель «Только хозяева»: карточки помечаются
+        <b style="color:#1a7f37">ХОЗЯИН</b> / <b style="color:#c62828">РИЕЛТОР</b>, риелторы скрываются.
+        Кнопка «Собрать со всех страниц» соберёт все подходящие объявления в одну таблицу и выгрузит в Excel (CSV).</li>
+    </ol>
+    Если риелтор всё же проскочил — нажмите на его карточке «Это риелтор», он больше не появится.
+  </div>
+</main>
+
+<script>
+// Адреса разделов krisha.kz (slug в URL). Город без района = весь город.
+const CITIES = {
+  almaty: { name: 'Алматы', districts: {
+    '': 'Все районы',
+    'almaty-alatauskij': 'Алатауский', 'almaty-almalinskij': 'Алмалинский',
+    'almaty-aujezovskij': 'Ауэзовский', 'almaty-bostandykskij': 'Бостандыкский',
+    'almaty-zhetysuskij': 'Жетысуский', 'almaty-medeuskij': 'Медеуский',
+    'almaty-nauryzbajskiy': 'Наурызбайский', 'almaty-turksibskij': 'Турксибский' } },
+  astana: { name: 'Астана', districts: {
+    '': 'Все районы',
+    'astana-almatinskij': 'Алматы', 'astana-esilskij': 'Есиль',
+    'astana-saryarkinskij': 'Сарыарка', 'astana-bajkonurskij': 'Байконур',
+    'astana-nura': 'Нура' } },
+  shymkent: { name: 'Шымкент', districts: { '': 'Все районы' } },
+  karaganda: { name: 'Караганда', districts: { '': 'Все районы' } },
+  aktobe: { name: 'Актобе', districts: { '': 'Все районы' } }
+};
+const f = document.getElementById('f');
+const city = document.getElementById('city');
+const district = document.getElementById('district');
+for (const [k, c] of Object.entries(CITIES)) city.add(new Option(c.name, k));
+const fillDistricts = () => {
+  district.innerHTML = '';
+  for (const [k, n] of Object.entries(CITIES[city.value].districts)) district.add(new Option(n, k));
+};
+city.onchange = fillDistricts; fillDistricts();
+district.value = 'almaty-medeuskij';
+f.mkr.value = 'Самал-2';
+f.querySelector('input[name=rooms][value="3"]').checked = true;
+
+const num = (v) => (v || '').replace(/\D/g, '');
+function buildUrl() {
+  const d = new FormData(f);
+  const deal = d.get('deal');
+  const place = d.get('district') || d.get('city');
+  const u = new URL(`https://krisha.kz/${deal}/kvartiry/${place}/`);
+  u.searchParams.set('das[who]', '1'); // встроенный фильтр Krisha «от хозяев»
+  const rooms = d.get('rooms');
+  if (rooms) u.searchParams.set('das[live.rooms]', rooms);
+  if (num(d.get('pfrom'))) u.searchParams.set('das[price][from]', num(d.get('pfrom')));
+  if (num(d.get('pto'))) u.searchParams.set('das[price][to]', num(d.get('pto')));
+  const h = new URLSearchParams();
+  if (d.get('mkr').trim()) h.set('mkr', d.get('mkr').trim());
+  if (deal === 'arenda' && d.get('monthly')) h.set('period', 'month');
+  if (String(h)) u.hash = String(h);
+  return u.href;
+}
+const show = () => {
+  document.getElementById('url').textContent = buildUrl();
+  document.getElementById('periodWrap').style.display = f.deal.value === 'arenda' ? '' : 'none';
+};
+f.oninput = show; city.addEventListener('change', show); show();
+f.onsubmit = (e) => { e.preventDefault(); window.open(buildUrl(), '_blank'); };
+</script>
+</body>
+</html>
