@@ -12,7 +12,6 @@ import { Audio, Video } from "@remotion/media";
 import {
   BODY_FONT,
   CL,
-  Counter,
   Dots,
   GlassCard,
   GlitchWord,
@@ -96,7 +95,7 @@ const CHUNKS: W[][] = (() => {
 // ───────── Сцены ─────────
 const BEATS = {
   credit: [s(0.45), s(2.3)], // «НЕСИЕ» за спикером
-  money: [s(2.3), s(4.45)], // деньги «тают» до 0 ₸
+  money: [s(2.3), s(4.45)], // «АҚША» с RGB-сдвигом
   help: [s(4.45), s(9.36)], // «КӨМЕК» с RGB-сдвигом
   liquid: [s(9.36), s(10.62)], // жидкий оранжевый фон + стеклянная плашка
   join: [s(10.62), s(12.22)], // «ҚОСЫЛ»
@@ -398,13 +397,11 @@ export const DemeuReel: React.FC = () => {
         </Beat>
 
         <Beat range={BEATS.money}>
-          <TitleBlock top={500}>
+          <TitleBlock top={390}>
+            <SelectPlaque text="қарыздан артылмай ма?" delay={s(1.05)} size={44} />
+            <div style={{ height: 14 }} />
             <Pill text="тапқан ақшаң" />
-            <Counter from={350000} to={0} duration={s(1.6)} size={230} />
-            <Row width={820}>
-              <SmallLabel text="қарыздан кейін" size={44} delay={s(1.1)} />
-              <SmallLabel text="₸" size={80} delay={s(1.3)} style={{ fontWeight: 900, color: YELLOW }} />
-            </Row>
+            <RgbWord text="АҚША" size={300} delay={2} seed="m" />
           </TitleBlock>
         </Beat>
 
