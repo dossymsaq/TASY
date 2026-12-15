@@ -8,3 +8,7 @@ out
 
 # Исходник и рендеры (тяжёлые медиафайлы)
 public/*.mp4
+work
+public/demeu/fg
+public/demeu/*.wav
+public/**/*.mp4

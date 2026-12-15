@@ -29,7 +29,8 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "render": "remotion render ArmandarReel out/armandar-reel.mp4 --concurrency=1 --codec=h264 --crf=18"
+    "render": "remotion render ArmandarReel out/armandar-reel.mp4 --concurrency=1 --codec=h264 --crf=18",
+    "render:demeu": "remotion render DemeuReel out/demeu-reel.mp4 --concurrency=1 --codec=h264 --crf=18"
   },
   "allowScripts": {
     "esbuild": false
