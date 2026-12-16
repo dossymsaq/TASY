@@ -308,19 +308,23 @@ const CommentIcon: React.FC<{ delay: number; size?: number }> = ({ delay, size =
   );
 };
 
-const Finale: React.FC<{ head: { x: number; y: number } }> = ({ head }) => {
+type FinaleText = { top: string; card: string; bottom: string; cardFontScale?: number; icon?: boolean };
+
+const Finale: React.FC<{ head: { x: number; y: number }; text: FinaleText }> = ({ head, text }) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ clipPath: `circle(${interpolate(frame, [0, 9], [0, 150], { ...CL, easing: OUT })}% at ${head.x}px ${head.y}px)` }}>
       <LiquidBg />
       <AbsoluteFill style={{ top: 760, alignItems: "center", justifyContent: "flex-start", gap: 26, paddingRight: COLUMN_RIGHT_PAD }}>
-        <SmallLabel text="комментарийге" size={60} delay={4} style={{ fontWeight: 800 }} />
-        <GlassCard label="7" size={300} delay={6} />
-        <SmallLabel text="санын қалдырыңыз" size={60} delay={14} style={{ fontWeight: 800 }} />
+        <SmallLabel text={text.top} size={60} delay={4} style={{ fontWeight: 800 }} />
+        <GlassCard label={text.card} size={300} delay={6} fontScale={text.cardFontScale} />
+        <SmallLabel text={text.bottom} size={60} delay={14} style={{ fontWeight: 800 }} />
       </AbsoluteFill>
-      <Float x={70} y={1060}>
-        <CommentIcon delay={18} size={110} />
-      </Float>
+      {text.icon === false ? null : (
+        <Float x={70} y={1060}>
+          <CommentIcon delay={18} size={110} />
+        </Float>
+      )}
       <Float x={740} y={1240}>
         <Glossy3D kind="plus" size={110} delay={12} seed={9} />
       </Float>
@@ -338,6 +342,7 @@ type Cfg = {
   head: { x: number; y: number; top: number };
   words: PWord[];
   finaleFrom: number;
+  finale?: FinaleText;
   zooms: [number, number][];
   behind: (zoneBottom: number) => React.ReactNode;
   front: React.ReactNode;
@@ -379,7 +384,7 @@ const PersonaBase: React.FC<{ cfg: Cfg }> = ({ cfg }) => {
       </Sequence>
 
       <Sequence from={cfg.finaleFrom} layout="absolute-fill">
-        <Finale head={cfg.head} />
+        <Finale head={cfg.head} text={cfg.finale ?? { top: "комментарийге", card: "7", bottom: "санын қалдырыңыз" }} />
       </Sequence>
 
       <Headline bottom={headlineBottom} />
@@ -695,6 +700,134 @@ export const Persona2: React.FC = () => (
           <Beat range={B2.info}>
             <Float x={60} y={940}>
               <CommentIcon delay={s(1.2)} />
+            </Float>
+          </Beat>
+        </>
+      ),
+    }}
+  />
+);
+
+// ═════════ Видео 3 ═════════
+const W3: PWord[] = [
+  { t: "Жаңа", s: 0.0, e: 0.46, key: true },
+  { t: "жылды", s: 0.46, e: 0.72, key: true },
+  { t: "тағы", s: 0.72, e: 1.06 },
+  { t: "да", s: 1.06, e: 1.16 },
+  { t: "қарызбен", s: 1.16, e: 1.68, key: true },
+  { t: "қарсы", s: 1.68, e: 2.1 },
+  { t: "аласың ба?", s: 2.1, e: 2.64 },
+  { t: "Балаларыңа", s: 2.94, e: 3.44, key: true },
+  { t: "көбірек", s: 3.44, e: 3.88 },
+  { t: "көңіл", s: 3.88, e: 4.24 },
+  { t: "бөліп,", s: 4.24, e: 4.54 },
+  { t: "қарыздан", s: 4.6, e: 5.16, key: true },
+  { t: "арылғың", s: 5.16, e: 5.66 },
+  { t: "келе ме?", s: 5.66, e: 6.04 },
+  { t: "Бір-бірімізге", s: 6.22, e: 6.96 },
+  { t: "қолдау", s: 6.96, e: 7.32, key: true },
+  { t: "көрсетейік.", s: 7.32, e: 7.94, big: true },
+  { t: "2027", s: 8.24, e: 8.96, key: true },
+  { t: "жылға", s: 8.96, e: 9.58 },
+];
+
+const P3_FRAMES = 348;
+const B3 = {
+  newYear: [s(0.3), s(1.15)],
+  debt: [s(1.15), s(2.9)],
+  kids: [s(2.9), s(4.58)],
+  free: [s(4.58), s(6.15)],
+  support: [s(6.15), s(8.15)],
+  year: [s(8.15), s(9.85)],
+} as const;
+
+export const P3_TOTAL = P3_FRAMES + P_OUTRO;
+
+export const Persona3: React.FC = () => (
+  <PersonaBase
+    cfg={{
+      dir: "p3",
+      videoFrames: P3_FRAMES,
+      head: { x: 620, y: 900, top: 725 },
+      words: W3,
+      finaleFrom: s(9.85),
+      finale: { top: "жаңа үмітпен", card: "2027", bottom: "қадам басайық", cardFontScale: 0.36, icon: false },
+      zooms: [
+        [0, 1.0],
+        [B3.debt[0], 1.05],
+        [B3.kids[0], 1.0],
+        [B3.free[0], 1.05],
+        [B3.support[0], 1.0],
+        [B3.year[0], 1.06],
+      ],
+      behind: (zb) => (
+        <>
+          <Beat range={B3.newYear}>
+            <Zone bottom={zb}>
+              <GlitchWord text="ЖАҢА ЖЫЛ" size={160} delay={2} perLetter={1} seed="p3a" />
+              <Row width={640}>
+                <SmallLabel text="тағы да" size={40} delay={s(0.45)} />
+                <Dots delay={s(0.55)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B3.debt}>
+            <Zone bottom={zb}>
+              <SelectPlaque text="қарсы аласың ба?" delay={s(0.6)} size={40} />
+              <div style={{ height: 8 }} />
+              <GlitchWord text="ҚАРЫЗБЕН" size={175} delay={2} perLetter={1} seed="p3b" />
+            </Zone>
+          </Beat>
+          <Beat range={B3.kids}>
+            <Zone bottom={zb}>
+              <Pill text="көбірек көңіл бөліп" delay={s(0.55)} />
+              <GlitchWord text="БАЛАЛАРЫҢА" size={150} delay={2} perLetter={1} seed="p3c" />
+            </Zone>
+          </Beat>
+          <Beat range={B3.free}>
+            <Zone bottom={zb}>
+              <SelectPlaque text="арылғың келе ме?" delay={s(0.6)} size={40} />
+              <div style={{ height: 8 }} />
+              <GlitchWord text="ҚАРЫЗДАН" size={175} delay={2} perLetter={1} seed="p3d" />
+            </Zone>
+          </Beat>
+          <Beat range={B3.support}>
+            <Zone bottom={zb}>
+              <Pill text="бір-бірімізге" />
+              <RgbWord text="ҚОЛДАУ" size={210} delay={s(0.8)} seed="p3e" />
+              <Row width={620}>
+                <SmallLabel text="көрсетейік" size={40} delay={s(1.2)} />
+                <Dots delay={s(1.4)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B3.year}>
+            <Zone bottom={zb}>
+              <Counter from={2000} to={2027} duration={s(0.7)} size={230} delay={s(0.1)} noFormat />
+              <Row width={560}>
+                <SmallLabel text="жылға" size={42} delay={s(0.8)} />
+                <Dots delay={s(1.0)} />
+              </Row>
+            </Zone>
+          </Beat>
+        </>
+      ),
+      front: (
+        <>
+          <Beat range={[B3.newYear[0], B3.debt[1]]}>
+            <Float x={40} y={880}>
+              <Glossy3D kind="plus" size={150} delay={8} seed={1} />
+            </Float>
+            <Float x={790} y={1230}>
+              <Glossy3D kind="cross" size={100} delay={16} seed={2} />
+            </Float>
+          </Beat>
+          <Beat range={B3.support}>
+            <Float x={50} y={900}>
+              <Glossy3D kind="plus" size={130} delay={s(0.8)} seed={3} />
+            </Float>
+            <Float x={800} y={1240}>
+              <Glossy3D kind="plus" size={90} delay={s(1.1)} seed={4} />
             </Float>
           </Beat>
         </>

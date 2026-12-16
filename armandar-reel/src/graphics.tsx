@@ -286,7 +286,12 @@ export const Counter: React.FC<{
 };
 
 /** Стеклянная 3D-карточка с цифрой. */
-export const GlassCard: React.FC<{ label: string; size: number; delay?: number }> = ({ label, size, delay = 0 }) => {
+export const GlassCard: React.FC<{ label: string; size: number; delay?: number; fontScale?: number }> = ({
+  label,
+  size,
+  delay = 0,
+  fontScale = 0.7,
+}) => {
   const frame = useCurrentFrame() - delay;
   const ry = interpolate(frame, [0, 18], [-70, -14], { ...CL, easing: OUT }) + Math.sin(frame / 20) * 6;
   return (
@@ -304,7 +309,7 @@ export const GlassCard: React.FC<{ label: string; size: number; delay?: number }
           justifyContent: "center",
           fontFamily: TITLE_FONT,
           fontWeight: 700,
-          fontSize: size * 0.7,
+          fontSize: size * fontScale,
           color: "#fff",
           textShadow: "0 6px 0 rgba(170,170,190,0.9), 0 10px 20px rgba(0,0,0,0.35)",
           transform: `rotateY(${ry}deg) rotateX(10deg) rotateZ(${interpolate(frame, [0, 18], [-20, -8], { ...CL, easing: OUT })}deg)`,
