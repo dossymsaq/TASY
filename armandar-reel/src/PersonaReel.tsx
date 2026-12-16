@@ -225,10 +225,10 @@ const chunkWords = (words: PWord[]) => {
   return out;
 };
 
-const Captions: React.FC<{ words: PWord[]; until: number }> = ({ words, until }) => {
+const Captions: React.FC<{ words: PWord[]; hidden: [number, number][] }> = ({ words, hidden }) => {
   const frame = useCurrentFrame();
   const chunks = React.useMemo(() => chunkWords(words), [words]);
-  if (frame >= until) return null;
+  if (hidden.some(([a, b]) => frame >= a && frame < b)) return null;
   const t = frame / P_FPS;
   const idx = chunks.findIndex((c, i) => t >= c[0].s && t < (chunks[i + 1]?.[0].s ?? c[c.length - 1].e + 0.5));
   if (idx < 0) return null;
@@ -343,6 +343,12 @@ type Cfg = {
   words: PWord[];
   finaleFrom: number;
   finale?: FinaleText;
+  /** Несколько финальных вставок (жидкий фон); по умолчанию одна — от finaleFrom до конца. */
+  finales?: { from: number; to?: number; text: FinaleText }[];
+  /** false — без постоянной шапки над головой. */
+  headline?: boolean;
+  /** Нижняя граница зоны больших слов (по умолчанию — над шапкой). */
+  zoneBottom?: number;
   zooms: [number, number][];
   behind: (zoneBottom: number) => React.ReactNode;
   front: React.ReactNode;
@@ -351,7 +357,11 @@ type Cfg = {
 const PersonaBase: React.FC<{ cfg: Cfg }> = ({ cfg }) => {
   const frame = useCurrentFrame();
   const headlineBottom = cfg.head.top - 14;
-  const zoneBottom = headlineBottom - 210;
+  const zoneBottom = cfg.zoneBottom ?? headlineBottom - 210;
+  const total = cfg.videoFrames + P_OUTRO;
+  const finales = cfg.finales ?? [
+    { from: cfg.finaleFrom, text: cfg.finale ?? { top: "комментарийге", card: "7", bottom: "санын қалдырыңыз" } },
+  ];
   const fg = (f: number) => staticFile(`${cfg.dir}/fg/${String(Math.min(f, cfg.videoFrames - 1)).padStart(4, "0")}.webp`);
 
   let i = 0;
@@ -372,7 +382,7 @@ const PersonaBase: React.FC<{ cfg: Cfg }> = ({ cfg }) => {
         </AbsoluteFill>
         {/* Лёгкое затемнение только неба (заканчивается выше головы) для читаемости заголовков */}
         <AbsoluteFill
-          style={{ height: zoneBottom + 60, background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 70%, transparent 100%)" }}
+          style={{ height: Math.min(zoneBottom + 60, cfg.head.top - 10), background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 70%, transparent 100%)" }}
         />
         <DotHalo head={cfg.head} />
         {cfg.behind(zoneBottom)}
@@ -383,12 +393,14 @@ const PersonaBase: React.FC<{ cfg: Cfg }> = ({ cfg }) => {
         {cfg.front}
       </Sequence>
 
-      <Sequence from={cfg.finaleFrom} layout="absolute-fill">
-        <Finale head={cfg.head} text={cfg.finale ?? { top: "комментарийге", card: "7", bottom: "санын қалдырыңыз" }} />
-      </Sequence>
+      {finales.map((f, k) => (
+        <Sequence key={k} from={f.from} durationInFrames={(f.to ?? total) - f.from} layout="absolute-fill">
+          <Finale head={cfg.head} text={f.text} />
+        </Sequence>
+      ))}
 
-      <Headline bottom={headlineBottom} />
-      <Captions words={cfg.words} until={cfg.finaleFrom} />
+      {cfg.headline === false ? null : <Headline bottom={headlineBottom} />}
+      <Captions words={cfg.words} hidden={finales.map((f) => [f.from, f.to ?? total] as [number, number])} />
     </AbsoluteFill>
   );
 };
@@ -828,6 +840,213 @@ export const Persona3: React.FC = () => (
             </Float>
             <Float x={800} y={1240}>
               <Glossy3D kind="plus" size={90} delay={s(1.1)} seed={4} />
+            </Float>
+          </Beat>
+        </>
+      ),
+    }}
+  />
+);
+
+// ═════════ Видео 4 (жер, 14 990 ₸) ═════════
+const W4: PWord[] = [
+  { t: "2027", s: 0.0, e: 0.72, key: true },
+  { t: "жылы,", s: 0.72, e: 1.9 },
+  { t: "сіз", s: 1.92, e: 2.16 },
+  { t: "мемлекеттен", s: 2.16, e: 3.04 },
+  { t: "кезексіз", s: 3.04, e: 3.54, key: true },
+  { t: "жерді", s: 3.54, e: 4.1, key: true },
+  { t: "14 990", s: 4.1, e: 5.54, key: true },
+  { t: "теңгеге", s: 5.54, e: 5.98 },
+  { t: "ала", s: 5.98, e: 6.22 },
+  { t: "аласыз.", s: 6.22, e: 6.66, big: true },
+  { t: "Иә,", s: 6.88, e: 7.04 },
+  { t: "достар,", s: 7.16, e: 7.5 },
+  { t: "кезек", s: 7.76, e: 8.02, key: true },
+  { t: "күтпей", s: 8.02, e: 8.44, key: true },
+  { t: "14 990", s: 8.44, e: 9.7, key: true },
+  { t: "теңгеге", s: 9.7, e: 10.26 },
+  { t: "Қазақстанның", s: 10.26, e: 11.04 },
+  { t: "кез келген", s: 11.04, e: 11.6, key: true },
+  { t: "облысынан,", s: 11.6, e: 12.24 },
+  { t: "кез келген", s: 12.28, e: 12.84, key: true },
+  { t: "ауданнан", s: 12.84, e: 13.4 },
+  { t: "жер", s: 13.4, e: 13.7, key: true },
+  { t: "алуға", s: 13.7, e: 14.16 },
+  { t: "болады.", s: 14.16, e: 14.6, big: true },
+  { t: "Жер", s: 14.78, e: 15.08, key: true },
+  { t: "бойынша", s: 15.08, e: 15.44 },
+  { t: "толық", s: 15.44, e: 15.86 },
+  { t: "ақпарат", s: 15.86, e: 16.24, key: true },
+  { t: "алу үшін", s: 16.24, e: 16.66 },
+  { t: "комментарийге", s: 16.66, e: 17.46 },
+  { t: "«жер»", s: 17.46, e: 17.7, key: true },
+  { t: "сөзін,", s: 17.7, e: 18.32 },
+  { t: "немесе", s: 18.52, e: 18.88 },
+  { t: "маған", s: 18.88, e: 19.26 },
+  { t: "директке", s: 19.26, e: 19.76, key: true },
+  { t: "жазыңыз.", s: 19.76, e: 20.06, big: true },
+];
+
+const P4_FRAMES = 610;
+const B4 = {
+  year: [s(0.3), s(1.9)],
+  noQueue: [s(1.9), s(4.05)],
+  price: [s(4.05), s(6.8)],
+  wait: [s(6.8), s(8.4)],
+  price2: [s(8.4), s(10.2)],
+  region: [s(10.2), s(12.25)],
+  land: [s(12.25), s(14.7)],
+  info: [s(14.7), s(16.65)],
+  direct: [s(18.5), P4_FRAMES],
+} as const;
+
+export const P4_TOTAL = P4_FRAMES + P_OUTRO;
+
+const ZB4 = 450; // нижняя граница больших слов: голова (верх ≈354 px) перекрывает их низ
+
+export const Persona4: React.FC = () => (
+  <PersonaBase
+    cfg={{
+      dir: "p4",
+      videoFrames: P4_FRAMES,
+      head: { x: 480, y: 560, top: 354 },
+      headline: false,
+      zoneBottom: ZB4,
+      words: W4,
+      finaleFrom: s(16.65),
+      finales: [
+        { from: s(16.65), to: s(18.5), text: { top: "комментарийге", card: "ЖЕР", bottom: "сөзін қалдырыңыз", cardFontScale: 0.42 } },
+        { from: P4_FRAMES, text: { top: "комментарийге «жер»", card: "ЖЕР", bottom: "немесе директке жазыңыз", cardFontScale: 0.42 } },
+      ],
+      zooms: [
+        [0, 1.0],
+        [B4.noQueue[0], 1.05],
+        [B4.price[0], 1.0],
+        [B4.wait[0], 1.05],
+        [B4.price2[0], 1.0],
+        [B4.region[0], 1.05],
+        [B4.land[0], 1.0],
+        [B4.info[0], 1.05],
+        [B4.direct[0], 1.0],
+      ],
+      behind: (zb) => (
+        <>
+          <Beat range={B4.year}>
+            <Zone bottom={zb}>
+              <Counter from={2000} to={2027} duration={s(0.6)} size={250} delay={2} noFormat />
+              <Row width={860}>
+                <SmallLabel text="жылы" size={42} delay={s(0.5)} />
+                <Dots delay={s(0.7)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.noQueue}>
+            <Zone bottom={zb}>
+              <SelectPlaque text="мемлекеттен" delay={s(0.25)} size={40} />
+              <div style={{ height: 8 }} />
+              <GlitchWord text="КЕЗЕКСІЗ" size={200} delay={s(1.1)} perLetter={1} seed="p4a" />
+              <Row width={860}>
+                <SmallLabel text="жер" size={42} delay={s(1.65)} />
+                <Dots delay={s(1.8)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.price}>
+            <Zone bottom={zb}>
+              <Pill text="жерді" />
+              <RgbCounter to={14990} size={220} delay={2} />
+              <Row width={860}>
+                <SmallLabel text="теңгеге" size={42} delay={s(1.5)} />
+                <SmallLabel text="₸" size={66} delay={s(1.6)} style={{ fontWeight: 900, color: YELLOW }} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.wait}>
+            <Zone bottom={zb}>
+              <SelectPlaque text="иә, достар" delay={2} size={40} />
+              <div style={{ height: 8 }} />
+              <Pill text="кезек" delay={s(0.9)} />
+              <GlitchWord text="КҮТПЕЙ" size={220} delay={s(1.2)} perLetter={1} seed="p4b" />
+            </Zone>
+          </Beat>
+          <Beat range={B4.price2}>
+            <Zone bottom={zb}>
+              <Pill text="кезек күтпей" />
+              <RgbCounter to={14990} size={220} delay={2} />
+              <Row width={860}>
+                <SmallLabel text="теңгеге" size={42} delay={s(1.3)} />
+                <Dots delay={s(1.4)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.region}>
+            <Zone bottom={zb}>
+              <Pill text="Қазақстанның" />
+              <GlitchWord text="КЕЗ КЕЛГЕН" size={170} delay={s(0.8)} perLetter={1} seed="p4c" />
+              <Row width={860}>
+                <SmallLabel text="облысынан" size={42} delay={s(1.4)} />
+                <Dots delay={s(1.6)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.land}>
+            <Zone bottom={zb}>
+              <SelectPlaque text="кез келген ауданнан" delay={2} size={40} />
+              <div style={{ height: 8 }} />
+              <RgbWord text="ЖЕР" size={270} delay={s(1.1)} seed="p4d" />
+              <Row width={860}>
+                <SmallLabel text="алуға" size={42} delay={s(1.45)} />
+                <SmallLabel text="болады" size={42} delay={s(1.9)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.info}>
+            <Zone bottom={zb}>
+              <Pill text="жер бойынша" />
+              <GlitchWord text="АҚПАРАТ" size={210} delay={s(1.1)} perLetter={1} seed="p4e" />
+              <Row width={860}>
+                <SmallLabel text="толық" size={42} delay={s(0.75)} />
+                <Dots delay={s(0.9)} />
+              </Row>
+            </Zone>
+          </Beat>
+          <Beat range={B4.direct}>
+            <Zone bottom={zb}>
+              <SelectPlaque text="немесе маған" delay={2} size={40} />
+              <div style={{ height: 8 }} />
+              <RgbWord text="ДИРЕКТКЕ" size={190} delay={s(0.7)} seed="p4f" />
+              <Row width={860}>
+                <SmallLabel text="жазыңыз" size={42} delay={s(1.2)} />
+                <Dots delay={s(1.3)} />
+              </Row>
+            </Zone>
+          </Beat>
+        </>
+      ),
+      front: (
+        <>
+          <Beat range={[B4.year[0], B4.price[1]]}>
+            <Float x={40} y={760}>
+              <Glossy3D kind="plus" size={150} delay={8} seed={1} />
+            </Float>
+            <Float x={790} y={1010}>
+              <Glossy3D kind="cross" size={100} delay={16} seed={2} />
+            </Float>
+          </Beat>
+          <Beat range={B4.region}>
+            <Float x={50} y={780}>
+              <Glossy3D kind="plus" size={130} delay={4} seed={3} />
+            </Float>
+          </Beat>
+          <Beat range={B4.land}>
+            <Float x={800} y={1020}>
+              <Glossy3D kind="plus" size={100} delay={s(1.1)} seed={4} />
+            </Float>
+          </Beat>
+          <Beat range={B4.direct}>
+            <Float x={60} y={800}>
+              <CommentIcon delay={s(0.6)} />
             </Float>
           </Beat>
         </>
