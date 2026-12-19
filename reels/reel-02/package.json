@@ -1,0 +1,20 @@
+{
+  "name": "reel-02",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Reel out/reel-02.mp4"
+  },
+  "dependencies": {
+    "@fontsource/fira-sans-extra-condensed": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@remotion/cli": "^4.0.550",
+    "d3-geo": "^3.1.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.1.2",
+    "world-atlas": "^2.0.2"
+  }
+}
