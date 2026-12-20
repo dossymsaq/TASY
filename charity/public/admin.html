@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>НЕМЕУРІН — басшы беті</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#4f9a4f;--deep:#173d22;--ink:#16241a;--muted:#5d6e60;--bg:#f4f8f1;--line:#dde8d8;--gold:#f2b632}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif}
+button,input{font:inherit}
+header{background:var(--deep);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px}
+.btn{border:0;border-radius:12px;padding:11px 18px;background:var(--g);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+.ghost{background:rgba(255,255,255,.16)}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:14px}
+.login h1{margin:0;font-size:24px}
+input{font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
+input:focus{outline:none;border-color:var(--g)}
+.err{color:#c8262c;margin:0;min-height:1.5em}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.cards div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.cards b{display:block;font-family:'League Gothic',Impact,sans-serif;font-weight:400;font-size:44px;line-height:1}
+.cards span{color:var(--muted);font-size:13px}
+.cards div:first-child{background:var(--g);color:#fff;border:0}
+.cards div:first-child span{color:#e4f2e1}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input{flex:1;min-width:200px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafcf8;position:sticky;top:0}
+td.amt{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+th.amt{text-align:right}
+tr.new td{animation:hl 2s ease}
+@keyframes hl{from{background:#fff2c8}}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#eaf4e6;color:#2f6b37}
+.tag.pending{background:#fff2c8;color:#7a5600}.tag.failed{background:#fde2e2;color:#a11}
+.muted{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><b>НЕМЕУРІН · басшы беті</b><button class="btn ghost" id="logout" hidden>Шығу</button></header>
+
+<form class="login" id="login" hidden>
+  <h1>Кіру</h1>
+  <p class="muted" style="margin:0">Бұл бет тек қор басшылығына арналған: кім қанша садақа бергені осында ғана көрінеді.</p>
+  <label for="pw">Құпиясөз</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <p class="err" id="err"></p>
+  <button class="btn" type="submit">Кіру</button>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <div class="cards">
+    <div><b id="cTotal">0</b><span>барлығы жиналды, ₸</span></div>
+    <div><b id="cToday">0</b><span>бүгін, ₸</span></div>
+    <div><b id="cCount">0</b><span>түсімдер саны</span></div>
+    <div><b id="cAvg">0</b><span>орташа садақа, ₸</span></div>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Аты немесе сома бойынша іздеу">
+    <button class="btn" id="csv" type="button">CSV жүктеу</button>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Уақыты</th><th>Толық аты-жөні</th><th>Сайтта көрінетіні</th><th class="amt">Сома</th><th>Жоба</th><th>Төлем</th><th>Күйі</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note">Соңғы 500 түсім көрсетіледі. Жаңа садақа келгенде кесте өзі жаңарады.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = n => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ');
+const short = f => { const w = String(f || '').trim().split(/\s+/).filter(Boolean); return !w.length ? 'Жасырын' : w.length > 1 ? `${w[0]} ${w[1][0].toUpperCase()}.` : w[0]; };
+const when = t => new Date(t).toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+let data = null, seen = new Set(), timer;
+
+async function load() {
+  const r = await fetch('/api/admin/donations?q=' + encodeURIComponent($('q').value.trim()), {cache: 'no-store'});
+  if (r.status === 401) return show(false);
+  data = await r.json(); show(true); render();
+}
+function show(ok) { $('login').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !ok; if (!ok) $('pw').focus(); }
+function render() {
+  const P = Object.fromEntries(data.projects.map(p => [p.id, p.title]));
+  $('cTotal').textContent = num(data.total); $('cToday').textContent = num(data.today);
+  $('cCount').textContent = num(data.count); $('cAvg').textContent = num(data.count ? data.total / data.count : 0);
+  const first = !seen.size;
+  $('rows').innerHTML = data.rows.map(r => `<tr class="${!first && !seen.has(r.id) ? 'new' : ''}">
+    <td class="muted">${esc(when(r.at))}</td><td>${esc(r.name || '—')}</td><td>${esc(short(r.name))}</td>
+    <td class="amt">${esc(num(r.amount))} ₸</td><td>${esc(P[r.project] || 'Жалпы қор')}</td>
+    <td>${r.method === 'card' ? 'Карта' : 'Kaspi'}</td><td><span class="tag ${esc(r.status)}">${{paid: 'төленді', pending: 'күтуде', failed: 'өтпеді'}[r.status] || esc(r.status)}</span></td></tr>`).join('') ||
+    '<tr><td colspan="7" class="muted">Әзірге түсім жоқ</td></tr>';
+  data.rows.forEach(r => seen.add(r.id));
+}
+
+$('login').addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = '';
+  const r = await fetch('/api/admin/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: $('pw').value})});
+  if (!r.ok) { $('err').textContent = (await r.json()).error || 'Қате'; return; }
+  $('pw').value = ''; load();
+});
+$('logout').addEventListener('click', async () => { await fetch('/api/admin/logout', {method: 'POST'}); seen.clear(); show(false); });
+$('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 300); });
+$('csv').addEventListener('click', () => {
+  const P = Object.fromEntries(data.projects.map(p => [p.id, p.title]));
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['Уақыты', 'Аты-жөні', 'Сома', 'Жоба', 'Төлем', 'Күйі'].map(q).join(';'),
+    ...data.rows.map(r => [when(r.at), r.name, r.amount, P[r.project] || 'Жалпы қор', r.method, r.status].map(q).join(';'))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], {type: 'text/csv'}));
+  a.download = 'nemeurin-sadaqalar.csv'; a.click();
+});
+// жаңа садақа келгенде кестені жаңарту
+new EventSource('/api/stream').addEventListener('donation', () => { if (!$('app').hidden) load(); });
+load();
+}
+</script>
+</body>
+</html>

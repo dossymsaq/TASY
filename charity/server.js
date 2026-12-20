@@ -46,8 +46,15 @@ function stats() {
     projects: PROJECTS.map(p => ({ ...p, raised: byProj[p.id] || 0 })),
   };
 }
+// Сайтта тек «Жалғас С.» түрінде көрсетіледі; толық аты-жөні мен сомасы — тек басшыға.
+function shortName(full) {
+  const w = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '';
+  return w.length > 1 ? `${w[0]} ${w[1][0].toUpperCase()}.` : w[0];
+}
+const publicRow = r => ({ id: r.id, name: shortName(r.name), project: r.project, at: r.at });
 function recent() {
-  return db.prepare(`SELECT id, name, amount, project, created_at at FROM donations WHERE status='paid' ORDER BY created_at DESC LIMIT 20`).all();
+  return db.prepare(`SELECT id, name, project, created_at at FROM donations WHERE status='paid' ORDER BY created_at DESC LIMIT 20`).all().map(publicRow);
 }
 
 // ---- Тікелей ағын (SSE) ----
@@ -68,8 +75,8 @@ function markPaid(id) {
   if (r.changes) announce(id);
 }
 function announce(id) {
-  const d = db.prepare(`SELECT id, name, amount, project, created_at at FROM donations WHERE id=?`).get(id);
-  broadcast('donation', { donation: d, stats: { ...stats(), recent: undefined } });
+  const d = db.prepare(`SELECT id, name, project, created_at at FROM donations WHERE id=?`).get(id);
+  broadcast('donation', { donation: publicRow(d), stats: stats() });
 }
 function createDonation({ amount, name, project, method, donorKey }) {
   const id = crypto.randomUUID();
@@ -92,6 +99,25 @@ function readBody(req) {
     req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { fail(e); } });
   });
 }
+// ---- Басшы (админ) ----
+// Құпиясөз ADMIN_PASSWORD айнымалысынан алынады; берілмесе, іске қосқанда консольге шығады.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
+const adminSessions = new Map(); // token -> мерзімі
+const sha = x => crypto.createHash('sha256').update(String(x)).digest();
+function isAdmin(req) {
+  const m = /(?:^|;\s*)adm=([\w-]+)/.exec(req.headers.cookie || '');
+  const exp = m && adminSessions.get(m[1]);
+  if (!exp || exp < Date.now()) { if (m) adminSessions.delete(m[1]); return false; }
+  return true;
+}
+function adminData(q) {
+  const where = q ? `AND (name LIKE ? OR CAST(amount AS TEXT) LIKE ?)` : '';
+  const args = q ? [`%${q}%`, `%${q}%`] : [];
+  const rows = db.prepare(`SELECT id, name, amount, project, method, status, created_at at FROM donations
+    WHERE 1=1 ${where} ORDER BY created_at DESC LIMIT 500`).all(...args);
+  return { ...stats(), rows };
+}
+
 const hits = new Map(); // қарапайым шектеу: бір IP-ден минутына 10 садақа
 function limited(ip) {
   const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 60_000);
@@ -119,11 +145,32 @@ const server = http.createServer(async (req, res) => {
       const amount = Math.round(Number(b.amount));
       if (!Number.isFinite(amount) || amount < 100 || amount > 10_000_000) return json(res, 400, { error: 'Сома 100 ₸ мен 10 000 000 ₸ аралығында болуы керек' });
       const project = PROJECTS.some(p => p.id === b.project) ? b.project : '';
-      const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+      const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
       const method = b.method === 'card' ? 'card' : 'kaspi';
       const donorKey = name ? crypto.createHash('sha256').update(name.toLowerCase() + ip).digest('hex').slice(0, 16) : '';
       return json(res, 200, createDonation({ amount, name, project, method, donorKey }));
     }
+
+    if (url.pathname === '/api/admin/login' && req.method === 'POST') {
+      const ip = req.socket.remoteAddress || '';
+      if (limited('login:' + ip)) return json(res, 429, { error: 'Тым көп әрекет, бір минут күтіңіз' });
+      const b = await readBody(req);
+      if (!crypto.timingSafeEqual(sha(b.password || ''), sha(ADMIN_PASSWORD))) return json(res, 401, { error: 'Құпиясөз қате' });
+      const token = crypto.randomBytes(24).toString('base64url');
+      adminSessions.set(token, Date.now() + 12 * 3600_000);
+      res.setHeader('Set-Cookie', `adm=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.HTTPS === '1' ? '; Secure' : ''}`);
+      return json(res, 200, { ok: true });
+    }
+    if (url.pathname === '/api/admin/logout' && req.method === 'POST') {
+      const m = /(?:^|;\s*)adm=([\w-]+)/.exec(req.headers.cookie || ''); if (m) adminSessions.delete(m[1]);
+      res.setHeader('Set-Cookie', 'adm=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+      return json(res, 200, { ok: true });
+    }
+    if (url.pathname === '/api/admin/donations' && req.method === 'GET') {
+      if (!isAdmin(req)) return json(res, 401, { error: 'Кіру қажет' });
+      return json(res, 200, adminData(String(url.searchParams.get('q') || '').slice(0, 40)));
+    }
+    if (url.pathname === '/admin') { url.pathname = '/admin.html'; }
 
     if (url.pathname === '/api/webhook' && req.method === 'POST') {
       // Банк қосылғанда: қолтаңбаны (signature) тексеріп, markPaid(id) шақыру керек.
@@ -141,16 +188,20 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (DEMO) {
-  const names = ['Айгерім Б.', 'Нұрлан С.', 'Әсел К.', 'Ерлан Т.', 'Дана М.', 'Бауыржан Ж.', '', 'Мадина А.', ''];
+  const names = ['Айгерім Бекова', 'Нұрлан Сапаров', 'Әсел Қайратқызы', 'Ерлан Төлеуов', 'Дана Маратқызы', 'Бауыржан Жұмабаев', '', 'Жалғас Серікұлы', ''];
   const amts = [500, 1000, 2000, 2000, 5000, 5000, 10000, 20000];
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const tick = () => {
-    const name = pick(names);
+    const name = pick(names);  // демо
     createDonation({ amount: pick(amts), name, project: pick(['', ...PROJECTS.map(p => p.id)]), method: 'kaspi', donorKey: name || '' });
     setTimeout(tick, 3000 + Math.random() * 4000);
   };
   setTimeout(tick, 3000);
 }
 
-if (require.main === module) server.listen(PORT, () => console.log(`НЕМЕУРІН: http://localhost:${PORT}${DEMO ? '  (DEMO режимі)' : ''}`));
+if (require.main === module) server.listen(PORT, () => {
+  console.log(`НЕМЕУРІН: http://localhost:${PORT}${DEMO ? '  (DEMO режимі)' : ''}`);
+  console.log(`Басшы беті: http://localhost:${PORT}/admin`);
+  if (!process.env.ADMIN_PASSWORD) console.log(`Басшы құпиясөзі (уақытша, ADMIN_PASSWORD орнатыңыз): ${ADMIN_PASSWORD}`);
+});
 module.exports = { server, db, stats };
