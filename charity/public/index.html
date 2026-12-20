@@ -312,250 +312,254 @@ input:focus,select:focus{outline:none;border-color:var(--g)}
 /* =========================================================
    1. Қазақ кейіпкерлері (SVG) — қол бұлғау анимациясы
    ========================================================= */
-const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('people');
-const SKIN = ['#f2c9a1', '#e9b48a', '#dca076', '#f5d3b2', '#e3ab82'];
-const HAIR = '#1d1512';
+const SKIN = ['#f6cfa8', '#efbf94', '#e6b088', '#f8d8b8', '#ecb98e'];
+const HAIR = '#2b1a12';
+const GOLD = '#f2bf3a';
 
 const defs = `
 <defs>
+  <style>.o{stroke:#5a3220;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}</style>
   <linearGradient id="shadeH" x1="0" x2="1">
-    <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/>
+    <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1200" stop-opacity=".25"/>
   </linearGradient>
-  <radialGradient id="headHi" cx=".38" cy=".3" r=".75">
-    <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#7a3d1c" stop-opacity=".18"/>
+  <radialGradient id="headHi" cx=".4" cy=".32" r=".8">
+    <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#a0501e" stop-opacity=".22"/>
+  </radialGradient>
+  <radialGradient id="iris" cx=".45" cy=".4" r=".6">
+    <stop offset="0" stop-color="#9a5a2a"/><stop offset=".7" stop-color="#5a2e12"/><stop offset="1" stop-color="#2e160a"/>
   </radialGradient>
   <radialGradient id="floor" cx=".5" cy=".5" r=".5">
-    <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    <stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
-  <pattern id="orn" width="14" height="10" patternUnits="userSpaceOnUse">
-    <path d="M0 5 Q3.5 0 7 5 T14 5" fill="none" stroke="#f2c14e" stroke-width="1.6"/>
-  </pattern>
-  <pattern id="ornR" width="14" height="10" patternUnits="userSpaceOnUse">
-    <path d="M0 5 Q3.5 0 7 5 T14 5" fill="none" stroke="#c8262c" stroke-width="1.6"/>
-  </pattern>
+  ${[['qG', GOLD], ['qW', '#fff7ea'], ['qR', '#c8262c']].map(([id, c]) => `
+  <pattern id="${id}" width="22" height="14" patternUnits="userSpaceOnUse">
+    <path d="M11 13 C11 6 3 4 3 9 C3 12 7 12 7 10 M11 13 C11 6 19 4 19 9 C19 12 15 12 15 10" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>
+  </pattern>`).join('')}
 </defs>`;
 
-/* Бір қолдың SVG-і: иықтан (0,0) жоғары қарай; иық пен шынтақта айналады */
-function arm(o, side, i) {
-  const s = side;                          // -1 сол, 1 оң
-  const up = 54, fore = 50;
-  const base = o.armBase[side < 0 ? 0 : 1];
-  const amp = o.amp || 16;
-  const dur = (o.speed || 1.4) + (i % 3) * 0.15;
-  const delay = -((i * 0.37) % dur).toFixed(2);
-  const sleeve = o.sleeve || o.top;
-  const r = base, a = base + s * amp;
-  return `
-  <g transform="translate(${s * o.sh},${-196})">
-    <g>
-      <animateTransform attributeName="transform" type="rotate" values="${r};${a};${r}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
-      <path d="M-9 4 L-8 ${-up} L8 ${-up} L9 4 Z" fill="${sleeve}"/>
-      <path d="M-9 4 L-8 ${-up} L8 ${-up} L9 4 Z" fill="url(#shadeH)"/>
-      ${o.cuff ? `<rect x="-9" y="${-up - 4}" width="18" height="7" rx="3" fill="${o.cuff}"/>` : ''}
-      <g transform="translate(0,${-up})">
-        <g>
-          <animateTransform attributeName="transform" type="rotate" values="${s * -8};${s * 22};${s * -8}" dur="${(dur / 2).toFixed(2)}s" begin="${delay}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
-          <path d="M-7.5 0 L-6.5 ${-fore + 8} L6.5 ${-fore + 8} L7.5 0 Z" fill="${o.foreSkin ? o.skin : sleeve}"/>
-          <path d="M-7.5 0 L-6.5 ${-fore + 8} L6.5 ${-fore + 8} L7.5 0 Z" fill="url(#shadeH)"/>
-          ${hand(o.skin, -fore)}
-        </g>
-      </g>
-    </g>
-  </g>`;
-}
+/* Қошқар мүйіз оюы */
+const motif = (x, y, k, c = GOLD) => `<path transform="translate(${x},${y}) scale(${k})" d="M0 4 C0 -8 -13 -12 -15 -4 C-16 2 -8 4 -7 -1 M0 4 C0 -8 13 -12 15 -4 C16 2 8 4 7 -1 M0 4 V14 M-6 10 Q0 16 6 10" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+
+/* Мультфильмдегідей домалақ қол */
 function hand(skin, y) {
   return `<g transform="translate(0,${y})">
-    <ellipse cx="0" cy="2" rx="10" ry="11" fill="${skin}"/>
-    <rect x="-9" y="-14" width="4.4" height="14" rx="2.2" fill="${skin}"/>
-    <rect x="-4.2" y="-17" width="4.4" height="17" rx="2.2" fill="${skin}"/>
-    <rect x="0.6" y="-16" width="4.4" height="16" rx="2.2" fill="${skin}"/>
-    <rect x="5.2" y="-12" width="4.2" height="12" rx="2.1" fill="${skin}"/>
-    <rect x="8" y="-2" width="4.2" height="10" rx="2.1" transform="rotate(-35 10 3)" fill="${skin}"/>
-    <ellipse cx="0" cy="2" rx="10" ry="11" fill="url(#headHi)"/>
+    <path class="o" d="M-11 4 Q-13 -14 -6 -17 Q0 -19 6 -17 Q13 -14 11 4 Q9 13 0 13 Q-9 13 -11 4Z" fill="${skin}"/>
+    <path class="o" d="M9 2 Q18 -2 17 -9 Q15 -12 11 -8" fill="${skin}"/>
+    <path d="M-5 -15 V-6 M0 -17 V-6 M5 -15 V-6" stroke="#c98a64" stroke-width="1.4" stroke-linecap="round"/>
   </g>`;
 }
+/* Көтерілген, бұлғап тұрған қол (иық пен шынтақта айналады) */
+function arm(o, side, i) {
+  const s = side, up = 40, fore = 58;
+  const base = o.armBase[side < 0 ? 0 : 1], amp = o.amp || 6;
+  const dur = 1.3 + (i % 3) * 0.15, delay = -((i * 0.37) % dur).toFixed(2);
+  const sl = o.sleeve || o.top, a = base + s * amp;
+  const seg = (l, w) => `M${-w} 4 Q${-w - 1} ${-l / 2} ${-w + 1} ${-l} L${w - 1} ${-l} Q${w + 1} ${-l / 2} ${w} 4Z`;
+  return `<g transform="translate(${s * (o.sh - 3)},-150)">
+    <g><animateTransform attributeName="transform" type="rotate" values="${base};${a};${base}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <path class="o" d="${seg(up, 10)}" fill="${sl}"/><path d="${seg(up, 10)}" fill="url(#shadeH)"/>
+      <g transform="translate(0,${-up})">
+        <g><animateTransform attributeName="transform" type="rotate" values="${-s * 52};${-s * 86};${-s * 52}" dur="${(dur / 2).toFixed(2)}s" begin="${delay}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+          <path class="o" d="${seg(fore, 9)}" fill="${sl}"/><path d="${seg(fore, 9)}" fill="url(#shadeH)"/>
+          <rect class="o" x="-10" y="${-fore - 2}" width="20" height="9" rx="3" fill="${o.cuff || GOLD}"/>
+          ${hand(o.skin, -fore - 12)}
+        </g>
+      </g>
+    </g></g>`;
+}
 function downArm(o, side) {
-  const s = side, sleeve = o.sleeve || o.top;
-  return `<g transform="translate(${s * o.sh},-196) rotate(${s * -12})">
-    <path d="M-9 0 L-8 86 L8 86 L9 0 Z" fill="${sleeve}"/><path d="M-9 0 L-8 86 L8 86 L9 0 Z" fill="url(#shadeH)"/>
-    <ellipse cx="0" cy="93" rx="9" ry="10" fill="${o.skin}"/></g>`;
+  const s = side, sl = o.sleeve || o.top;
+  return `<g transform="translate(${s * (o.sh - 3)},-150) rotate(${s * -14})">
+    <path class="o" d="M-10 0 Q-11 36 -9 68 L9 68 Q11 36 10 0Z" fill="${sl}"/><path d="M-10 0 Q-11 36 -9 68 L9 68 Q11 36 10 0Z" fill="url(#shadeH)"/>
+    <rect class="o" x="-10" y="62" width="20" height="9" rx="3" fill="${o.cuff || GOLD}"/>
+    <g transform="rotate(180 0 80)">${hand(o.skin, 78)}</g></g>`;
 }
 
+/* Бет: үлкен дөңгелек қоңыр көздер, қалың қас, қызарған ұрт */
 function face(o) {
   const c = o.skin;
-  let f = `
-  <ellipse cx="-28" cy="-232" rx="6" ry="8" fill="${c}"/><ellipse cx="28" cy="-232" rx="6" ry="8" fill="${c}"/>
-  <ellipse cx="0" cy="-234" rx="28" ry="31" fill="${c}"/>
-  <ellipse cx="0" cy="-234" rx="28" ry="31" fill="url(#headHi)"/>`;
-  // шаш
-  if (o.hair === 'short') f += `<path d="M-28 -238 Q-30 -268 0 -268 Q30 -268 28 -238 Q24 -256 0 -256 Q-22 -256 -28 -238Z" fill="${HAIR}"/>`;
-  if (o.hair === 'bangs') f += `<path d="M-29 -232 Q-32 -270 0 -269 Q32 -270 29 -232 Q26 -252 10 -255 Q0 -246 -12 -254 Q-26 -250 -29 -232Z" fill="${HAIR}"/>`;
-  // көздер: қазақи бадам пішінді, күлімдеген
-  f += `
-  <path d="M-19 -240 Q-12 -245 -5 -241" stroke="${HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M5 -241 Q12 -245 19 -240" stroke="${HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if (o.closedEyes) {
-    f += `<path d="M-18 -230 Q-12 -236 -6 -230" stroke="#2a1a14" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M6 -230 Q12 -236 18 -230" stroke="#2a1a14" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  } else {
-    f += `<path d="M-19 -231 Q-12 -237 -5 -231 Q-12 -228 -19 -231Z" fill="#2a1a14"/>
-          <path d="M5 -231 Q12 -237 19 -231 Q12 -228 5 -231Z" fill="#2a1a14"/>
-          <circle cx="-10" cy="-232.5" r="1.3" fill="#fff"/><circle cx="14" cy="-232.5" r="1.3" fill="#fff"/>`;
+  let f = [-1, 1].map(s => `<ellipse class="o" cx="${s * 44}" cy="-206" rx="10" ry="12" fill="${c}"/><path d="M${s * 44} -212 q${s * 4} 5 0 11" stroke="#c98a64" stroke-width="2" fill="none"/>`).join('');
+  f += `<ellipse class="o" cx="0" cy="-212" rx="45" ry="47" fill="${c}"/><ellipse cx="0" cy="-212" rx="45" ry="47" fill="url(#headHi)"/>`;
+  for (const s of [-1, 1]) {
+    const x = s * 17;
+    if (o.closedEyes) {
+      f += `<path d="M${x - 10} -202 Q${x} -214 ${x + 10} -202" stroke="#2a160c" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+    } else {
+      f += `<ellipse cx="${x}" cy="-204" rx="11.5" ry="13.5" fill="#fff" stroke="#3a1e10" stroke-width="1.4"/>
+        <circle cx="${x + 1}" cy="-202" r="9" fill="url(#iris)"/><circle cx="${x + 1}" cy="-202" r="4.6" fill="#170a04"/>
+        <circle cx="${x + 4.5}" cy="-206.5" r="3" fill="#fff"/><circle cx="${x - 2.5}" cy="-198" r="1.4" fill="#fff"/>
+        <path d="M${x - 12.5} -207 Q${x} -222 ${x + 12.5} -207" stroke="#24120a" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+      if (o.lashes) f += `<path d="M${x + s * 12} -209 l${s * 5} -4 M${x + s * 9} -213 l${s * 4} -5" stroke="#24120a" stroke-width="2" stroke-linecap="round"/>`;
+    }
+    f += `<path d="M${x - 11} -227 Q${x} ${-235} ${x + 11} -228" stroke="${o.grey ? '#d8d2c8' : HAIR}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="${s * 29}" cy="-186" rx="8.5" ry="5.5" fill="#f08070" opacity=".42"/>`;
   }
-  f += `
-  <ellipse cx="-17" cy="-220" rx="6" ry="3.6" fill="#ec7f74" opacity=".45"/><ellipse cx="17" cy="-220" rx="6" ry="3.6" fill="#ec7f74" opacity=".45"/>
-  <path d="M-2 -226 Q0 -221 3 -223" stroke="#b9724f" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <path d="M-12 -214 Q0 -200 12 -214 Z" fill="#8c2b2b"/><path d="M-9 -213.5 L9 -213.5 L8 -211 L-8 -211Z" fill="#fff"/>
-  <path d="M-6 -206 Q0 -203 6 -206 Q0 -209 -6 -206Z" fill="#e0605c"/>`;
-  if (o.beard) f += `<path d="M-14 -212 Q-16 -190 0 -182 Q16 -190 14 -212 Q8 -204 0 -204 Q-8 -204 -14 -212Z" fill="#eeeae4"/>
-     <path d="M-14 -214 Q-7 -219 0 -215 Q7 -219 14 -214 Q8 -211 0 -213 Q-8 -211 -14 -214Z" fill="#eeeae4"/>`;
-  if (o.mustache) f += `<path d="M-13 -215 Q-6 -220 0 -216 Q6 -220 13 -215 Q7 -213 0 -214.5 Q-7 -213 -13 -215Z" fill="${HAIR}"/>`;
-  if (o.glasses) f += `<g fill="none" stroke="#3a2a22" stroke-width="2.4"><circle cx="-12" cy="-231" r="9"/><circle cx="12" cy="-231" r="9"/><path d="M-3 -231 H3"/></g>`;
+  f += `<path d="M-3 -191 Q1 -185 5 -190" stroke="#b9724f" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  f += o.open
+    ? `<path class="o" d="M-12 -180 Q0 -162 12 -180 Q0 -176 -12 -180Z" fill="#8c2b2b"/><path d="M-9 -178.6 Q0 -175.6 9 -178.6 L8 -176 Q0 -173.5 -8 -176Z" fill="#fff"/><path d="M-5 -168 Q0 -166 5 -168 Q0 -172 -5 -168Z" fill="#e8625c"/>`
+    : `<path d="M-10 -179 Q0 -170 10 -179" stroke="#7a3420" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (o.beard) f += `<path class="o" d="M-18 -176 Q-20 -146 0 -136 Q20 -146 18 -176 Q10 -168 0 -169 Q-10 -168 -18 -176Z" fill="#f1ede6"/>`;
+  if (o.mustache) f += `<path d="M-15 -182 Q-7 -188 0 -183 Q7 -188 15 -182 Q7 -179 0 -181 Q-7 -179 -15 -182Z" fill="${o.grey ? '#f1ede6' : HAIR}"/>`;
+  if (o.glasses) f += `<g fill="none" stroke="#3a2416" stroke-width="2.6"><circle cx="-17" cy="-204" r="16"/><circle cx="17" cy="-204" r="16"/><path d="M-1 -205 H1"/></g>`;
   return f;
 }
 
-function hat(o) {
-  switch (o.hat) {
-    case 'kalpak': // ақ қалпақ
-      return `<path d="M-33 -250 Q-30 -296 0 -312 Q30 -296 33 -250Z" fill="#f7f4ec"/>
-        <path d="M-33 -250 Q-30 -296 0 -312 Q30 -296 33 -250Z" fill="url(#shadeH)"/>
-        <path d="M-16 -300 Q0 -290 16 -300" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
-        <path d="M-38 -246 Q-34 -262 -4 -262 L-2 -248 Q-20 -250 -38 -246Z" fill="#141414"/>
-        <path d="M38 -246 Q34 -262 4 -262 L2 -248 Q20 -250 38 -246Z" fill="#141414"/>
-        <path d="M-34 -253 Q-20 -258 -6 -256 M34 -253 Q20 -258 6 -256" stroke="#f2c14e" stroke-width="1.4" fill="none"/>`;
-    case 'takiya':
-      return `<path d="M-29 -250 Q-28 -284 0 -286 Q28 -284 29 -250 Q0 -256 -29 -250Z" fill="${o.hatColor || '#1f3f8a'}"/>
-        <path d="M-29 -250 Q0 -256 29 -250 L28 -258 Q0 -264 -28 -258Z" fill="url(#orn)"/>
-        <circle cx="0" cy="-276" r="3" fill="#f2c14e"/>`;
-    case 'ukitakiya': // үкілі тақия
-      return `<path d="M-29 -252 Q-28 -284 0 -286 Q28 -284 29 -252 Q0 -258 -29 -252Z" fill="${o.hatColor || '#b3202a'}"/>
-        <path d="M-29 -252 Q0 -258 29 -252 L28 -260 Q0 -266 -28 -260Z" fill="url(#orn)"/>
-        <g transform="translate(4,-284)">
-          <animateTransform attributeName="transform" type="rotate" values="-6;8;-6" additive="sum" dur="1.6s" repeatCount="indefinite"/>
-          <path d="M0 0 Q-6 -24 4 -48 Q8 -26 10 -4Z" fill="#fff"/>
-          <path d="M2 -2 Q6 -20 12 -36 Q16 -18 10 -2Z" fill="#f1f1f1"/>
-          <path d="M2 0 Q1 -20 5 -42" stroke="#ccc" stroke-width="1" fill="none"/>
-        </g>`;
-    case 'kimeshek': // әже кимешегі (алдыңғы өрнек жиегі)
-      return `<path d="M-27 -244 Q0 -270 27 -244" stroke="url(#ornR)" stroke-width="8" fill="none"/>`;
-    case 'oramal': // орамал
-      return `<path d="M-34 -232 Q-36 -280 0 -282 Q36 -280 34 -232 Q30 -252 0 -258 Q-30 -252 -34 -232Z" fill="${o.hatColor || '#d64a7a'}"/>
-        <path d="M-34 -232 Q-36 -280 0 -282 Q36 -280 34 -232 Q30 -252 0 -258 Q-30 -252 -34 -232Z" fill="url(#shadeH)"/>
-        <circle cx="-14" cy="-266" r="2.4" fill="#fff" opacity=".8"/><circle cx="6" cy="-272" r="2.4" fill="#fff" opacity=".8"/><circle cx="20" cy="-260" r="2.4" fill="#fff" opacity=".8"/>`;
-    case 'cap':
-      return `<path d="M-29 -246 Q-30 -284 0 -285 Q30 -284 29 -246Z" fill="${o.hatColor || '#f0c419'}"/>
-        <path d="M-6 -250 Q30 -254 48 -246 Q30 -240 -6 -244Z" fill="${o.hatColor || '#f0c419'}"/><path d="M-29 -246 Q-30 -284 0 -285 Q30 -284 29 -246Z" fill="url(#shadeH)"/>`;
-    default: return '';
-  }
+function hairBack(o) {
+  if (o.hair === 'girl') return `<path class="o" d="M-49 -206 Q-54 -268 0 -266 Q54 -268 49 -206 L48 -158 Q0 -150 -48 -158Z" fill="${HAIR}"/>`;
+  return '';
 }
-
-function hatBack(o) {
-  if (o.hat !== 'kimeshek') return '';
-  return `<path d="M-36 -236 Q-38 -282 0 -284 Q38 -282 36 -236 Q34 -196 22 -186 L-22 -186 Q-34 -196 -36 -236Z" fill="#fbfaf6"/>
-    <path d="M-36 -236 Q-38 -282 0 -284 Q38 -282 36 -236 Q34 -196 22 -186 L-22 -186 Q-34 -196 -36 -236Z" fill="url(#shadeH)"/>
-    <path d="M-26 -196 L26 -196 L32 -150 L-32 -150Z" fill="#fbfaf6"/><path d="M-29 -166 H29" stroke="url(#ornR)" stroke-width="7"/>`;
-}
-function backHair(o) {
-  if (o.hair === 'braids') return `
-    <path d="M-30 -236 Q-34 -276 0 -274 Q34 -276 30 -236 Q28 -256 0 -258 Q-28 -256 -30 -236Z" fill="${HAIR}"/>`;
-  if (o.hair === 'long') return `<path d="M-32 -236 Q-36 -280 0 -276 Q36 -280 32 -236 L34 -175 Q0 -165 -34 -175Z" fill="${HAIR}"/>`;
+function hairFront(o) {
+  if (o.hair === 'boy') return `<path class="o" d="M-46 -206 Q-50 -264 0 -263 Q50 -264 46 -206 Q42 -232 26 -238 Q18 -226 6 -240 Q-8 -228 -20 -240 Q-38 -232 -46 -206Z" fill="${HAIR}"/><path d="M-20 -252 Q0 -260 20 -252" stroke="#5a3a2a" stroke-width="3" fill="none" opacity=".6"/>`;
+  if (o.hair === 'girl') return `<path class="o" d="M-46 -200 Q-50 -262 0 -261 Q50 -262 46 -200 Q42 -238 0 -242 Q-42 -238 -46 -200Z" fill="${HAIR}"/><path d="M-26 -252 Q-6 -258 10 -254" stroke="#5a3a2a" stroke-width="3" fill="none" opacity=".6"/>`;
+  if (o.hair === 'grey') return `<path class="o" d="M-46 -200 Q-48 -244 -30 -250 L-28 -222 Q-40 -214 -46 -200Z M46 -200 Q48 -244 30 -250 L28 -222 Q40 -214 46 -200Z" fill="#d8d2c8"/>`;
   return '';
 }
 function braids(o) {
-  if (o.hair !== 'braids') return '';
-  return [-1, 1].map(s => `<g transform="translate(${s * 24},-222)">
-    ${[0, 13, 26, 39, 52].map(y => `<ellipse cx="0" cy="${y}" rx="6.5" ry="8" fill="${HAIR}"/>`).join('')}
-    <rect x="-5" y="58" width="10" height="5" rx="2" fill="${o.bow || '#e8384f'}"/></g>`).join('');
+  if (o.hair !== 'girl' || !o.braids) return '';
+  return [-1, 1].map(s => `<g transform="translate(${s * 38},-176) rotate(${s * -6})">
+    ${[0, 14, 28, 42, 56].map((y, k) => `<ellipse class="o" cx="${k % 2 ? 2 : -2}" cy="${y}" rx="9" ry="10" fill="${HAIR}"/>`).join('')}
+    <rect class="o" x="-6" y="64" width="12" height="7" rx="3" fill="${o.bow || '#c8262c'}"/>
+    <path class="o" d="M-4 71 Q0 84 4 71Z" fill="${HAIR}"/></g>`).join('');
+}
+
+function hat(o) {
+  const hc = o.hatColor || '#b3202a';
+  switch (o.hat) {
+    case 'takiya': // ою-өрнекті тақия
+      return `<path class="o" d="M-45 -232 L-43 -276 Q0 -290 43 -276 L45 -232 Q0 -242 -45 -232Z" fill="${hc}"/>
+        <path d="M-44 -238 Q0 -248 44 -238 L44 -258 Q0 -268 -44 -258Z" fill="url(#qG)"/>
+        <path d="M-44 -258 Q0 -268 44 -258 M-44 -238 Q0 -248 44 -238" stroke="${GOLD}" stroke-width="2" fill="none"/>
+        <path d="M-43 -276 Q0 -290 43 -276" stroke="${GOLD}" stroke-width="2.4" fill="none"/>
+        <path d="M-45 -232 L-43 -276 Q0 -290 43 -276 L45 -232Z" fill="url(#shadeH)"/>`;
+    case 'uki': // үкілі тақия
+      return `<path class="o" d="M-44 -262 Q-38 -304 0 -308 Q38 -304 44 -262 Q0 -272 -44 -262Z" fill="#fbf6ee"/>
+        <path d="M-44 -262 Q-38 -304 0 -308 Q38 -304 44 -262Z" fill="url(#shadeH)"/>
+        <path class="o" d="M-46 -232 L-44 -264 Q0 -274 44 -264 L46 -232 Q0 -242 -46 -232Z" fill="${hc}"/>
+        <path d="M-45 -238 Q0 -248 45 -238 L44 -260 Q0 -270 -44 -260Z" fill="url(#qW)"/>
+        <g transform="translate(0,-306)"><g>
+          <animateTransform attributeName="transform" type="rotate" values="-7;7;-7" dur="1.8s" repeatCount="indefinite"/>
+          ${[-40, -22, -8, 6, 20, 38].map(r => `<path transform="rotate(${r})" d="M0 0 Q-5 -18 0 -38 Q5 -18 0 0" fill="#fff" stroke="#e3ddd2" stroke-width="1"/>`).join('')}
+        </g></g>`;
+    case 'kalpak': // ақ қалпақ
+      return `<path class="o" d="M-44 -236 Q-40 -300 0 -320 Q40 -300 44 -236Z" fill="#fbf8f0"/>
+        <path d="M-44 -236 Q-40 -300 0 -320 Q40 -300 44 -236Z" fill="url(#shadeH)"/>
+        <path d="M-22 -304 Q0 -294 22 -304" stroke="#2a1a12" stroke-width="1.8" fill="none"/>
+        <path class="o" d="M-52 -230 Q-48 -252 -4 -254 L-2 -236 Q-26 -238 -52 -230Z" fill="#1d1612"/>
+        <path class="o" d="M52 -230 Q48 -252 4 -254 L2 -236 Q26 -238 52 -230Z" fill="#1d1612"/>
+        <path d="M-46 -238 Q-26 -246 -8 -246 M46 -238 Q26 -246 8 -246" stroke="${GOLD}" stroke-width="1.8" fill="none"/>`;
+    case 'kimeshek':
+      return `<path d="M-40 -228 Q0 -262 40 -228" stroke="url(#qR)" stroke-width="12" fill="none"/>`;
+    case 'oramal':
+      return `<path class="o" d="M-50 -204 Q-54 -270 0 -272 Q54 -270 50 -204 Q44 -246 0 -250 Q-44 -246 -50 -204Z" fill="${hc}"/>
+        <path d="M-50 -204 Q-54 -270 0 -272 Q54 -270 50 -204Z" fill="url(#shadeH)"/>
+        ${[[-24, -258], [0, -264], [24, -258], [-38, -236], [38, -236]].map(([x, y]) => motif(x, y, .45, '#fff7ea')).join('')}`;
+    default: return '';
+  }
+}
+function hatBack(o) {
+  if (o.hat !== 'kimeshek') return '';
+  return `<path class="o" d="M-56 -210 Q-58 -276 0 -278 Q58 -276 56 -210 Q54 -158 36 -146 L-36 -146 Q-54 -158 -56 -210Z" fill="#fbf8f2"/>
+    <path d="M-56 -210 Q-58 -276 0 -278 Q58 -276 56 -210 Q54 -158 36 -146 L-36 -146Z" fill="url(#shadeH)"/>
+    <path class="o" d="M-34 -160 L34 -160 L40 -110 L-40 -110Z" fill="#fbf8f2"/><path d="M-37 -132 H37 M-38 -122 H38" stroke="#c8262c" stroke-width="3"/>${motif(0, -146, .5, '#c8262c')}`;
 }
 
 function body(o) {
-  const w = o.sh + 4;
-  const len = o.coat ? -50 : o.dress ? -40 : -100;
+  const w = o.sh, boot = o.boots || '#3a2418';
+  const hem = o.dress ? -48 : o.coat ? -58 : -84;
+  const hw = o.dress ? 62 : o.coat ? w + 8 : w + 2;
   let b = '';
-  // аяқтар
-  if (!o.dress || o.dress === 'short') {
-    b += `<rect x="-21" y="-112" width="18" height="108" rx="7" fill="${o.pants}"/><rect x="3" y="-112" width="18" height="108" rx="7" fill="${o.pants}"/>
-          <rect x="-21" y="-112" width="42" height="108" fill="url(#shadeH)" opacity=".6"/>`;
-  } else {
-    b += `<rect x="-14" y="-60" width="10" height="56" rx="5" fill="${o.skin}"/><rect x="4" y="-60" width="10" height="56" rx="5" fill="${o.skin}"/>`;
-  }
-  b += `<ellipse cx="-12" cy="-4" rx="15" ry="7" fill="${o.shoes || '#3b2a20'}"/><ellipse cx="12" cy="-4" rx="15" ry="7" fill="${o.shoes || '#3b2a20'}"/>`;
-  // мойын
-  b += `<rect x="-9" y="-210" width="18" height="18" fill="${o.skin}"/><rect x="-9" y="-210" width="18" height="8" fill="#000" opacity=".1"/>`;
+  // аяқ + етік
+  const leg = o.dress ? o.skin : o.pants;
+  b += `<rect class="o" x="-21" y="-96" width="17" height="70" rx="6" fill="${leg}"/><rect class="o" x="4" y="-96" width="17" height="70" rx="6" fill="${leg}"/>
+    <path class="o" d="M-24 -40 L-2 -40 L-1 -2 Q-14 2 -28 -2 Q-28 -8 -24 -10Z" fill="${boot}"/>
+    <path class="o" d="M24 -40 L2 -40 L1 -2 Q14 2 28 -2 Q28 -8 24 -10Z" fill="${boot}"/>
+    <path d="M-24 -40 L-2 -40 L-2 -33 L-24 -33Z M24 -40 L2 -40 L2 -33 L24 -33Z" fill="#000" opacity=".2"/>`;
   // дене
-  const hem = o.dress ? -40 : o.coat ? -50 : -100;
-  const hw = o.dress ? w + 16 : o.coat ? w + 6 : w - 4;
-  const torso = `M${-w} -200 Q0 -208 ${w} -200 L${hw} ${hem} Q0 ${hem + 6} ${-hw} ${hem}Z`;
-  b += `<path d="${torso}" fill="${o.top}"/>`;
-  if (o.dress) b += `<path d="M${-w + 2} -150 L${w - 2} -150 L${hw} ${hem} Q0 ${hem + 6} ${-hw} ${hem}Z" fill="${o.dressColor || o.top}"/>
-     <path d="M${-hw + 1} ${hem - 9} Q0 ${hem - 3} ${hw - 1} ${hem - 9}" stroke="url(#orn)" stroke-width="8" fill="none"/>`;
-  // камзол (әйелдер жилеті)
-  if (o.vest) b += `<path d="M${-w} -200 Q-12 -204 -8 -196 L-10 -120 L${-w + 2} -118Z" fill="${o.vest}"/>
-     <path d="M${w} -200 Q12 -204 8 -196 L10 -120 L${w - 2} -118Z" fill="${o.vest}"/>
-     <path d="M-8 -196 L-10 -120 M8 -196 L10 -120" stroke="#f2c14e" stroke-width="3"/>`;
-  // шапан
-  if (o.coat) b += `<path d="M-4 -204 L-4 ${hem} M4 -204 L4 ${hem}" stroke="url(#orn)" stroke-width="9"/>
-     <path d="M${-hw} ${hem - 8} Q0 ${hem - 2} ${hw} ${hem - 8}" stroke="url(#orn)" stroke-width="7" fill="none"/>
-     <rect x="${-w + 2}" y="-130" width="${2 * w - 4}" height="9" fill="${o.belt || '#6b3b1f'}"/>`;
-  if (o.shirtLogo) b += `<circle cx="0" cy="-160" r="13" fill="${o.shirtLogo}" opacity=".9"/><path d="M0 -153 C-9 -159 -10 -168 -4 -169 C-2 -169 0 -167 0 -165 C0 -167 2 -169 4 -169 C10 -168 9 -159 0 -153Z" fill="#fff"/>`;
-  if (o.stripes) b += `<path d="M${-w + 4} -170 H${w - 4} M${-w + 5} -150 H${w - 5} M${-w + 6} -130 H${w - 6}" stroke="${o.stripes}" stroke-width="6" opacity=".8"/>`;
+  const torso = o.dress
+    ? `M${-w} -156 Q0 -166 ${w} -156 L${w - 4} -112 L${hw} ${hem} Q0 ${hem + 8} ${-hw} ${hem} L${-w + 4} -112Z`
+    : `M${-w} -156 Q0 -166 ${w} -156 L${hw} ${hem} Q0 ${hem + 6} ${-hw} ${hem}Z`;
+  b += `<path class="o" d="${torso}" fill="${o.top}"/>`;
+  if (o.dress) {
+    b += `<path d="M${-hw + 2} ${hem - 9} Q0 ${hem - 1} ${hw - 2} ${hem - 9}" stroke="url(#qG)" stroke-width="12" fill="none"/>
+      <path d="M${-hw + 1} ${hem - 16} Q0 ${hem - 8} ${hw - 1} ${hem - 16}" stroke="${GOLD}" stroke-width="2" fill="none"/>
+      ${motif(-32, -84, .9)}${motif(0, -82, 1)}${motif(32, -84, .9)}
+      <rect class="o" x="${-w + 3}" y="-116" width="${2 * w - 6}" height="7" rx="3" fill="${GOLD}"/>
+      <path d="M-14 -160 L0 -136 L14 -160" stroke="${GOLD}" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      ${motif(-15, -146, .55)}${motif(15, -146, .55)}`;
+  }
+  if (o.coat) {
+    b += `<path d="M0 -158 V${hem}" stroke="${GOLD}" stroke-width="3"/>
+      ${[-146, -130, -114].map(y => `<circle cx="5" cy="${y}" r="2.6" fill="${GOLD}"/>`).join('')}
+      <path class="o" d="M-14 -164 Q0 -158 14 -164 L13 -154 Q0 -148 -13 -154Z" fill="${GOLD}"/>
+      <path d="M${-hw + 2} ${hem - 8} Q0 ${hem - 1} ${hw - 2} ${hem - 8}" stroke="url(#qG)" stroke-width="11" fill="none"/>
+      ${motif(-17, -132, .75)}${motif(17, -132, .75)}`;
+    if (o.belt) b += `<rect class="o" x="${-w - 2}" y="-102" width="${2 * w + 4}" height="8" rx="3" fill="${o.belt}"/>`;
+  }
+  if (o.vest) b += `<path class="o" d="M${-w} -156 Q-16 -162 -12 -152 L-14 -96 L${-w - 2} -96Z" fill="${o.vest}"/>
+     <path class="o" d="M${w} -156 Q16 -162 12 -152 L14 -96 L${w + 2} -96Z" fill="${o.vest}"/>
+     <path d="M-12 -152 L-14 -96 M12 -152 L14 -96" stroke="${GOLD}" stroke-width="3.4"/>`;
+  if (o.shirtHeart) b += `<path d="M0 -112 C-12 -120 -13 -132 -5 -133 C-2 -133 0 -130 0 -128 C0 -130 2 -133 5 -133 C13 -132 12 -120 0 -112Z" fill="#fff" opacity=".9"/>`;
   b += `<path d="${torso}" fill="url(#shadeH)"/>`;
   return b;
 }
 
-function person(o, i) {
+function dombra() {
+  return `<g transform="translate(4,-104) rotate(38)">
+    <rect class="o" x="-4" y="-118" width="8" height="96" rx="2" fill="#8a4f24"/>
+    <path class="o" d="M-6 -126 L6 -126 L5 -112 L-5 -112Z" fill="#6e3c18"/>
+    <circle class="o" cx="-8" cy="-121" r="2.6" fill="#6e3c18"/><circle class="o" cx="8" cy="-121" r="2.6" fill="#6e3c18"/>
+    <path class="o" d="M0 -30 C-24 -28 -28 12 -20 26 Q0 44 20 26 C28 12 24 -28 0 -30Z" fill="#e6b26a"/>
+    <path d="M0 -30 C-24 -28 -28 12 -20 26 Q0 44 20 26 C28 12 24 -28 0 -30Z" fill="url(#shadeH)"/>
+    <path d="M-1.5 -116 V30 M1.5 -116 V30" stroke="#f6eedd" stroke-width=".9"/>
+    <rect x="-8" y="14" width="16" height="3" rx="1" fill="#5a3220"/>
+    ${motif(0, 22, .45, '#6e3c18')}</g>`;
+}
+
+function person(o, i, part) {
   const arms = o.arms || 'both';
   const up = [arms === 'both' || arms === 'left', arms === 'both' || arms === 'right'];
   const bob = (1.4 + (i % 4) * 0.12).toFixed(2);
+  const inner = part === 'body'
+    ? `<ellipse cx="0" cy="0" rx="62" ry="10" fill="url(#floor)"/>` + hairBack(o) + (up[0] ? '' : downArm(o, -1)) + (up[1] ? '' : downArm(o, 1)) +
+      body(o) + (up[0] ? arm(o, -1, i) : '') + (up[1] ? arm(o, 1, i + 1) : '')
+    : hatBack(o) + braids(o) + (o.dombra ? dombra() : '') + face(o) + hairFront(o) + hat(o);
   return `<g transform="translate(${o.x},${o.y || 560}) scale(${o.s})">
-    <ellipse cx="0" cy="0" rx="60" ry="10" fill="url(#floor)"/>
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="${bob}s" begin="${-(i * .29).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
-      ${up[0] ? '' : downArm(o, -1)}${up[1] ? '' : downArm(o, 1)}
-      ${backHair(o)}
-      ${body(o)}
-      ${hatBack(o)}
-      ${braids(o)}
-      ${face(o)}
-      ${hat(o)}
-      ${up[0] ? arm(o, -1, i) : ''}${up[1] ? arm(o, 1, i + 1) : ''}
-    </g>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="${bob}s" begin="${-(i * .29).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>${inner}</g>
   </g>`;
 }
+/* Бір қатар: алдымен барлық денелер мен қолдар, сосын барлық бастар (қол бетті жаппасын) */
+const row = (list, k = 0) => list.map((p, i) => person(p, i + k, 'body')).join('') + list.map((p, i) => person(p, i + k, 'head')).join('');
 
 /* Халық: артқы қатар — ересектер, алдыңғы қатар — балалар */
 const back = [
-  {x: 95,  s: 1.05, skin: SKIN[0], hair: 'short', hat: 'kalpak', top: '#2f5d9e', sleeve: '#2f5d9e', coat: 1, pants: '#2a2f3a', arms: 'left', armBase: [-28, 25], mustache: 1},
-  {x: 230, s: 1.0,  skin: SKIN[3], hair: 'braids', hat: 'ukitakiya', top: '#e7e1d6', dress: 1, dressColor: '#c92e45', vest: '#5b1a6e', pants: '#333', arms: 'both', armBase: [-30, 30], bow: '#f2c14e'},
-  {x: 360, s: 1.08, skin: SKIN[1], hair: 'short', hat: 'takiya', hatColor: '#0f5a3a', top: '#f2f2f2', sleeve: '#f2f2f2', pants: '#3b4f73', arms: 'right', armBase: [-20, 18], glasses: 1},
-  {x: 488, s: 1.02, skin: SKIN[2], hair: 'short', hat: 'kalpak', top: '#7a2f2a', coat: 1, belt: '#2b1a12', pants: '#26222a', arms: 'both', armBase: [-22, 34], beard: 1, closedEyes: 1},
-  {x: 615, s: 0.98, skin: SKIN[0], hair: 'long', top: '#ef7f3a', pants: '#3f6ab0', arms: 'both', armBase: [-34, 24], shirtLogo: '#4f9a4f'},
-  {x: 740, s: 1.12, skin: SKIN[4], hair: 'short', top: '#6db35d', sleeve: '#6db35d', stripes: '#4f8f45', pants: '#5b3f8a', arms: 'both', armBase: [-18, 20]},
-  {x: 870, s: 1.0,  skin: SKIN[3], hair: 'bangs', hat: 'oramal', hatColor: '#2b8fd6', top: '#fff', dress: 1, dressColor: '#1f7aa8', vest: '#0f3d5e', arms: 'right', armBase: [-20, 26]},
-  {x: 1000,s: 1.06, skin: SKIN[1], hair: 'short', hat: 'cap', hatColor: '#f0c419', top: '#d93b3b', sleeve: '#d93b3b', pants: '#2f3542', arms: 'both', armBase: [-30, 30], mustache: 1},
-  {x: 1130,s: 0.97, skin: SKIN[0], hair: 'bangs', hat: 'kimeshek', top: '#3b6b4c', dress: 1, dressColor: '#2c5a3d', vest: '#1c3b28', arms: 'left', armBase: [-22, 20], closedEyes: 1, glasses: 0},
-  {x: 1258,s: 1.07, skin: SKIN[2], hair: 'short', hat: 'kalpak', top: '#1e6f5c', coat: 1, pants: '#222', arms: 'both', armBase: [-26, 22]},
-  {x: 1385,s: 1.0,  skin: SKIN[3], hair: 'braids', hat: 'takiya', hatColor: '#6b2a8c', top: '#f4d35e', dress: 1, dressColor: '#f2a93b', vest: '#8a3a12', arms: 'both', armBase: [-24, 32]},
-  {x: 1510,s: 1.04, skin: SKIN[4], hair: 'short', hat: 'takiya', hatColor: '#141414', top: '#4a4a8c', sleeve: '#4a4a8c', pants: '#2d2d2d', arms: 'left', armBase: [-30, 20], glasses: 1},
+  {x: 100, s: 1.08, skin: SKIN[0], hair: 'boy', hat: 'kalpak', top: '#2f5d9e', coat: 1, belt: '#6b3b1f', pants: '#2a2f3a', arms: 'left', armBase: [-70, 66], mustache: 1, open: 1},
+  {x: 265, s: 1.02, skin: SKIN[3], hair: 'girl', braids: 1, hat: 'uki', top: '#d42a2a', dress: 1, boots: '#c8262c', arms: 'both', armBase: [-66, 70], lashes: 1, open: 1},
+  {x: 430, s: 1.06, skin: SKIN[2], hair: 'grey', grey: 1, hat: 'kalpak', top: '#7a2a24', coat: 1, belt: '#2b1a12', pants: '#26222a', arms: 'both', armBase: [-60, 64], beard: 1, mustache: 1, closedEyes: 1, open: 1},
+  {x: 595, s: 1.0,  skin: SKIN[0], hair: 'girl', hat: 'oramal', hatColor: '#2b7fc6', top: '#f4f0e6', dress: 1, vest: '#173f6e', boots: '#173f6e', arms: 'both', armBase: [-68, 64], lashes: 1, open: 1},
+  {x: 760, s: 1.14, skin: SKIN[4], hair: 'boy', hat: 'takiya', hatColor: '#b3202a', top: '#c62828', coat: 1, pants: '#1e1e1e', arms: 'both', armBase: [-62, 66], open: 1},
+  {x: 925, s: 1.02, skin: SKIN[3], hair: 'girl', braids: 1, hat: 'uki', hatColor: '#1f5fae', top: '#1f5fae', dress: 1, boots: '#1f5fae', bow: GOLD, arms: 'right', armBase: [-70, 66], lashes: 1},
+  {x: 1090, s: 1.0,  skin: SKIN[0], hair: 'grey', grey: 1, hat: 'kimeshek', top: '#2c5a3d', dress: 1, vest: '#173623', boots: '#3a2418', arms: 'left', armBase: [-74, 70], closedEyes: 1, open: 1},
+  {x: 1255, s: 1.1,  skin: SKIN[2], hair: 'boy', hat: 'kalpak', top: '#14624f', coat: 1, belt: '#3a2418', pants: '#222', arms: 'both', armBase: [-60, 64], open: 1},
+  {x: 1420, s: 1.02, skin: SKIN[3], hair: 'girl', braids: 1, hat: 'takiya', hatColor: '#6b2a8c', top: '#7b3aa6', dress: 1, boots: '#c8262c', arms: 'both', armBase: [-68, 64], lashes: 1, open: 1},
 ];
 const front = [
-  {x: 170, s: .72, skin: SKIN[3], hair: 'braids', hat: 'ukitakiya', hatColor: '#1f6fb3', top: '#fff', dress: 'short', dressColor: '#e8486f', pants: '#e8486f', arms: 'both', armBase: [-26, 26], bow: '#fff'},
-  {x: 420, s: .7,  skin: SKIN[0], hair: 'short', hat: 'takiya', hatColor: '#c92e45', top: '#2f80d1', sleeve: '#2f80d1', pants: '#e6a23c', arms: 'right', armBase: [-20, 30]},
-  {x: 560, s: .66, skin: SKIN[1], hair: 'bangs', top: '#7bd389', pants: '#335', arms: 'both', armBase: [-30, 30], closedEyes: 1},
-  {x: 800, s: .74, skin: SKIN[2], hair: 'short', hat: 'kalpak', top: '#f2c14e', sleeve: '#f2c14e', pants: '#a33', arms: 'both', armBase: [-22, 22]},
-  {x: 1065,s: .68, skin: SKIN[3], hair: 'braids', top: '#9c5ad6', dress: 'short', dressColor: '#9c5ad6', pants: '#9c5ad6', arms: 'left', armBase: [-28, 22], bow: '#f2c14e'},
-  {x: 1300,s: .71, skin: SKIN[0], hair: 'short', hat: 'cap', hatColor: '#2b8fd6', top: '#e85d3a', sleeve: '#e85d3a', pants: '#2b2f3a', arms: 'both', armBase: [-24, 28]},
+  {x: 182, s: .74, skin: SKIN[3], hair: 'girl', braids: 1, hat: 'uki', top: '#e23a3a', dress: 1, boots: '#c8262c', arms: 'both', armBase: [-70, 66], lashes: 1, open: 1},
+  {x: 512, s: .72, skin: SKIN[0], hair: 'boy', hat: 'takiya', hatColor: '#b3202a', top: '#b3202a', coat: 1, pants: '#1e1e1e', arms: 'right', armBase: [-66, 70], dombra: 1},
+  {x: 677, s: .68, skin: SKIN[1], hair: 'girl', braids: 1, top: '#2f9a6a', dress: 1, boots: '#c8262c', bow: GOLD, arms: 'both', armBase: [-74, 70], closedEyes: 1, open: 1, lashes: 1},
+  {x: 842, s: .76, skin: SKIN[2], hair: 'boy', hat: 'kalpak', top: '#e3a21a', coat: 1, pants: '#7a2222', arms: 'both', armBase: [-60, 64], open: 1},
+  {x: 1172, s: .7,  skin: SKIN[3], hair: 'girl', braids: 1, hat: 'uki', hatColor: '#7b3aa6', top: '#9c4fd0', dress: 1, boots: '#7b3aa6', arms: 'left', armBase: [-68, 64], lashes: 1, open: 1},
+  {x: 1337, s: .73, skin: SKIN[0], hair: 'boy', hat: 'takiya', hatColor: '#1f5fae', top: '#1f5fae', coat: 1, pants: '#2b2f3a', arms: 'both', armBase: [-62, 66], open: 1},
 ];
 for (const p of [...back, ...front]) p.sh = p.sh || 30;
 front.forEach(p => p.y = 575);
 const mq = matchMedia('(max-width:700px)');
 const fit = () => svg.setAttribute('preserveAspectRatio', mq.matches ? 'xMidYMax slice' : 'xMidYMax meet');
 fit(); mq.addEventListener?.('change', fit);
-svg.innerHTML = defs + back.map(person).join('') + front.map((p, i) => person(p, i + 20)).join('');
+svg.innerHTML = defs + row(back) + row(front, 20);
 
-/* қол көтерген адамдардың шамамен басының үсті (чиптер үшін), % */
-const spots = back.map(p => ({x: p.x, y: 560 - 335 * p.s}));
+/* бастың үсті (чиптер үшін), SVG координаттарында */
+const spots = back.map(p => ({x: p.x, y: 560 - 300 * p.s}));
 
 /* =========================================================
    2. Деректер: сервер (SSE) немесе демо режимі
@@ -638,7 +642,8 @@ function chip(amount) {
   const p = spots[Math.floor(Math.random() * spots.length)];
   if (!m) return;
   const pt = new DOMPoint(p.x, p.y).matrixTransform(m);
-  const x = pt.x - cb.left - 30, y = pt.y - cb.top - 60;
+  const cta = document.querySelector('.cta').getBoundingClientRect();
+  const x = pt.x - cb.left - 30, y = Math.max(pt.y - cb.top - 60, cta.bottom - cb.top + 10);
   if (x < 4 || x > cb.width - 130) return chip.retry = (chip.retry || 0) + 1 < 5 ? chip(amount) : (chip.retry = 0);
   chip.retry = 0;
   const el = document.createElement('div');
