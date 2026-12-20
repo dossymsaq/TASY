@@ -11,16 +11,23 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif}
-button,input{font:inherit}
-header{background:var(--deep);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+button,input,textarea{font:inherit}
+header{background:var(--deep);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header b{font-size:18px}
+.tabs{display:flex;gap:6px}
+.tabs button{border:0;background:transparent;color:#cfe0d0;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:rgba(255,255,255,.16);color:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:24px 20px}
-.btn{border:0;border-radius:12px;padding:11px 18px;background:var(--g);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
-.ghost{background:rgba(255,255,255,.16)}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--g);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:rgba(255,255,255,.16)}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.btn.red{background:#fff;color:#b3202a;border:1px solid #f1c4c4}
+.btn:disabled{opacity:.4;cursor:default}
 .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:14px}
 .login h1{margin:0;font-size:24px}
-input{font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
-input:focus{outline:none;border-color:var(--g)}
+input,textarea{font-size:16px;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:#fff;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--g)}
 .err{color:#c8262c;margin:0;min-height:1.5em}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
 .cards div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
@@ -29,28 +36,47 @@ input:focus{outline:none;border-color:var(--g)}
 .cards div:first-child{background:var(--g);color:#fff;border:0}
 .cards div:first-child span{color:#e4f2e1}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.bar input{flex:1;min-width:200px}
+.bar input{flex:1;min-width:200px;width:auto}
 .scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:18px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;color:var(--muted);font-weight:600;background:#fafcf8;position:sticky;top:0}
-td.amt{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafcf8;white-space:nowrap}
+td.nw{white-space:nowrap}
+td.amt{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 th.amt{text-align:right}
+td.code{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
 tr.new td{animation:hl 2s ease}
 @keyframes hl{from{background:#fff2c8}}
-.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#eaf4e6;color:#2f6b37}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#eaf4e6;color:#2f6b37;white-space:nowrap}
 .tag.pending{background:#fff2c8;color:#7a5600}.tag.failed{background:#fde2e2;color:#a11}
+.tag.housed{background:#fff2c8;color:#7a5600}
 .muted{color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin-top:12px}
-@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.pl{font-family:'League Gothic',Impact,sans-serif;font-size:32px;line-height:1;color:var(--g)}
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(10,30,14,.5)}
+dialog form{padding:24px;display:flex;flex-direction:column;gap:12px}
+dialog h2{margin:0;font-size:20px}
+label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warn{font-size:13px;background:#fff6dc;border-radius:12px;padding:10px 12px;margin:0}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><b>НЕМЕУРІН · басшы беті</b><button class="btn ghost" id="logout" hidden>Шығу</button></header>
+<header>
+  <b>НЕМЕУРІН · басшы беті</b>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="don" aria-selected="true">Садақалар</button>
+    <button data-tab="q" aria-selected="false">Баспана кезегі</button>
+  </nav>
+  <button class="btn ghost" id="logout" hidden>Шығу</button>
+</header>
 
 <form class="login" id="login" hidden>
   <h1>Кіру</h1>
-  <p class="muted" style="margin:0">Бұл бет тек қор басшылығына арналған: кім қанша садақа бергені осында ғана көрінеді.</p>
+  <p class="muted" style="margin:0">Бұл бет тек қор басшылығына арналған: кім қанша садақа бергені және кезектегі отбасылардың толық деректері осында ғана.</p>
   <label for="pw">Құпиясөз</label>
   <input id="pw" type="password" autocomplete="current-password" required>
   <p class="err" id="err"></p>
@@ -60,22 +86,57 @@ tr.new td{animation:hl 2s ease}
 <main class="wrap" id="app" hidden>
   <div class="cards">
     <div><b id="cTotal">0</b><span>барлығы жиналды, ₸</span></div>
+    <div><b id="cBalance">0</b><span>қорда қалды (үйлерден кейін), ₸</span></div>
     <div><b id="cToday">0</b><span>бүгін, ₸</span></div>
-    <div><b id="cCount">0</b><span>түсімдер саны</span></div>
-    <div><b id="cAvg">0</b><span>орташа садақа, ₸</span></div>
+    <div><b id="cNext">0</b><span>келесі үйдің құны, ₸</span></div>
   </div>
-  <div class="bar">
-    <input id="q" type="search" placeholder="Аты немесе сома бойынша іздеу">
-    <button class="btn" id="csv" type="button">CSV жүктеу</button>
-  </div>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>Уақыты</th><th>Толық аты-жөні</th><th>Сайтта көрінетіні</th><th class="amt">Сома</th><th>Жоба</th><th>Төлем</th><th>Күйі</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-  <p class="note">Соңғы 500 түсім көрсетіледі. Жаңа садақа келгенде кесте өзі жаңарады.</p>
+
+  <section id="pDon">
+    <div class="bar">
+      <input id="q" type="search" placeholder="Аты, сома немесе код бойынша іздеу">
+      <button class="btn" id="csv" type="button">CSV жүктеу</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Уақыты</th><th>Толық аты-жөні</th><th>Сайтта көрінетіні</th><th class="amt">Сома</th><th>Код</th><th>Төлем</th><th>Күйі</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Соңғы 500 түсім көрсетіледі. Жаңа садақа келгенде кесте өзі жаңарады. «Код» — садақа берушінің кезекті көретін жеке коды.</p>
+  </section>
+
+  <section id="pQ" hidden>
+    <div class="bar">
+      <span class="muted" style="flex:1">Кезек реті сайтта садақа берушілерге осылай көрінеді. Аты «Айгүл Б.» болып қысқарып шығады.</span>
+      <button class="btn" id="addFam" type="button">+ Отбасы қосу</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>№</th><th>Отбасы</th><th>Жағдайы</th><th>Қажеті</th><th class="amt">Құны</th><th>Күйі</th><th></th></tr></thead>
+        <tbody id="qrows"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
+
+<dialog id="famDlg">
+  <form id="famForm">
+    <h2 id="famTitle">Отбасы қосу</h2>
+    <p class="warn">Мекенжай, телефон, ЖСН сияқты деректерді жазбаңыз: бұл мәтінді садақа берушілер көреді.</p>
+    <label>Аты-жөні (сайтта «Айгүл Б.» болып шығады)<input id="fName" required maxlength="60"></label>
+    <div class="two">
+      <label>Отбасы құрамы<input id="fFamily" maxlength="80" placeholder="Ана және 4 бала"></label>
+      <label>Қала<input id="fCity" maxlength="40" placeholder="Астана"></label>
+    </div>
+    <label>Жағдайы (қысқаша)<textarea id="fStory" rows="3" maxlength="400"></textarea></label>
+    <div class="two">
+      <label>Қажет баспана<input id="fNeed" maxlength="80" placeholder="2 бөлмелі пәтер"></label>
+      <label>Шамамен құны, ₸<input id="fPrice" type="number" min="0" step="100000" inputmode="numeric"></label>
+    </div>
+    <p class="err" id="famErr"></p>
+    <div class="acts" style="justify-content:flex-end"><button class="btn alt" type="button" id="famCancel">Болдырмау</button><button class="btn" type="submit">Сақтау</button></div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -84,27 +145,59 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const num = n => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ');
 const short = f => { const w = String(f || '').trim().split(/\s+/).filter(Boolean); return !w.length ? 'Жасырын' : w.length > 1 ? `${w[0]} ${w[1][0].toUpperCase()}.` : w[0]; };
 const when = t => new Date(t).toLocaleString('ru-RU', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
-let data = null, seen = new Set(), timer;
+let data = null, queue = [], seen = new Set(), timer, tab = 'don', editId = null;
 
-async function load() {
-  const r = await fetch('/api/admin/donations?q=' + encodeURIComponent($('q').value.trim()), {cache: 'no-store'});
-  if (r.status === 401) return show(false);
-  data = await r.json(); show(true); render();
+async function api(path, opt = {}) {
+  const r = await fetch(path, {cache: 'no-store', ...opt, headers: opt.body ? {'Content-Type': 'application/json'} : {}});
+  if (r.status === 401) { show(false); throw new Error('auth'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Қате');
+  return j;
 }
-function show(ok) { $('login').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !ok; if (!ok) $('pw').focus(); }
-function render() {
-  const P = Object.fromEntries(data.projects.map(p => [p.id, p.title]));
-  $('cTotal').textContent = num(data.total); $('cToday').textContent = num(data.today);
-  $('cCount').textContent = num(data.count); $('cAvg').textContent = num(data.count ? data.total / data.count : 0);
+function show(ok) { $('login').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !ok; $('tabs').hidden = !ok; if (!ok) $('pw').focus(); }
+function cards(s) {
+  $('cTotal').textContent = num(s.total); $('cBalance').textContent = num(s.balance);
+  $('cToday').textContent = num(s.today); $('cNext').textContent = s.nextPrice ? num(s.nextPrice) : '—';
+}
+async function loadDon() {
+  data = await api('/api/admin/donations?q=' + encodeURIComponent($('q').value.trim()));
+  show(true); cards(data);
   const first = !seen.size;
   $('rows').innerHTML = data.rows.map(r => `<tr class="${!first && !seen.has(r.id) ? 'new' : ''}">
-    <td class="muted">${esc(when(r.at))}</td><td>${esc(r.name || '—')}</td><td>${esc(short(r.name))}</td>
-    <td class="amt">${esc(num(r.amount))} ₸</td><td>${esc(P[r.project] || 'Жалпы қор')}</td>
+    <td class="nw muted">${esc(when(r.at))}</td><td>${esc(r.name || '—')}</td><td>${esc(short(r.name))}</td>
+    <td class="amt">${esc(num(r.amount))} ₸</td><td class="code">${esc(r.code || '—')}</td>
     <td>${r.method === 'card' ? 'Карта' : 'Kaspi'}</td><td><span class="tag ${esc(r.status)}">${{paid: 'төленді', pending: 'күтуде', failed: 'өтпеді'}[r.status] || esc(r.status)}</span></td></tr>`).join('') ||
     '<tr><td colspan="7" class="muted">Әзірге түсім жоқ</td></tr>';
   data.rows.forEach(r => seen.add(r.id));
 }
+async function loadQ() {
+  const j = await api('/api/admin/queue'); queue = j.queue; show(true); cards(j.stats);
+  const waiting = queue.filter(f => f.status === 'waiting');
+  $('qrows').innerHTML = queue.map(f => {
+    const w = f.status === 'waiting', i = waiting.indexOf(f);
+    return `<tr><td class="pl">${w ? f.position : '✓'}</td>
+      <td><b>${esc(f.name)}</b><div class="muted">${esc([f.family, f.city].filter(Boolean).join(' · '))}</div></td>
+      <td style="max-width:320px">${esc(f.story)}</td><td>${esc(f.need)}</td><td class="amt">${f.price ? esc(num(f.price)) + ' ₸' : '—'}</td>
+      <td><span class="tag ${w ? '' : 'housed'}">${w ? 'кезекте' : 'үй алынды ' + new Date(f.housed_at).toLocaleDateString('ru-RU')}</span></td>
+      <td><div class="acts">
+        ${w ? `<button class="btn sm alt" data-act="up" data-id="${f.id}" ${i === 0 ? 'disabled' : ''} aria-label="Жоғары">↑</button>
+        <button class="btn sm alt" data-act="down" data-id="${f.id}" ${i === waiting.length - 1 ? 'disabled' : ''} aria-label="Төмен">↓</button>
+        <button class="btn sm" data-act="housed" data-id="${f.id}">Үй алынды</button>` :
+        `<button class="btn sm alt" data-act="waiting" data-id="${f.id}">Кезекке қайтару</button>`}
+        <button class="btn sm alt" data-act="edit" data-id="${f.id}">Өңдеу</button>
+        <button class="btn sm red" data-act="del" data-id="${f.id}">Өшіру</button></div></td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">Кезек бос. «+ Отбасы қосу» батырмасын басыңыз.</td></tr>';
+}
+const load = () => (tab === 'don' ? loadDon() : loadQ()).catch(e => { if (e.message !== 'auth') alertBox(e.message); });
+const alertBox = m => { const p = document.createElement('p'); p.className = 'warn'; p.textContent = m; $('app').prepend(p); setTimeout(() => p.remove(), 5000); };
 
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  tab = b.dataset.tab;
+  $('tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('pDon').hidden = tab !== 'don'; $('pQ').hidden = tab !== 'q';
+  load();
+});
 $('login').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = '';
   const r = await fetch('/api/admin/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: $('pw').value})});
@@ -114,16 +207,49 @@ $('login').addEventListener('submit', async e => {
 $('logout').addEventListener('click', async () => { await fetch('/api/admin/logout', {method: 'POST'}); seen.clear(); show(false); });
 $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 300); });
 $('csv').addEventListener('click', () => {
-  const P = Object.fromEntries(data.projects.map(p => [p.id, p.title]));
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [['Уақыты', 'Аты-жөні', 'Сома', 'Жоба', 'Төлем', 'Күйі'].map(q).join(';'),
-    ...data.rows.map(r => [when(r.at), r.name, r.amount, P[r.project] || 'Жалпы қор', r.method, r.status].map(q).join(';'))];
+  const lines = [['Уақыты', 'Аты-жөні', 'Сома', 'Код', 'Төлем', 'Күйі'].map(q).join(';'),
+    ...data.rows.map(r => [when(r.at), r.name, r.amount, r.code, r.method, r.status].map(q).join(';'))];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], {type: 'text/csv'}));
   a.download = 'nemeurin-sadaqalar.csv'; a.click();
 });
-// жаңа садақа келгенде кестені жаңарту
-new EventSource('/api/stream').addEventListener('donation', () => { if (!$('app').hidden) load(); });
+
+/* --- кезек әрекеттері --- */
+const F = {name: 'fName', family: 'fFamily', city: 'fCity', story: 'fStory', need: 'fNeed', price: 'fPrice'};
+function openFam(f) {
+  editId = f ? f.id : null;
+  $('famTitle').textContent = f ? 'Отбасын өңдеу' : 'Отбасы қосу'; $('famErr').textContent = '';
+  for (const [k, id] of Object.entries(F)) $(id).value = f ? (f[k] ?? '') : '';
+  $('famDlg').showModal(); $('fName').focus();
+}
+$('addFam').addEventListener('click', () => openFam(null));
+$('famCancel').addEventListener('click', () => $('famDlg').close());
+$('famForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = JSON.stringify(Object.fromEntries(Object.entries(F).map(([k, id]) => [k, $(id).value])));
+  try {
+    await api(editId ? `/api/admin/queue/${editId}` : '/api/admin/queue', {method: editId ? 'PUT' : 'POST', body});
+    $('famDlg').close(); loadQ();
+  } catch (err) { if (err.message !== 'auth') $('famErr').textContent = err.message; }
+});
+$('qrows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, f = queue.find(x => String(x.id) === id), act = b.dataset.act;
+  if (act === 'edit') return openFam(f);
+  if (act === 'del' && !confirm(`${f.name} — кезектен өшірілсін бе?`)) return;
+  if (act === 'housed' && !confirm(`${f.name} отбасына үй алынды деп белгілеу керек пе? Құны (${num(f.price)} ₸) қордағы қалдықтан шегеріледі.`)) return;
+  try {
+    if (act === 'del') await api(`/api/admin/queue/${id}`, {method: 'DELETE', body: '{}'});
+    else if (act === 'up' || act === 'down') await api(`/api/admin/queue/${id}/move`, {method: 'POST', body: JSON.stringify({dir: act})});
+    else await api(`/api/admin/queue/${id}/${act}`, {method: 'POST', body: '{}'});
+    loadQ();
+  } catch (err) { if (err.message !== 'auth') alertBox(err.message); }
+});
+
+// жаңа садақа келгенде жаңарту
+const es = new EventSource('/api/stream');
+es.addEventListener('donation', () => { if (!$('app').hidden && tab === 'don') loadDon(); });
 load();
 }
 </script>

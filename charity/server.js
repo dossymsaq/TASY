@@ -1,6 +1,8 @@
-// «НЕМЕУРІН» қайырымдылық қорының сервері.
-// Тәуелділіксіз: Node.js 22+ (node:http, node:sqlite). Іске қосу: node server.js
-// Қор шотындағы сома барлық ашық беттерге Server-Sent Events арқылы тікелей жіберіледі.
+// «НЕМЕУРІН» қайырымдылық қорының сервері. Қор тек баспана алып береді.
+// Тәуелділіксіз: Node.js 22.5+ (node:http, node:sqlite). Іске қосу: node server.js
+// - Қор шотындағы жалпы сома барлық ашық беттерге тікелей (SSE) жіберіледі.
+// - Сайтта садақа берушінің тек «Жалғас С.» түріндегі аты шығады, сомасы — тек басшыға.
+// - Кезектегі мұқтаж отбасылар тізімін тек садақа берген адам (жеке коды бар) көреді.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,15 +11,9 @@ const { DatabaseSync } = require('node:sqlite');
 
 const PORT = Number(process.env.PORT || 3100);
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'charity.sqlite');
-const GOAL = Number(process.env.GOAL || 50_000_000);          // жылдық мақсат, ₸
 const DEMO = process.env.DEMO === '1';                         // кездейсоқ садақалар (тек көрсету үшін)
+const SECURE = process.env.HTTPS === '1' ? '; Secure' : '';
 const PUBLIC = path.join(__dirname, 'public');
-
-const PROJECTS = [
-  { id: 'school', title: 'Ауыл мектебіне кітапхана', text: 'Шалғай ауылдағы мектепке 2 000 кітап, сөрелер мен компьютерлер.', goal: 3_500_000, color: '#f2b632' },
-  { id: 'winter', title: 'Балаларға қысқы киім', text: 'Көпбалалы отбасылардағы 400 балаға күртке, етік және бөрік.', goal: 6_000_000, color: '#2b8fd6' },
-  { id: 'health', title: 'Науқас балалардың емі', text: 'Ота мен оңалтуды қажет ететін балалардың ем ақысын төлеу.', goal: 15_000_000, color: '#e8486f' },
-];
 
 const db = new DatabaseSync(DB_FILE);
 db.exec(`
@@ -33,28 +29,60 @@ CREATE TABLE IF NOT EXISTS donations (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_don_status ON donations(status, created_at);
+CREATE TABLE IF NOT EXISTS queue (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  position INTEGER NOT NULL,
+  name TEXT NOT NULL,              -- басшы толық жазады; садақа берушілерге «Айгүл Б.» болып көрінеді
+  family TEXT NOT NULL DEFAULT '', -- «Ана және 4 бала»
+  city TEXT NOT NULL DEFAULT '',
+  story TEXT NOT NULL DEFAULT '',  -- қысқа жағдайы (мекенжай, телефон жазылмайды)
+  need TEXT NOT NULL DEFAULT '',   -- «2 бөлмелі пәтер»
+  price INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting','housed')),
+  housed_at INTEGER,
+  created_at INTEGER NOT NULL
+);
 `);
-
-function stats() {
-  const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
-  const t = db.prepare(`SELECT COALESCE(SUM(amount),0) total, COUNT(*) count,
-      COUNT(DISTINCT CASE WHEN donor_key<>'' THEN donor_key ELSE id END) donors FROM donations WHERE status='paid'`).get();
-  const today = db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM donations WHERE status='paid' AND created_at>=?`).get(midnight.getTime()).s;
-  const byProj = Object.fromEntries(db.prepare(`SELECT project, SUM(amount) s FROM donations WHERE status='paid' GROUP BY project`).all().map(r => [r.project, r.s]));
-  return {
-    total: t.total, count: t.count, donors: t.donors, today, goal: GOAL,
-    projects: PROJECTS.map(p => ({ ...p, raised: byProj[p.id] || 0 })),
-  };
+// ескі нұсқадан көшу: садақаға жеке код бағаны
+if (!db.prepare(`PRAGMA table_info(donations)`).all().some(c => c.name === 'donor_code')) {
+  db.exec(`ALTER TABLE donations ADD COLUMN donor_code TEXT NOT NULL DEFAULT ''`);
 }
-// Сайтта тек «Жалғас С.» түрінде көрсетіледі; толық аты-жөні мен сомасы — тек басшыға.
+db.exec(`CREATE INDEX IF NOT EXISTS idx_don_code ON donations(donor_code)`);
+
+// ---- Көмекші функциялар ----
 function shortName(full) {
   const w = String(full || '').trim().split(/\s+/).filter(Boolean);
   if (!w.length) return '';
   return w.length > 1 ? `${w[0]} ${w[1][0].toUpperCase()}.` : w[0];
 }
-const publicRow = r => ({ id: r.id, name: shortName(r.name), project: r.project, at: r.at });
+const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(crypto.randomBytes(8), b => CODE_ABC[b % CODE_ABC.length]).join('');
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+const showCode = c => c.slice(0, 4) + '-' + c.slice(4);
+const cookie = (req, k) => (new RegExp(`(?:^|;\\s*)${k}=([\\w-]+)`).exec(req.headers.cookie || '') || [])[1];
+
+// ---- Санақ ----
+function stats() {
+  const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+  const t = db.prepare(`SELECT COALESCE(SUM(amount),0) total, COUNT(*) count,
+      COUNT(DISTINCT CASE WHEN donor_code<>'' THEN donor_code WHEN donor_key<>'' THEN donor_key ELSE id END) donors
+      FROM donations WHERE status='paid'`).get();
+  const today = db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM donations WHERE status='paid' AND created_at>=?`).get(midnight.getTime()).s;
+  const q = db.prepare(`SELECT
+      COALESCE(SUM(status='waiting'),0) waiting, COALESCE(SUM(status='housed'),0) housed,
+      COALESCE(SUM(CASE WHEN status='housed' THEN price END),0) spent FROM queue`).get();
+  const next = db.prepare(`SELECT price FROM queue WHERE status='waiting' ORDER BY position LIMIT 1`).get();
+  return {
+    total: t.total, count: t.count, donors: t.donors, today,
+    waiting: q.waiting, housed: q.housed,
+    balance: Math.max(0, t.total - q.spent),   // қордағы қалдық (алынған баспаналардан кейін)
+    nextPrice: next ? next.price : 0,          // кезектегі бірінші отбасының баспанасының құны
+  };
+}
+const publicRow = r => ({ id: r.id, name: shortName(r.name), at: r.at });
 function recent() {
-  return db.prepare(`SELECT id, name, project, created_at at FROM donations WHERE status='paid' ORDER BY created_at DESC LIMIT 20`).all().map(publicRow);
+  return db.prepare(`SELECT id, name, created_at at FROM donations WHERE status='paid' ORDER BY created_at DESC LIMIT 20`).all().map(publicRow);
 }
 
 // ---- Тікелей ағын (SSE) ----
@@ -63,28 +91,71 @@ function broadcast(event, data) {
   const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const res of clients) res.write(msg);
 }
+const pushStats = () => broadcast('stats', stats());
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25_000);
 
 // ---- Төлем ----
 // Қазір тест режимі: төлем бірден «төленді» болады.
-// Нақты іске қосу үшін: Kaspi Pay / Freedom Pay / Halyk ePay шартын жасап,
-// createPayment() ішінде төлем сілтемесін қайтарып, status='pending' сақтаңыз,
-// ал банктің webhook-ы келгенде markPaid(id) шақырыңыз (төменде /api/webhook).
+// Нақты іске қосу үшін: Kaspi Pay / Freedom Pay / Halyk ePay шартын жасап, төлем сілтемесін қайтарып,
+// status='pending' сақтаңыз, ал банктің webhook-ы келгенде markPaid(id) шақырыңыз (/api/webhook).
 function markPaid(id) {
   const r = db.prepare(`UPDATE donations SET status='paid' WHERE id=? AND status='pending'`).run(id);
   if (r.changes) announce(id);
 }
 function announce(id) {
-  const d = db.prepare(`SELECT id, name, project, created_at at FROM donations WHERE id=?`).get(id);
+  const d = db.prepare(`SELECT id, name, created_at at FROM donations WHERE id=?`).get(id);
   broadcast('donation', { donation: publicRow(d), stats: stats() });
 }
-function createDonation({ amount, name, project, method, donorKey }) {
+function createDonation({ amount, name, method, donorKey, code }) {
   const id = crypto.randomUUID();
-  db.prepare(`INSERT INTO donations (id,name,amount,project,method,status,donor_key,created_at) VALUES (?,?,?,?,?,'paid',?,?)`)
-    .run(id, name, amount, project, method, donorKey, Date.now());
+  db.prepare(`INSERT INTO donations (id,name,amount,method,status,donor_key,donor_code,created_at) VALUES (?,?,?,?,'paid',?,?,?)`)
+    .run(id, name, amount, method, donorKey, code, Date.now());
   announce(id);
-  return { id };
+  return { id, code: showCode(code) };
 }
+// Код тек төленген садақаға тиесілі болса ғана жарамды
+const validCode = c => c.length === 8 && !!db.prepare(`SELECT 1 FROM donations WHERE donor_code=? AND status='paid' LIMIT 1`).get(c);
+const isDonor = req => { const c = normCode(cookie(req, 'donor')); return validCode(c) ? c : ''; };
+const donorCookie = c => `donor=${c}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${365 * 86400}${SECURE}`;
+
+// ---- Кезек ----
+const Q_FIELDS = ['name', 'family', 'city', 'story', 'need', 'price'];
+function queueForDonors() {
+  const rows = db.prepare(`SELECT id, position, name, family, city, story, need, price, status, housed_at, created_at FROM queue
+    ORDER BY status='housed', CASE WHEN status='waiting' THEN position END, housed_at DESC`).all();
+  let n = 0;
+  return rows.map(r => ({ ...r, name: shortName(r.name), place: r.status === 'waiting' ? ++n : null, position: undefined }));
+}
+function queueReadBody(b) {
+  const o = {
+    name: clean(b.name, 60), family: clean(b.family, 80), city: clean(b.city, 40),
+    story: clean(b.story, 400), need: clean(b.need, 80), price: Math.max(0, Math.round(Number(b.price) || 0)),
+  };
+  if (!o.name) throw new Error('Аты-жөнін жазыңыз');
+  return o;
+}
+function renumber() {
+  db.prepare(`SELECT id FROM queue WHERE status='waiting' ORDER BY position, id`).all()
+    .forEach((r, i) => db.prepare(`UPDATE queue SET position=? WHERE id=?`).run(i + 1, r.id));
+}
+
+// ---- Басшы (админ) ----
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
+const adminSessions = new Map(); // token -> мерзімі
+const sha = x => crypto.createHash('sha256').update(String(x)).digest();
+function isAdmin(req) {
+  const t = cookie(req, 'adm'), exp = t && adminSessions.get(t);
+  if (!exp || exp < Date.now()) { if (t) adminSessions.delete(t); return false; }
+  return true;
+}
+function adminDonations(q) {
+  const where = q ? `AND (name LIKE ? OR CAST(amount AS TEXT) LIKE ? OR donor_code LIKE ?)` : '';
+  const args = q ? [`%${q}%`, `%${q}%`, `%${normCode(q) || q}%`] : [];
+  const rows = db.prepare(`SELECT id, name, amount, method, status, donor_code code, created_at at FROM donations
+    WHERE 1=1 ${where} ORDER BY created_at DESC LIMIT 500`).all(...args).map(r => ({ ...r, code: r.code ? showCode(r.code) : '' }));
+  return { ...stats(), rows };
+}
+const adminQueue = () => db.prepare(`SELECT * FROM queue ORDER BY status='housed', position, housed_at DESC`).all();
 
 // ---- HTTP ----
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
@@ -95,42 +166,26 @@ function json(res, code, data) {
 function readBody(req) {
   return new Promise((ok, fail) => {
     let b = '';
-    req.on('data', c => { b += c; if (b.length > 10_000) { fail(new Error('too large')); req.destroy(); } });
+    req.on('data', c => { b += c; if (b.length > 20_000) { fail(new Error('too large')); req.destroy(); } });
     req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { fail(e); } });
   });
 }
-// ---- Басшы (админ) ----
-// Құпиясөз ADMIN_PASSWORD айнымалысынан алынады; берілмесе, іске қосқанда консольге шығады.
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
-const adminSessions = new Map(); // token -> мерзімі
-const sha = x => crypto.createHash('sha256').update(String(x)).digest();
-function isAdmin(req) {
-  const m = /(?:^|;\s*)adm=([\w-]+)/.exec(req.headers.cookie || '');
-  const exp = m && adminSessions.get(m[1]);
-  if (!exp || exp < Date.now()) { if (m) adminSessions.delete(m[1]); return false; }
-  return true;
-}
-function adminData(q) {
-  const where = q ? `AND (name LIKE ? OR CAST(amount AS TEXT) LIKE ?)` : '';
-  const args = q ? [`%${q}%`, `%${q}%`] : [];
-  const rows = db.prepare(`SELECT id, name, amount, project, method, status, created_at at FROM donations
-    WHERE 1=1 ${where} ORDER BY created_at DESC LIMIT 500`).all(...args);
-  return { ...stats(), rows };
-}
-
-const hits = new Map(); // қарапайым шектеу: бір IP-ден минутына 10 садақа
-function limited(ip) {
-  const now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 60_000);
-  a.push(now); hits.set(ip, a);
+const hits = new Map(); // қарапайым шектеу: бір кілтке минутына 10 сұраныс
+function limited(key) {
+  const now = Date.now(), a = (hits.get(key) || []).filter(t => now - t < 60_000);
+  a.push(now); hits.set(key, a);
   return a.length > 10;
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  const ip = req.socket.remoteAddress || '';
+  const p = url.pathname, M = req.method;
   try {
-    if (url.pathname === '/api/stats' && req.method === 'GET') return json(res, 200, { ...stats(), recent: recent() });
+    // --- ашық ---
+    if (p === '/api/stats' && M === 'GET') return json(res, 200, { ...stats(), recent: recent(), donor: !!isDonor(req) });
 
-    if (url.pathname === '/api/stream') {
+    if (p === '/api/stream') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.write(`event: snapshot\ndata: ${JSON.stringify({ ...stats(), recent: recent() })}\n\n`);
       clients.add(res);
@@ -138,62 +193,123 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (url.pathname === '/api/donate' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || '';
-      if (limited(ip)) return json(res, 429, { error: 'Тым көп сұраныс, сәл күтіңіз' });
+    if (p === '/api/donate' && M === 'POST') {
+      if (limited('don:' + ip)) return json(res, 429, { error: 'Тым көп сұраныс, сәл күтіңіз' });
       const b = await readBody(req);
       const amount = Math.round(Number(b.amount));
       if (!Number.isFinite(amount) || amount < 100 || amount > 10_000_000) return json(res, 400, { error: 'Сома 100 ₸ мен 10 000 000 ₸ аралығында болуы керек' });
-      const project = PROJECTS.some(p => p.id === b.project) ? b.project : '';
-      const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      const name = clean(b.name, 60);
       const method = b.method === 'card' ? 'card' : 'kaspi';
       const donorKey = name ? crypto.createHash('sha256').update(name.toLowerCase() + ip).digest('hex').slice(0, 16) : '';
-      return json(res, 200, createDonation({ amount, name, project, method, donorKey }));
+      const code = isDonor(req) || newCode();   // бұрын садақа берген болса — сол код
+      const r = createDonation({ amount, name, method, donorKey, code });
+      res.setHeader('Set-Cookie', donorCookie(code));
+      return json(res, 200, r);
     }
 
-    if (url.pathname === '/api/admin/login' && req.method === 'POST') {
-      const ip = req.socket.remoteAddress || '';
+    // --- садақа берушілерге: кезек ---
+    if (p === '/api/donor/login' && M === 'POST') {
+      if (limited('code:' + ip)) return json(res, 429, { error: 'Тым көп әрекет, бір минут күтіңіз' });
+      const c = normCode((await readBody(req)).code);
+      if (!validCode(c)) return json(res, 401, { error: 'Мұндай код табылмады' });
+      res.setHeader('Set-Cookie', donorCookie(c));
+      return json(res, 200, { ok: true, code: showCode(c) });
+    }
+    if (p === '/api/queue' && M === 'GET') {
+      const c = isDonor(req);
+      if (!c) return json(res, 401, { error: 'Тізімді тек садақа берген жандар көре алады' });
+      return json(res, 200, { code: showCode(c), queue: queueForDonors(), stats: stats() });
+    }
+
+    // --- басшы ---
+    if (p === '/api/admin/login' && M === 'POST') {
       if (limited('login:' + ip)) return json(res, 429, { error: 'Тым көп әрекет, бір минут күтіңіз' });
       const b = await readBody(req);
       if (!crypto.timingSafeEqual(sha(b.password || ''), sha(ADMIN_PASSWORD))) return json(res, 401, { error: 'Құпиясөз қате' });
       const token = crypto.randomBytes(24).toString('base64url');
       adminSessions.set(token, Date.now() + 12 * 3600_000);
-      res.setHeader('Set-Cookie', `adm=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.HTTPS === '1' ? '; Secure' : ''}`);
+      res.setHeader('Set-Cookie', `adm=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${SECURE}`);
       return json(res, 200, { ok: true });
     }
-    if (url.pathname === '/api/admin/logout' && req.method === 'POST') {
-      const m = /(?:^|;\s*)adm=([\w-]+)/.exec(req.headers.cookie || ''); if (m) adminSessions.delete(m[1]);
+    if (p === '/api/admin/logout' && M === 'POST') {
+      const t = cookie(req, 'adm'); if (t) adminSessions.delete(t);
       res.setHeader('Set-Cookie', 'adm=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
       return json(res, 200, { ok: true });
     }
-    if (url.pathname === '/api/admin/donations' && req.method === 'GET') {
+    if (p.startsWith('/api/admin/')) {
       if (!isAdmin(req)) return json(res, 401, { error: 'Кіру қажет' });
-      return json(res, 200, adminData(String(url.searchParams.get('q') || '').slice(0, 40)));
+      if (M !== 'GET' && !/application\/json/.test(req.headers['content-type'] || '')) return json(res, 415, { error: 'JSON қажет' });
+      if (p === '/api/admin/donations' && M === 'GET') return json(res, 200, adminDonations(clean(url.searchParams.get('q'), 40)));
+      if (p === '/api/admin/queue' && M === 'GET') return json(res, 200, { queue: adminQueue(), stats: stats() });
+      if (p === '/api/admin/queue' && M === 'POST') {
+        const o = queueReadBody(await readBody(req));
+        const pos = db.prepare(`SELECT COALESCE(MAX(position),0)+1 n FROM queue WHERE status='waiting'`).get().n;
+        db.prepare(`INSERT INTO queue (position,name,family,city,story,need,price,created_at) VALUES (?,?,?,?,?,?,?,?)`)
+          .run(pos, o.name, o.family, o.city, o.story, o.need, o.price, Date.now());
+        pushStats(); return json(res, 200, { ok: true });
+      }
+      const m = /^\/api\/admin\/queue\/(\d+)(?:\/(move|housed|waiting))?$/.exec(p);
+      if (m) {
+        const id = Number(m[1]), row = db.prepare(`SELECT * FROM queue WHERE id=?`).get(id);
+        if (!row) return json(res, 404, { error: 'Табылмады' });
+        if (!m[2] && M === 'PUT') {
+          const o = queueReadBody(await readBody(req));
+          db.prepare(`UPDATE queue SET ${Q_FIELDS.map(f => f + '=?').join(',')} WHERE id=?`).run(...Q_FIELDS.map(f => o[f]), id);
+        } else if (!m[2] && M === 'DELETE') {
+          db.prepare(`DELETE FROM queue WHERE id=?`).run(id); renumber();
+        } else if (m[2] === 'move' && M === 'POST') {
+          const dir = (await readBody(req)).dir === 'up' ? -1 : 1;
+          const other = db.prepare(`SELECT id, position FROM queue WHERE status='waiting' AND position ${dir < 0 ? '<' : '>'} ? ORDER BY position ${dir < 0 ? 'DESC' : 'ASC'} LIMIT 1`).get(row.position);
+          if (row.status === 'waiting' && other) {
+            db.prepare(`UPDATE queue SET position=? WHERE id=?`).run(other.position, id);
+            db.prepare(`UPDATE queue SET position=? WHERE id=?`).run(row.position, other.id);
+          }
+        } else if (m[2] === 'housed' && M === 'POST') {
+          db.prepare(`UPDATE queue SET status='housed', housed_at=?, position=0 WHERE id=?`).run(Date.now(), id); renumber();
+        } else if (m[2] === 'waiting' && M === 'POST') {
+          const pos = db.prepare(`SELECT COALESCE(MAX(position),0)+1 n FROM queue WHERE status='waiting'`).get().n;
+          db.prepare(`UPDATE queue SET status='waiting', housed_at=NULL, position=? WHERE id=?`).run(pos, id);
+        } else return json(res, 405, { error: 'Рұқсат етілмеген' });
+        pushStats(); return json(res, 200, { ok: true });
+      }
+      return json(res, 404, { error: 'Табылмады' });
     }
-    if (url.pathname === '/admin') { url.pathname = '/admin.html'; }
 
-    if (url.pathname === '/api/webhook' && req.method === 'POST') {
+    if (p === '/api/webhook' && M === 'POST') {
       // Банк қосылғанда: қолтаңбаны (signature) тексеріп, markPaid(id) шақыру керек.
       return json(res, 501, { error: 'Төлем жүйесі әлі қосылмаған' });
     }
 
-    // статикалық файлдар
-    const file = path.normalize(path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname));
+    // --- статикалық файлдар ---
+    const rel = p === '/' ? 'index.html' : p === '/admin' ? 'admin.html' : p;
+    const file = path.normalize(path.join(PUBLIC, rel));
     if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end('Табылмады'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   } catch (e) {
-    json(res, 400, { error: 'Сұраныс қате' });
+    json(res, 400, { error: e.message && /[А-Яа-яӘәҒғҚқҢңӨөҰұҮүІі]/.test(e.message) ? e.message : 'Сұраныс қате' });
   }
 });
 
 if (DEMO) {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  if (!db.prepare(`SELECT 1 FROM queue LIMIT 1`).get()) {
+    const ins = db.prepare(`INSERT INTO queue (position,name,family,city,story,need,price,status,housed_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)`);
+    const day = 86400_000, now = Date.now();
+    [
+      ['Айгүл Бекова', 'Ана және 4 бала', 'Астана', 'Жолдасынан айырылған, жалдамалы пәтерде тұрады, ақысын төлеуге шамасы жетпейді.', '2 бөлмелі пәтер', 18_500_000],
+      ['Нұргүл Сейітова', 'Ана және 3 бала', 'Қарағанды', 'Баласы мүгедек, тұрақты жұмысқа шыға алмайды.', '2 бөлмелі пәтер', 14_000_000],
+      ['Ерлан Жақыпов', 'Ата-ана және 5 бала', 'Шымкент', 'Үйі өрттен жанып кеткен, туыстарында уақытша тұрып жатыр.', '3 бөлмелі үй', 21_000_000],
+      ['Гүлмира Әбенова', 'Әже және 2 немере', 'Түркістан', 'Ата-анасыз қалған немерелерін жалғыз өзі бағып отыр.', '1 бөлмелі пәтер', 9_500_000],
+      ['Самат Оразов', 'Ата-ана және 3 бала', 'Павлодар', 'Апатты жағдайдағы баракта тұрады, қыста жылу жоқ.', '2 бөлмелі пәтер', 13_000_000],
+    ].forEach((r, i) => ins.run(i + 1, ...r, 'waiting', null, now - (120 - i * 15) * day));
+    ins.run(0, 'Мадина Құсайынова', 'Ана және 3 бала', 'Астана', 'Жалдамалы пәтерден шығарылған еді.', '2 бөлмелі пәтер', 17_000_000, 'housed', now - 20 * day, now - 300 * day);
+  }
   const names = ['Айгерім Бекова', 'Нұрлан Сапаров', 'Әсел Қайратқызы', 'Ерлан Төлеуов', 'Дана Маратқызы', 'Бауыржан Жұмабаев', '', 'Жалғас Серікұлы', ''];
   const amts = [500, 1000, 2000, 2000, 5000, 5000, 10000, 20000];
-  const pick = a => a[Math.floor(Math.random() * a.length)];
   const tick = () => {
-    const name = pick(names);  // демо
-    createDonation({ amount: pick(amts), name, project: pick(['', ...PROJECTS.map(p => p.id)]), method: 'kaspi', donorKey: name || '' });
+    const name = pick(names);
+    createDonation({ amount: pick(amts), name, method: 'kaspi', donorKey: name || '', code: newCode() });
     setTimeout(tick, 3000 + Math.random() * 4000);
   };
   setTimeout(tick, 3000);
