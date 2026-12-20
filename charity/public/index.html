@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Қайырымдылық қорының сайты: жасыл басты бетте қол бұлғап тұрған қазақ кейіпкерлері анимациясы және қор шотында жиналған соманы тікелей көрсететін санауыш. Келуші садақа соммасын таңдап, жобаны белгілеп, қайырымдылық жасай алады; әр түсім экранда +теңге белгісі болып шығады. Charity foundation landing page with a live donation counter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--g:#4f9a4f;--g2:#3f8441;--deep:#173d22;--ink:#16241a;--muted:#5d6e60;--bg:#f4f8f1;--card:#fff;--gold:#f2b632;--line:#dde8d8}
 :root[data-theme=dark]{--ink:#e9f2e6;--muted:#a3b5a5;--bg:#0f1a12;--card:#17251a;--line:#26382a}
@@ -35,9 +35,12 @@ nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:
 .badges svg{width:22px;height:22px}
 h1{margin:0;font-weight:800;font-size:clamp(32px,5.4vw,66px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;max-width:15ch}
 .sub{margin:18px 0 0;font-size:15px;opacity:.78;max-width:52ch}
-.live{margin-top:22px;display:inline-flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(10,40,16,.28);backdrop-filter:blur(6px)}
-.live small{display:block;font-size:12px;opacity:.75;font-weight:500;text-align:left}
-.live b{font-size:clamp(20px,2.6vw,28px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.live{margin-top:24px;display:inline-flex;align-items:center;gap:20px;padding:16px 40px 14px 30px;border-radius:40px;background:rgba(10,40,16,.3);backdrop-filter:blur(6px);box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.live .dot{width:16px;height:16px}
+.live small{display:block;font-size:clamp(13px,1.3vw,16px);opacity:.8;font-weight:600;text-align:left}
+.live .sum{display:flex;align-items:baseline;gap:10px;line-height:.9;margin-top:4px}
+.live b{font-family:'League Gothic','Oswald','Arial Narrow',Impact,sans-serif;font-weight:400;font-size:clamp(64px,9vw,120px);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.live i{font-style:normal;font-weight:800;font-size:clamp(30px,4vw,54px)}
 .dot{width:10px;height:10px;border-radius:50%;background:#ff5a4e;box-shadow:0 0 0 0 rgba(255,90,78,.7);animation:pulse 1.6s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
 .cta{margin-top:18px;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:8px 8px 8px 24px;background:#111;color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s}
@@ -186,7 +189,7 @@ input:focus,select:focus{outline:none;border-color:var(--g)}
     <p class="sub">Сіздің әр теңгеңіз қордың шотына бірден түседі. Қанша жиналғанын осы жерден тікелей көріп отырасыз.</p>
     <div class="live" aria-live="polite">
       <span class="dot" aria-hidden="true"></span>
-      <div><small>Қорда қазір жиналды</small><b id="heroTotal">0 ₸</b></div>
+      <div><small>Қорда қазір жиналды</small><div class="sum"><b id="heroTotal">0</b><i>₸</i></div></div>
     </div>
     <button class="cta" data-give>Садақа салу <i aria-hidden="true">→</i></button>
   </div>
@@ -630,7 +633,8 @@ function animateTotal() {
   const step = t => {
     const k = Math.min(1, (t - t0) / d), e = 1 - (1 - k) ** 3;
     shown.total = from + (to - from) * e;
-    $('total').textContent = $('heroTotal').textContent = fmt(shown.total);
+    $('total').textContent = fmt(shown.total);
+    $('heroTotal').textContent = fmt(shown.total).replace(' ₸', '');
     if (k < 1) raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
