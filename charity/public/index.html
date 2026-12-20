@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мейірім қайырымдылық қоры</title>
+<meta name="claude:search" content="Қайырымдылық қорының сайты: жасыл басты бетте қол бұлғап тұрған қазақ кейіпкерлері анимациясы және қор шотында жиналған соманы тікелей көрсететін санауыш. Келуші садақа соммасын таңдап, жобаны белгілеп, қайырымдылық жасай алады; әр түсім экранда +теңге белгісі болып шығады. Charity foundation landing page with a live donation counter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#4f9a4f;--g2:#3f8441;--deep:#173d22;--ink:#16241a;--muted:#5d6e60;--bg:#f4f8f1;--card:#fff;--gold:#f2b632;--line:#dde8d8}
+:root[data-theme=dark]{--ink:#e9f2e6;--muted:#a3b5a5;--bg:#0f1a12;--card:#17251a;--line:#26382a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:100svh;background:radial-gradient(120% 80% at 50% 20%,#64ad5e 0%,#4f9a4f 45%,#3d8340 100%);color:#fff;overflow:hidden;display:flex;flex-direction:column}
+nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:34px;font-size:14px;font-weight:500}
+.links a{text-decoration:none;opacity:.82}
+.links a:hover{opacity:1}
+.pill{border:0;border-radius:999px;padding:12px 22px;font-weight:600;font-size:14px;background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(6px);transition:background .2s}
+.pill:hover{background:rgba(255,255,255,.32)}
+.pill:focus-visible,.cta:focus-visible,.amt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.center{position:relative;z-index:4;text-align:center;padding:10px 20px 0;display:flex;flex-direction:column;align-items:center}
+.badges{display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.14);margin-bottom:22px}
+.badges span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}
+.badges svg{width:22px;height:22px}
+h1{margin:0;font-weight:800;font-size:clamp(32px,5.4vw,66px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;max-width:15ch}
+.sub{margin:18px 0 0;font-size:15px;opacity:.78;max-width:52ch}
+.live{margin-top:22px;display:inline-flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(10,40,16,.28);backdrop-filter:blur(6px)}
+.live small{display:block;font-size:12px;opacity:.75;font-weight:500;text-align:left}
+.live b{font-size:clamp(20px,2.6vw,28px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff5a4e;box-shadow:0 0 0 0 rgba(255,90,78,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
+.cta{margin-top:18px;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:8px 8px 8px 24px;background:#111;color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}
+.cta i{width:36px;height:36px;border-radius:50%;background:#2b2b2b;display:grid;place-items:center;font-style:normal}
+.crowd{position:relative;flex:1;min-height:clamp(260px,46vh,560px);margin-top:-40px}
+.crowd svg.people{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.chips{position:absolute;inset:0;pointer-events:none;z-index:3}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:12px;background:rgba(255,255,255,.28);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:15px;white-space:nowrap;animation:chip 4.2s ease-out forwards}
+.chip::after{content:"";position:absolute;left:22px;bottom:-7px;border:7px solid transparent;border-top-color:rgba(255,255,255,.3);border-bottom:0}
+.chip em{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--g2);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800}
+@keyframes chip{0%{opacity:0;transform:translateY(20px) scale(.7)}12%{opacity:1;transform:translateY(0) scale(1)}75%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-34px)}}
+
+/* ---------- Sections ---------- */
+section{padding:88px 0}
+h2{margin:0 0 14px;font-size:clamp(28px,3.6vw,44px);line-height:1.08;font-weight:800}
+.lead{margin:0 0 40px;color:var(--muted);max-width:62ch;font-size:17px}
+.fund{background:var(--deep);color:#fff}
+.fund .lead{color:#b9d3bc}
+.fundgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.big{background:var(--g);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:22px}
+.big .total{font-size:clamp(40px,6.4vw,84px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.big .lbl{display:flex;align-items:center;gap:10px;font-weight:600;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats div{background:rgba(0,0,0,.16);border-radius:16px;padding:14px 16px}
+.stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;opacity:.8}
+.bar{height:14px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width 1s ease}
+.goal{display:flex;justify-content:space-between;font-size:14px;margin-top:8px;opacity:.9;flex-wrap:wrap;gap:6px}
+.feed{background:rgba(255,255,255,.06);border-radius:28px;padding:26px;display:flex;flex-direction:column}
+.feed h3{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:10px}
+.feed ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;max-height:430px}
+.feed li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.feed li.new{animation:slide .6s ease}
+@keyframes slide{from{opacity:0;transform:translateY(-12px);background:rgba(242,182,50,.35)}}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#2f6b37}
+.feed .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .pr{font-size:13px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .sum{font-weight:800;color:var(--gold);text-align:right;white-space:nowrap}
+.feed .sum small{display:block;font-weight:500;color:#fff;opacity:.55;font-size:12px}
+
+.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.proj .art{height:170px}
+.proj .art svg{width:100%;height:100%;display:block}
+.proj .body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.proj h3{margin:0;font-size:19px;line-height:1.25}
+.proj p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.proj .bar{background:var(--line);height:10px}
+.proj .bar i{background:var(--g)}
+.proj .nums{display:flex;justify-content:space-between;font-size:14px;gap:8px;flex-wrap:wrap}
+.proj .nums b{font-variant-numeric:tabular-nums}
+.proj button{border:0;border-radius:14px;padding:13px;background:var(--g);color:#fff;font-weight:700}
+.proj button:hover{background:var(--g2)}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:s}
+.step{border-radius:24px;padding:28px;background:var(--card);border:1px solid var(--line)}
+.step .n{width:48px;height:48px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center;margin-bottom:16px}
+.step h3{margin:0 0 8px;font-size:19px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+
+.trust{background:var(--g);color:#fff}
+.trust .lead{color:#e5f3e2}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tgrid div{background:rgba(0,0,0,.14);border-radius:20px;padding:22px 24px}
+.tgrid h3{margin:0 0 6px;font-size:18px}
+.tgrid p{margin:0;opacity:.88;font-size:15px}
+
+footer{background:#0d1f12;color:#cfe0d0;padding:56px 0 34px;font-size:15px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
+footer h4{margin:0 0 10px;color:#fff;font-size:16px}
+footer p{margin:4px 0}
+.note{margin-top:34px;font-size:13px;opacity:.6}
+
+/* ---------- Modal ---------- */
+dialog{border:0;border-radius:28px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,30,14,.55);backdrop-filter:blur(3px)}
+.mhead{background:var(--g);color:#fff;padding:24px 26px;display:flex;justify-content:space-between;align-items:start;gap:12px}
+.mhead h3{margin:0;font-size:22px}
+.mhead p{margin:4px 0 0;opacity:.85;font-size:14px}
+.x{border:0;background:rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;flex:none}
+form{padding:22px 26px 26px;display:flex;flex-direction:column;gap:16px}
+label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:7px}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.amt{border:2px solid var(--line);border-radius:14px;padding:12px 4px;background:transparent;color:var(--ink);font-weight:700;font-size:15px}
+.amt[aria-pressed=true]{border-color:var(--g);background:var(--g);color:#fff}
+input,select{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--g)}
+.row{display:flex;align-items:center;gap:10px;font-weight:500}
+.row input{width:22px;height:22px;accent-color:var(--g)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay label{flex-direction:row;align-items:center;justify-content:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.pay input{position:absolute;opacity:0}
+.pay label:has(input:checked){border-color:var(--g);color:var(--g)}
+.submit{border:0;border-radius:16px;padding:16px;background:#111;color:#fff;font-weight:700;font-size:16px}
+.submit:disabled{opacity:.5}
+.test{font-size:13px;color:var(--muted);margin:0;text-align:center}
+.thanks{padding:40px 26px;text-align:center}
+.thanks h3{font-size:24px;margin:10px 0}
+.thanks p{color:var(--muted)}
+
+@media(max-width:900px){
+  .links{display:none}
+  .fundgrid,.projects,.steps,.tgrid,.fgrid{grid-template-columns:minmax(0,1fr)}
+  .crowd{margin-top:-10px}
+}
+@media(max-width:600px){
+  .hero{min-height:auto}
+  .crowd{flex:none;height:250px;min-height:0;margin-top:10px}
+  nav{padding:16px 18px}
+  .badges{display:none}
+  .stats b{font-size:18px}
+  .amts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .big{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <nav>
+    <a class="logo" href="#top" aria-label="Мейірім">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C7 21.5 3 16.8 3 11.4 3 7.3 6.2 4 10.2 4c2.4 0 4.5 1.2 5.8 3.1C17.3 5.2 19.4 4 21.8 4 25.8 4 29 7.3 29 11.4c0 5.4-4 10.1-13 16.6Z" fill="#fff"/><path d="M16 9.5v13M10.5 14.5h11" stroke="#4f9a4f" stroke-width="2.6" stroke-linecap="round"/></svg>
+      Мейірім
+    </a>
+    <div class="links">
+      <a href="#fund">Қор шоты</a>
+      <a href="#projects">Жобалар</a>
+      <a href="#how">Қалай көмектесем?</a>
+      <a href="#contact">Байланыс</a>
+    </div>
+    <button class="pill" data-give>Садақа беру</button>
+  </nav>
+
+  <div class="center">
+    <div class="badges" aria-hidden="true">
+      <span><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#f14635"/><rect x="5" y="9" width="7" height="2" rx="1" fill="#fff"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="#1d6b3a"/><circle cx="16" cy="12" r="3" fill="#f2b632"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11Z" fill="#4f9a4f"/></svg></span>
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f2b632"/><text x="12" y="16.5" font-size="12" font-weight="800" text-anchor="middle" fill="#7a4d00">₸</text></svg></span>
+      <span><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18V9l6-4 6 4v9" fill="none" stroke="#173d22" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="12" width="4" height="6" fill="#4f9a4f"/></svg></span>
+    </div>
+    <h1>Бір садақа — мыңдаған үміт</h1>
+    <p class="sub">Сіздің әр теңгеңіз қордың шотына бірден түседі. Қанша жиналғанын осы жерден тікелей көріп отырасыз.</p>
+    <div class="live" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <div><small>Қорда қазір жиналды</small><b id="heroTotal">0 ₸</b></div>
+    </div>
+    <button class="cta" data-give>Садақа салу <i aria-hidden="true">→</i></button>
+  </div>
+
+  <div class="crowd" aria-label="Қол бұлғап тұрған қазақ отбасылары">
+    <svg class="people" id="people" viewBox="40 200 1520 360" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ақ қалпақ, тақия, кимешек киген қазақтар қол бұлғап тұр"></svg>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<section class="fund" id="fund">
+  <div class="wrap">
+    <h2>Қордың шоты — тікелей эфирде</h2>
+    <p class="lead">Мұнда ешнәрсе жасырын емес: әр түсім бірнеше секундта осы санауышқа қосылады, ал тізімде кім, қай жобаға, қанша салғаны көрінеді.</p>
+    <div class="fundgrid">
+      <div class="big">
+        <div class="lbl"><span class="dot" aria-hidden="true"></span>Барлығы жиналды</div>
+        <div class="total" id="total">0 ₸</div>
+        <div class="stats">
+          <div><b id="today">0 ₸</b><span>бүгін</span></div>
+          <div><b id="donors">0</b><span>садақа берушілер</span></div>
+          <div><b id="count">0</b><span>түсімдер саны</span></div>
+        </div>
+        <div>
+          <div class="bar"><i id="goalBar" style="width:0"></i></div>
+          <div class="goal"><span>Жылдық мақсат: <b id="goal">0 ₸</b></span><span id="goalPct">0%</span></div>
+        </div>
+      </div>
+      <div class="feed">
+        <h3><span class="dot" aria-hidden="true"></span>Соңғы садақалар</h3>
+        <ul id="feed"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Жобалар</h2>
+    <p class="lead">Садақаңызды нақты бір іске бағыттай аласыз. Әр жобаның өз санауышы бар.</p>
+    <div class="projects" id="projList"></div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <h2>Қалай көмектесем?</h2>
+    <p class="lead">Үш қадам, бір минут. Тіркелу қажет емес.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Соманы таңдаңыз</h3><p>500 теңгеден бастап кез келген сома. Атыңызды жазуға немесе жасырын қалуға болады.</p></div>
+      <div class="step"><div class="n">2</div><h3>Kaspi немесе картамен төлеңіз</h3><p>Төлем банк арқылы қауіпсіз өтеді, карта деректері біздің сайтта сақталмайды.</p></div>
+      <div class="step"><div class="n">3</div><h3>Нәтижесін көріңіз</h3><p>Садақаңыз бірден санауышқа қосылады, ал жоба аяқталғанда фото және есеп жарияланады.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap">
+    <h2>Ашықтық — басты қағидамыз</h2>
+    <p class="lead">Халықтың сенімі — қордың негізі. Сондықтан әр теңгенің жолы көрініп тұрады.</p>
+    <div class="tgrid">
+      <div><h3>Тікелей санауыш</h3><p>Қор шотындағы сома нақты уақытта жаңарады, оны ешкім қолмен өзгерте алмайды.</p></div>
+      <div><h3>Ай сайынғы есеп</h3><p>Кіріс пен шығыс, сатып алынған заттардың чектері және фотолар жарияланады.</p></div>
+      <div><h3>Жобаға бағыттау</h3><p>Белгілі бір жобаға салынған садақа тек сол жобаға ғана жұмсалады.</p></div>
+      <div><h3>Жасырын садақа</h3><p>«Оң қолыңның бергенін сол қолың білмесін» — атыңызды көрсетпей беруге болады.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="#top" style="color:#fff">
+          <svg viewBox="0 0 32 32" aria-hidden="true" style="width:30px;height:30px"><path d="M16 28C7 21.5 3 16.8 3 11.4 3 7.3 6.2 4 10.2 4c2.4 0 4.5 1.2 5.8 3.1C17.3 5.2 19.4 4 21.8 4 25.8 4 29 7.3 29 11.4c0 5.4-4 10.1-13 16.6Z" fill="#4f9a4f"/><path d="M16 9.5v13M10.5 14.5h11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+          Мейірім
+        </a>
+        <p style="margin-top:12px;max-width:40ch">Қайырымдылық қоры. Мұқтаж отбасыларға, балаларға және қарттарға көмек.</p>
+      </div>
+      <div>
+        <h4>Байланыс</h4>
+        <p>Телефон: +7 (700) 000-00-00</p>
+        <p>Пошта: info@meyirim.kz</p>
+        <p>Астана қ.</p>
+      </div>
+      <div>
+        <h4>Деректемелер</h4>
+        <p>БСН: 000000000000</p>
+        <p>Kaspi Gold / шот: толтырылады</p>
+      </div>
+    </div>
+    <p class="note">Байланыс деректері мен сандар — үлгі. Қор тіркелгеннен кейін нақтыларымен ауыстырылады.</p>
+  </div>
+</footer>
+
+<dialog id="give">
+  <div id="giveBody">
+    <div class="mhead">
+      <div><h3>Садақа беру</h3><p>Сома бірден қор шотына қосылады</p></div>
+      <button class="x" type="button" data-close aria-label="Жабу">×</button>
+    </div>
+    <form id="giveForm">
+      <div>
+        <label style="margin-bottom:8px">Сома</label>
+        <div class="amts" id="amts"></div>
+      </div>
+      <label>Басқа сома, ₸<input id="amount" type="number" inputmode="numeric" min="100" step="100" value="2000"></label>
+      <label>Жоба<select id="project"></select></label>
+      <label>Атыңыз<input id="name" type="text" placeholder="Мысалы: Айгерім" maxlength="40" autocomplete="given-name"></label>
+      <label class="row"><input id="anon" type="checkbox"> Атымды көрсетпеу (жасырын)</label>
+      <div class="pay">
+        <label><input type="radio" name="pay" id="payKaspi" value="kaspi" checked>Kaspi</label>
+        <label><input type="radio" name="pay" id="payCard" value="card">Банк картасы</label>
+      </div>
+      <button class="submit" id="submit" type="submit">Садақа салу</button>
+      <p class="test" id="mode">Тест режимі: нақты ақша алынбайды.</p>
+    </form>
+  </div>
+</dialog>
+
+<script>
+{
+/* =========================================================
+   1. Қазақ кейіпкерлері (SVG) — қол бұлғау анимациясы
+   ========================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('people');
+const SKIN = ['#f2c9a1', '#e9b48a', '#dca076', '#f5d3b2', '#e3ab82'];
+const HAIR = '#1d1512';
+
+const defs = `
+<defs>
+  <linearGradient id="shadeH" x1="0" x2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/>
+  </linearGradient>
+  <radialGradient id="headHi" cx=".38" cy=".3" r=".75">
+    <stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#7a3d1c" stop-opacity=".18"/>
+  </radialGradient>
+  <radialGradient id="floor" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="orn" width="14" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0 5 Q3.5 0 7 5 T14 5" fill="none" stroke="#f2c14e" stroke-width="1.6"/>
+  </pattern>
+  <pattern id="ornR" width="14" height="10" patternUnits="userSpaceOnUse">
+    <path d="M0 5 Q3.5 0 7 5 T14 5" fill="none" stroke="#c8262c" stroke-width="1.6"/>
+  </pattern>
+</defs>`;
+
+/* Бір қолдың SVG-і: иықтан (0,0) жоғары қарай; иық пен шынтақта айналады */
+function arm(o, side, i) {
+  const s = side;                          // -1 сол, 1 оң
+  const up = 54, fore = 50;
+  const base = o.armBase[side < 0 ? 0 : 1];
+  const amp = o.amp || 16;
+  const dur = (o.speed || 1.4) + (i % 3) * 0.15;
+  const delay = -((i * 0.37) % dur).toFixed(2);
+  const sleeve = o.sleeve || o.top;
+  const r = base, a = base + s * amp;
+  return `
+  <g transform="translate(${s * o.sh},${-196})">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="${r};${a};${r}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      <path d="M-9 4 L-8 ${-up} L8 ${-up} L9 4 Z" fill="${sleeve}"/>
+      <path d="M-9 4 L-8 ${-up} L8 ${-up} L9 4 Z" fill="url(#shadeH)"/>
+      ${o.cuff ? `<rect x="-9" y="${-up - 4}" width="18" height="7" rx="3" fill="${o.cuff}"/>` : ''}
+      <g transform="translate(0,${-up})">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="${s * -8};${s * 22};${s * -8}" dur="${(dur / 2).toFixed(2)}s" begin="${delay}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+          <path d="M-7.5 0 L-6.5 ${-fore + 8} L6.5 ${-fore + 8} L7.5 0 Z" fill="${o.foreSkin ? o.skin : sleeve}"/>
+          <path d="M-7.5 0 L-6.5 ${-fore + 8} L6.5 ${-fore + 8} L7.5 0 Z" fill="url(#shadeH)"/>
+          ${hand(o.skin, -fore)}
+        </g>
+      </g>
+    </g>
+  </g>`;
+}
+function hand(skin, y) {
+  return `<g transform="translate(0,${y})">
+    <ellipse cx="0" cy="2" rx="10" ry="11" fill="${skin}"/>
+    <rect x="-9" y="-14" width="4.4" height="14" rx="2.2" fill="${skin}"/>
+    <rect x="-4.2" y="-17" width="4.4" height="17" rx="2.2" fill="${skin}"/>
+    <rect x="0.6" y="-16" width="4.4" height="16" rx="2.2" fill="${skin}"/>
+    <rect x="5.2" y="-12" width="4.2" height="12" rx="2.1" fill="${skin}"/>
+    <rect x="8" y="-2" width="4.2" height="10" rx="2.1" transform="rotate(-35 10 3)" fill="${skin}"/>
+    <ellipse cx="0" cy="2" rx="10" ry="11" fill="url(#headHi)"/>
+  </g>`;
+}
+function downArm(o, side) {
+  const s = side, sleeve = o.sleeve || o.top;
+  return `<g transform="translate(${s * o.sh},-196) rotate(${s * -12})">
+    <path d="M-9 0 L-8 86 L8 86 L9 0 Z" fill="${sleeve}"/><path d="M-9 0 L-8 86 L8 86 L9 0 Z" fill="url(#shadeH)"/>
+    <ellipse cx="0" cy="93" rx="9" ry="10" fill="${o.skin}"/></g>`;
+}
+
+function face(o) {
+  const c = o.skin;
+  let f = `
+  <ellipse cx="-28" cy="-232" rx="6" ry="8" fill="${c}"/><ellipse cx="28" cy="-232" rx="6" ry="8" fill="${c}"/>
+  <ellipse cx="0" cy="-234" rx="28" ry="31" fill="${c}"/>
+  <ellipse cx="0" cy="-234" rx="28" ry="31" fill="url(#headHi)"/>`;
+  // шаш
+  if (o.hair === 'short') f += `<path d="M-28 -238 Q-30 -268 0 -268 Q30 -268 28 -238 Q24 -256 0 -256 Q-22 -256 -28 -238Z" fill="${HAIR}"/>`;
+  if (o.hair === 'bangs') f += `<path d="M-29 -232 Q-32 -270 0 -269 Q32 -270 29 -232 Q26 -252 10 -255 Q0 -246 -12 -254 Q-26 -250 -29 -232Z" fill="${HAIR}"/>`;
+  // көздер: қазақи бадам пішінді, күлімдеген
+  f += `
+  <path d="M-19 -240 Q-12 -245 -5 -241" stroke="${HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M5 -241 Q12 -245 19 -240" stroke="${HAIR}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (o.closedEyes) {
+    f += `<path d="M-18 -230 Q-12 -236 -6 -230" stroke="#2a1a14" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M6 -230 Q12 -236 18 -230" stroke="#2a1a14" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  } else {
+    f += `<path d="M-19 -231 Q-12 -237 -5 -231 Q-12 -228 -19 -231Z" fill="#2a1a14"/>
+          <path d="M5 -231 Q12 -237 19 -231 Q12 -228 5 -231Z" fill="#2a1a14"/>
+          <circle cx="-10" cy="-232.5" r="1.3" fill="#fff"/><circle cx="14" cy="-232.5" r="1.3" fill="#fff"/>`;
+  }
+  f += `
+  <ellipse cx="-17" cy="-220" rx="6" ry="3.6" fill="#ec7f74" opacity=".45"/><ellipse cx="17" cy="-220" rx="6" ry="3.6" fill="#ec7f74" opacity=".45"/>
+  <path d="M-2 -226 Q0 -221 3 -223" stroke="#b9724f" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M-12 -214 Q0 -200 12 -214 Z" fill="#8c2b2b"/><path d="M-9 -213.5 L9 -213.5 L8 -211 L-8 -211Z" fill="#fff"/>
+  <path d="M-6 -206 Q0 -203 6 -206 Q0 -209 -6 -206Z" fill="#e0605c"/>`;
+  if (o.beard) f += `<path d="M-14 -212 Q-16 -190 0 -182 Q16 -190 14 -212 Q8 -204 0 -204 Q-8 -204 -14 -212Z" fill="#eeeae4"/>
+     <path d="M-14 -214 Q-7 -219 0 -215 Q7 -219 14 -214 Q8 -211 0 -213 Q-8 -211 -14 -214Z" fill="#eeeae4"/>`;
+  if (o.mustache) f += `<path d="M-13 -215 Q-6 -220 0 -216 Q6 -220 13 -215 Q7 -213 0 -214.5 Q-7 -213 -13 -215Z" fill="${HAIR}"/>`;
+  if (o.glasses) f += `<g fill="none" stroke="#3a2a22" stroke-width="2.4"><circle cx="-12" cy="-231" r="9"/><circle cx="12" cy="-231" r="9"/><path d="M-3 -231 H3"/></g>`;
+  return f;
+}
+
+function hat(o) {
+  switch (o.hat) {
+    case 'kalpak': // ақ қалпақ
+      return `<path d="M-33 -250 Q-30 -296 0 -312 Q30 -296 33 -250Z" fill="#f7f4ec"/>
+        <path d="M-33 -250 Q-30 -296 0 -312 Q30 -296 33 -250Z" fill="url(#shadeH)"/>
+        <path d="M-16 -300 Q0 -290 16 -300" stroke="#1b1b1b" stroke-width="1.6" fill="none"/>
+        <path d="M-38 -246 Q-34 -262 -4 -262 L-2 -248 Q-20 -250 -38 -246Z" fill="#141414"/>
+        <path d="M38 -246 Q34 -262 4 -262 L2 -248 Q20 -250 38 -246Z" fill="#141414"/>
+        <path d="M-34 -253 Q-20 -258 -6 -256 M34 -253 Q20 -258 6 -256" stroke="#f2c14e" stroke-width="1.4" fill="none"/>`;
+    case 'takiya':
+      return `<path d="M-29 -250 Q-28 -284 0 -286 Q28 -284 29 -250 Q0 -256 -29 -250Z" fill="${o.hatColor || '#1f3f8a'}"/>
+        <path d="M-29 -250 Q0 -256 29 -250 L28 -258 Q0 -264 -28 -258Z" fill="url(#orn)"/>
+        <circle cx="0" cy="-276" r="3" fill="#f2c14e"/>`;
+    case 'ukitakiya': // үкілі тақия
+      return `<path d="M-29 -252 Q-28 -284 0 -286 Q28 -284 29 -252 Q0 -258 -29 -252Z" fill="${o.hatColor || '#b3202a'}"/>
+        <path d="M-29 -252 Q0 -258 29 -252 L28 -260 Q0 -266 -28 -260Z" fill="url(#orn)"/>
+        <g transform="translate(4,-284)">
+          <animateTransform attributeName="transform" type="rotate" values="-6;8;-6" additive="sum" dur="1.6s" repeatCount="indefinite"/>
+          <path d="M0 0 Q-6 -24 4 -48 Q8 -26 10 -4Z" fill="#fff"/>
+          <path d="M2 -2 Q6 -20 12 -36 Q16 -18 10 -2Z" fill="#f1f1f1"/>
+          <path d="M2 0 Q1 -20 5 -42" stroke="#ccc" stroke-width="1" fill="none"/>
+        </g>`;
+    case 'kimeshek': // әже кимешегі (алдыңғы өрнек жиегі)
+      return `<path d="M-27 -244 Q0 -270 27 -244" stroke="url(#ornR)" stroke-width="8" fill="none"/>`;
+    case 'oramal': // орамал
+      return `<path d="M-34 -232 Q-36 -280 0 -282 Q36 -280 34 -232 Q30 -252 0 -258 Q-30 -252 -34 -232Z" fill="${o.hatColor || '#d64a7a'}"/>
+        <path d="M-34 -232 Q-36 -280 0 -282 Q36 -280 34 -232 Q30 -252 0 -258 Q-30 -252 -34 -232Z" fill="url(#shadeH)"/>
+        <circle cx="-14" cy="-266" r="2.4" fill="#fff" opacity=".8"/><circle cx="6" cy="-272" r="2.4" fill="#fff" opacity=".8"/><circle cx="20" cy="-260" r="2.4" fill="#fff" opacity=".8"/>`;
+    case 'cap':
+      return `<path d="M-29 -246 Q-30 -284 0 -285 Q30 -284 29 -246Z" fill="${o.hatColor || '#f0c419'}"/>
+        <path d="M-6 -250 Q30 -254 48 -246 Q30 -240 -6 -244Z" fill="${o.hatColor || '#f0c419'}"/><path d="M-29 -246 Q-30 -284 0 -285 Q30 -284 29 -246Z" fill="url(#shadeH)"/>`;
+    default: return '';
+  }
+}
+
+function hatBack(o) {
+  if (o.hat !== 'kimeshek') return '';
+  return `<path d="M-36 -236 Q-38 -282 0 -284 Q38 -282 36 -236 Q34 -196 22 -186 L-22 -186 Q-34 -196 -36 -236Z" fill="#fbfaf6"/>
+    <path d="M-36 -236 Q-38 -282 0 -284 Q38 -282 36 -236 Q34 -196 22 -186 L-22 -186 Q-34 -196 -36 -236Z" fill="url(#shadeH)"/>
+    <path d="M-26 -196 L26 -196 L32 -150 L-32 -150Z" fill="#fbfaf6"/><path d="M-29 -166 H29" stroke="url(#ornR)" stroke-width="7"/>`;
+}
+function backHair(o) {
+  if (o.hair === 'braids') return `
+    <path d="M-30 -236 Q-34 -276 0 -274 Q34 -276 30 -236 Q28 -256 0 -258 Q-28 -256 -30 -236Z" fill="${HAIR}"/>`;
+  if (o.hair === 'long') return `<path d="M-32 -236 Q-36 -280 0 -276 Q36 -280 32 -236 L34 -175 Q0 -165 -34 -175Z" fill="${HAIR}"/>`;
+  return '';
+}
+function braids(o) {
+  if (o.hair !== 'braids') return '';
+  return [-1, 1].map(s => `<g transform="translate(${s * 24},-222)">
+    ${[0, 13, 26, 39, 52].map(y => `<ellipse cx="0" cy="${y}" rx="6.5" ry="8" fill="${HAIR}"/>`).join('')}
+    <rect x="-5" y="58" width="10" height="5" rx="2" fill="${o.bow || '#e8384f'}"/></g>`).join('');
+}
+
+function body(o) {
+  const w = o.sh + 4;
+  const len = o.coat ? -50 : o.dress ? -40 : -100;
+  let b = '';
+  // аяқтар
+  if (!o.dress || o.dress === 'short') {
+    b += `<rect x="-21" y="-112" width="18" height="108" rx="7" fill="${o.pants}"/><rect x="3" y="-112" width="18" height="108" rx="7" fill="${o.pants}"/>
+          <rect x="-21" y="-112" width="42" height="108" fill="url(#shadeH)" opacity=".6"/>`;
+  } else {
+    b += `<rect x="-14" y="-60" width="10" height="56" rx="5" fill="${o.skin}"/><rect x="4" y="-60" width="10" height="56" rx="5" fill="${o.skin}"/>`;
+  }
+  b += `<ellipse cx="-12" cy="-4" rx="15" ry="7" fill="${o.shoes || '#3b2a20'}"/><ellipse cx="12" cy="-4" rx="15" ry="7" fill="${o.shoes || '#3b2a20'}"/>`;
+  // мойын
+  b += `<rect x="-9" y="-210" width="18" height="18" fill="${o.skin}"/><rect x="-9" y="-210" width="18" height="8" fill="#000" opacity=".1"/>`;
+  // дене
+  const hem = o.dress ? -40 : o.coat ? -50 : -100;
+  const hw = o.dress ? w + 16 : o.coat ? w + 6 : w - 4;
+  const torso = `M${-w} -200 Q0 -208 ${w} -200 L${hw} ${hem} Q0 ${hem + 6} ${-hw} ${hem}Z`;
+  b += `<path d="${torso}" fill="${o.top}"/>`;
+  if (o.dress) b += `<path d="M${-w + 2} -150 L${w - 2} -150 L${hw} ${hem} Q0 ${hem + 6} ${-hw} ${hem}Z" fill="${o.dressColor || o.top}"/>
+     <path d="M${-hw + 1} ${hem - 9} Q0 ${hem - 3} ${hw - 1} ${hem - 9}" stroke="url(#orn)" stroke-width="8" fill="none"/>`;
+  // камзол (әйелдер жилеті)
+  if (o.vest) b += `<path d="M${-w} -200 Q-12 -204 -8 -196 L-10 -120 L${-w + 2} -118Z" fill="${o.vest}"/>
+     <path d="M${w} -200 Q12 -204 8 -196 L10 -120 L${w - 2} -118Z" fill="${o.vest}"/>
+     <path d="M-8 -196 L-10 -120 M8 -196 L10 -120" stroke="#f2c14e" stroke-width="3"/>`;
+  // шапан
+  if (o.coat) b += `<path d="M-4 -204 L-4 ${hem} M4 -204 L4 ${hem}" stroke="url(#orn)" stroke-width="9"/>
+     <path d="M${-hw} ${hem - 8} Q0 ${hem - 2} ${hw} ${hem - 8}" stroke="url(#orn)" stroke-width="7" fill="none"/>
+     <rect x="${-w + 2}" y="-130" width="${2 * w - 4}" height="9" fill="${o.belt || '#6b3b1f'}"/>`;
+  if (o.shirtLogo) b += `<circle cx="0" cy="-160" r="13" fill="${o.shirtLogo}" opacity=".9"/><path d="M0 -153 C-9 -159 -10 -168 -4 -169 C-2 -169 0 -167 0 -165 C0 -167 2 -169 4 -169 C10 -168 9 -159 0 -153Z" fill="#fff"/>`;
+  if (o.stripes) b += `<path d="M${-w + 4} -170 H${w - 4} M${-w + 5} -150 H${w - 5} M${-w + 6} -130 H${w - 6}" stroke="${o.stripes}" stroke-width="6" opacity=".8"/>`;
+  b += `<path d="${torso}" fill="url(#shadeH)"/>`;
+  return b;
+}
+
+function person(o, i) {
+  const arms = o.arms || 'both';
+  const up = [arms === 'both' || arms === 'left', arms === 'both' || arms === 'right'];
+  const bob = (1.4 + (i % 4) * 0.12).toFixed(2);
+  return `<g transform="translate(${o.x},${o.y || 560}) scale(${o.s})">
+    <ellipse cx="0" cy="0" rx="60" ry="10" fill="url(#floor)"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="${bob}s" begin="${-(i * .29).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+      ${up[0] ? '' : downArm(o, -1)}${up[1] ? '' : downArm(o, 1)}
+      ${backHair(o)}
+      ${body(o)}
+      ${hatBack(o)}
+      ${braids(o)}
+      ${face(o)}
+      ${hat(o)}
+      ${up[0] ? arm(o, -1, i) : ''}${up[1] ? arm(o, 1, i + 1) : ''}
+    </g>
+  </g>`;
+}
+
+/* Халық: артқы қатар — ересектер, алдыңғы қатар — балалар */
+const back = [
+  {x: 95,  s: 1.05, skin: SKIN[0], hair: 'short', hat: 'kalpak', top: '#2f5d9e', sleeve: '#2f5d9e', coat: 1, pants: '#2a2f3a', arms: 'left', armBase: [-28, 25], mustache: 1},
+  {x: 230, s: 1.0,  skin: SKIN[3], hair: 'braids', hat: 'ukitakiya', top: '#e7e1d6', dress: 1, dressColor: '#c92e45', vest: '#5b1a6e', pants: '#333', arms: 'both', armBase: [-30, 30], bow: '#f2c14e'},
+  {x: 360, s: 1.08, skin: SKIN[1], hair: 'short', hat: 'takiya', hatColor: '#0f5a3a', top: '#f2f2f2', sleeve: '#f2f2f2', pants: '#3b4f73', arms: 'right', armBase: [-20, 18], glasses: 1},
+  {x: 488, s: 1.02, skin: SKIN[2], hair: 'short', hat: 'kalpak', top: '#7a2f2a', coat: 1, belt: '#2b1a12', pants: '#26222a', arms: 'both', armBase: [-22, 34], beard: 1, closedEyes: 1},
+  {x: 615, s: 0.98, skin: SKIN[0], hair: 'long', top: '#ef7f3a', pants: '#3f6ab0', arms: 'both', armBase: [-34, 24], shirtLogo: '#4f9a4f'},
+  {x: 740, s: 1.12, skin: SKIN[4], hair: 'short', top: '#6db35d', sleeve: '#6db35d', stripes: '#4f8f45', pants: '#5b3f8a', arms: 'both', armBase: [-18, 20]},
+  {x: 870, s: 1.0,  skin: SKIN[3], hair: 'bangs', hat: 'oramal', hatColor: '#2b8fd6', top: '#fff', dress: 1, dressColor: '#1f7aa8', vest: '#0f3d5e', arms: 'right', armBase: [-20, 26]},
+  {x: 1000,s: 1.06, skin: SKIN[1], hair: 'short', hat: 'cap', hatColor: '#f0c419', top: '#d93b3b', sleeve: '#d93b3b', pants: '#2f3542', arms: 'both', armBase: [-30, 30], mustache: 1},
+  {x: 1130,s: 0.97, skin: SKIN[0], hair: 'bangs', hat: 'kimeshek', top: '#3b6b4c', dress: 1, dressColor: '#2c5a3d', vest: '#1c3b28', arms: 'left', armBase: [-22, 20], closedEyes: 1, glasses: 0},
+  {x: 1258,s: 1.07, skin: SKIN[2], hair: 'short', hat: 'kalpak', top: '#1e6f5c', coat: 1, pants: '#222', arms: 'both', armBase: [-26, 22]},
+  {x: 1385,s: 1.0,  skin: SKIN[3], hair: 'braids', hat: 'takiya', hatColor: '#6b2a8c', top: '#f4d35e', dress: 1, dressColor: '#f2a93b', vest: '#8a3a12', arms: 'both', armBase: [-24, 32]},
+  {x: 1510,s: 1.04, skin: SKIN[4], hair: 'short', hat: 'takiya', hatColor: '#141414', top: '#4a4a8c', sleeve: '#4a4a8c', pants: '#2d2d2d', arms: 'left', armBase: [-30, 20], glasses: 1},
+];
+const front = [
+  {x: 170, s: .72, skin: SKIN[3], hair: 'braids', hat: 'ukitakiya', hatColor: '#1f6fb3', top: '#fff', dress: 'short', dressColor: '#e8486f', pants: '#e8486f', arms: 'both', armBase: [-26, 26], bow: '#fff'},
+  {x: 420, s: .7,  skin: SKIN[0], hair: 'short', hat: 'takiya', hatColor: '#c92e45', top: '#2f80d1', sleeve: '#2f80d1', pants: '#e6a23c', arms: 'right', armBase: [-20, 30]},
+  {x: 560, s: .66, skin: SKIN[1], hair: 'bangs', top: '#7bd389', pants: '#335', arms: 'both', armBase: [-30, 30], closedEyes: 1},
+  {x: 800, s: .74, skin: SKIN[2], hair: 'short', hat: 'kalpak', top: '#f2c14e', sleeve: '#f2c14e', pants: '#a33', arms: 'both', armBase: [-22, 22]},
+  {x: 1065,s: .68, skin: SKIN[3], hair: 'braids', top: '#9c5ad6', dress: 'short', dressColor: '#9c5ad6', pants: '#9c5ad6', arms: 'left', armBase: [-28, 22], bow: '#f2c14e'},
+  {x: 1300,s: .71, skin: SKIN[0], hair: 'short', hat: 'cap', hatColor: '#2b8fd6', top: '#e85d3a', sleeve: '#e85d3a', pants: '#2b2f3a', arms: 'both', armBase: [-24, 28]},
+];
+for (const p of [...back, ...front]) p.sh = p.sh || 30;
+front.forEach(p => p.y = 575);
+const mq = matchMedia('(max-width:700px)');
+const fit = () => svg.setAttribute('preserveAspectRatio', mq.matches ? 'xMidYMax slice' : 'xMidYMax meet');
+fit(); mq.addEventListener?.('change', fit);
+svg.innerHTML = defs + back.map(person).join('') + front.map((p, i) => person(p, i + 20)).join('');
+
+/* қол көтерген адамдардың шамамен басының үсті (чиптер үшін), % */
+const spots = back.map(p => ({x: p.x, y: 560 - 335 * p.s}));
+
+/* =========================================================
+   2. Деректер: сервер (SSE) немесе демо режимі
+   ========================================================= */
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+const state = {total: 0, today: 0, donors: 0, count: 0, goal: 50000000, projects: [], recent: [], demo: false};
+let shown = {total: 0};
+
+const PROJECTS = [
+  {id: 'school', title: 'Ауыл мектебіне кітапхана', text: 'Шалғай ауылдағы мектепке 2 000 кітап, сөрелер мен компьютерлер.', goal: 3500000, color: '#f2b632'},
+  {id: 'winter', title: 'Балаларға қысқы киім', text: 'Көпбалалы отбасылардағы 400 балаға күртке, етік және бөрік.', goal: 6000000, color: '#2b8fd6'},
+  {id: 'health', title: 'Науқас балалардың емі', text: 'Ота мен оңалтуды қажет ететін балалардың ем ақысын төлеу.', goal: 15000000, color: '#e8486f'},
+];
+
+function relTime(t) {
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 60) return 'жаңа ғана';
+  if (s < 3600) return Math.floor(s / 60) + ' мин бұрын';
+  if (s < 86400) return Math.floor(s / 3600) + ' сағ бұрын';
+  return Math.floor(s / 86400) + ' күн бұрын';
+}
+function projTitle(id) { return (state.projects.find(p => p.id === id) || {}).title || 'Жалпы қор'; }
+
+function renderFeed(newId) {
+  $('feed').innerHTML = state.recent.slice(0, 8).map(d => {
+    const nm = d.name || 'Жасырын';
+    return `<li class="${d.id === newId ? 'new' : ''}"><span class="av">${esc(nm[0].toUpperCase())}</span>
+      <div><div class="nm">${esc(nm)}</div><div class="pr">${esc(projTitle(d.project))}</div></div>
+      <div class="sum">+${esc(fmt(d.amount))}<small>${relTime(d.at)}</small></div></li>`;
+  }).join('');
+}
+const art = {
+  school: c => `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#fdf3d6"/><rect x="60" y="70" width="180" height="90" fill="#fff" stroke="#e0c070" stroke-width="3"/><path d="M50 74 150 24 250 74Z" fill="${c}"/><rect x="132" y="110" width="36" height="50" fill="#4f9a4f"/>${[80, 100, 190, 210].map(x => `<rect x="${x}" y="90" width="14" height="40" rx="2" fill="${['#e8486f', '#2b8fd6', '#4f9a4f', '#f2b632'][x % 4]}"/>`).join('')}</svg>`,
+  winter: c => `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#e3f1fb"/>${[30, 90, 160, 230, 270, 60, 200].map((x, i) => `<circle cx="${x}" cy="${20 + i * 17 % 60}" r="4" fill="#fff"/>`).join('')}<path d="M110 50 h80 l20 30 -18 8 v70 h-84 v-70 l-18 -8z" fill="${c}"/><path d="M150 50 v108" stroke="#f2c14e" stroke-width="5"/><path d="M128 50 q22 18 44 0" fill="#1c5f99"/></svg>`,
+  health: c => `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#fde6ec"/><path d="M150 140C100 104 80 80 80 56a32 32 0 0 1 70-14 32 32 0 0 1 70 14c0 24-20 48-70 84Z" fill="${c}"/><path d="M150 62v44M128 84h44" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>`,
+};
+function renderProjects() {
+  $('projList').innerHTML = state.projects.map(p => {
+    const pct = Math.min(100, p.raised / p.goal * 100);
+    return `<article class="proj"><div class="art">${(art[p.id] || art.health)(p.color || '#4f9a4f')}</div>
+      <div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+      <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="nums"><span>Жиналды: <b>${esc(fmt(p.raised))}</b></span><span>${pct.toFixed(0)}%</span></div>
+      <div class="nums" style="opacity:.7"><span>Мақсат: ${esc(fmt(p.goal))}</span></div>
+      <button data-give="${esc(p.id)}">Осы жобаға көмектесу</button></div></article>`;
+  }).join('');
+  $('project').innerHTML = `<option value="">Жалпы қор (қажеттісіне)</option>` +
+    state.projects.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('');
+}
+function renderStats() {
+  $('today').textContent = fmt(state.today);
+  $('donors').textContent = state.donors.toLocaleString('ru-RU');
+  $('count').textContent = state.count.toLocaleString('ru-RU');
+  $('goal').textContent = fmt(state.goal);
+  const pct = Math.min(100, state.total / state.goal * 100);
+  $('goalBar').style.width = pct.toFixed(2) + '%';
+  $('goalPct').textContent = pct.toFixed(1) + '%';
+}
+
+/* санауыштың біркелкі өсуі */
+let raf;
+function animateTotal() {
+  cancelAnimationFrame(raf);
+  const from = shown.total, to = state.total, t0 = performance.now(), d = 1200;
+  const step = t => {
+    const k = Math.min(1, (t - t0) / d), e = 1 - (1 - k) ** 3;
+    shown.total = from + (to - from) * e;
+    $('total').textContent = $('heroTotal').textContent = fmt(shown.total);
+    if (k < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+/* бас үстінде «+5 000 ₸» чипі */
+function chip(amount) {
+  const box = $('chips'), cb = box.getBoundingClientRect(), m = svg.getScreenCTM();
+  const p = spots[Math.floor(Math.random() * spots.length)];
+  if (!m) return;
+  const pt = new DOMPoint(p.x, p.y).matrixTransform(m);
+  const x = pt.x - cb.left - 30, y = pt.y - cb.top - 60;
+  if (x < 4 || x > cb.width - 130) return chip.retry = (chip.retry || 0) + 1 < 5 ? chip(amount) : (chip.retry = 0);
+  chip.retry = 0;
+  const el = document.createElement('div');
+  el.className = 'chip';
+  el.style.left = x + 'px'; el.style.top = Math.max(0, y) + 'px';
+  el.innerHTML = `<em>₸</em>+${esc(fmt(amount).replace(' ₸', ''))}`;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 4300);
+}
+
+function applySnapshot(s) {
+  Object.assign(state, s);
+  renderStats(); renderProjects(); renderFeed(); animateTotal();
+}
+function applyDonation(d, stats) {
+  if (stats) Object.assign(state, stats);
+  else {
+    state.total += d.amount; state.today += d.amount; state.count++; state.donors++;
+    const p = state.projects.find(p => p.id === d.project); if (p) p.raised += d.amount;
+  }
+  state.recent.unshift(d); state.recent = state.recent.slice(0, 20);
+  renderStats(); renderProjects(); renderFeed(d.id); animateTotal(); chip(d.amount);
+}
+
+/* --- Демо режимі (сервер жоқ кезде, мысалы алдын ала көру) --- */
+const NAMES = ['Айгерім', 'Нұрлан', 'Әсел', 'Ерлан', 'Дана', 'Бауыржан', 'Мадина', 'Асқар', 'Жансая', 'Талғат', 'Гүлнар', 'Арман', 'Әлия', 'Ержан', 'Ақбота', 'Самат'];
+const AMTS = [500, 1000, 1000, 2000, 2000, 3000, 5000, 5000, 10000, 20000, 50000];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function fakeDonation(ago = 0) {
+  const name = Math.random() < .3 ? '' : pick(NAMES) + ' ' + pick('АБДЕЖКМНСТ') + '.';
+  return {id: 'd' + Math.random().toString(36).slice(2), name, amount: pick(AMTS), project: pick(['', 'school', 'winter', 'health']), at: Date.now() - ago};
+}
+function startDemo() {
+  state.demo = true;
+  $('mode').textContent = 'Алдын ала көру режимі: сандар — үлгі, нақты ақша алынбайды.';
+  const projects = PROJECTS.map((p, i) => ({...p, raised: [2140000, 3385000, 9720000][i]}));
+  const recent = Array.from({length: 8}, (_, i) => fakeDonation((i + 1) * 97000));
+  applySnapshot({total: 18645300, today: 412500, donors: 3184, count: 5297, goal: 50000000, projects, recent});
+  const tick = () => { applyDonation(fakeDonation()); setTimeout(tick, 2500 + Math.random() * 3500); };
+  setTimeout(tick, 1800);
+}
+
+/* --- Сервермен байланыс --- */
+async function connect() {
+  try {
+    if (location.protocol === 'file:') throw 0;
+    const r = await fetch('/api/stats', {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    applySnapshot(await r.json());
+    const es = new EventSource('/api/stream');
+    es.addEventListener('donation', e => { const m = JSON.parse(e.data); applyDonation(m.donation, m.stats); });
+    es.addEventListener('snapshot', e => applySnapshot(JSON.parse(e.data)));
+  } catch { startDemo(); }
+}
+connect();
+setInterval(() => renderFeed(), 30000);
+
+/* =========================================================
+   3. Садақа беру терезесі
+   ========================================================= */
+const dlg = $('give'), form = $('giveForm'), body0 = $('giveBody').innerHTML;
+const PRESETS = [1000, 2000, 5000, 10000];
+function bindForm() {
+  const f = $('giveForm');
+  $('amts').innerHTML = PRESETS.map(a => `<button type="button" class="amt" data-a="${a}" aria-pressed="${a === 2000}">${fmt(a)}</button>`).join('');
+  $('amts').onclick = e => {
+    const b = e.target.closest('.amt'); if (!b) return;
+    $('amount').value = b.dataset.a;
+    $('amts').querySelectorAll('.amt').forEach(x => x.setAttribute('aria-pressed', x === b));
+  };
+  $('amount').oninput = () => $('amts').querySelectorAll('.amt').forEach(x => x.setAttribute('aria-pressed', x.dataset.a === $('amount').value));
+  $('anon').onchange = () => { $('name').disabled = $('anon').checked; };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const amount = Math.round(Number($('amount').value));
+    if (!(amount >= 100)) { $('amount').focus(); $('amount').setCustomValidity('Ең аз сома — 100 ₸'); $('amount').reportValidity(); return; }
+    $('amount').setCustomValidity('');
+    const d = {amount, project: $('project').value, name: $('anon').checked ? '' : $('name').value.trim().slice(0, 40),
+      method: f.querySelector('input[name=pay]:checked').value};
+    $('submit').disabled = true; $('submit').textContent = 'Өңделуде…';
+    try {
+      if (state.demo) {
+        await new Promise(r => setTimeout(r, 700));
+        applyDonation({...d, id: 'd' + Date.now(), at: Date.now()});
+      } else {
+        const r = await fetch('/api/donate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)});
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || 'Қате');
+        if (j.redirect) { location.href = j.redirect; return; }
+      }
+      $('giveBody').innerHTML = `<div class="thanks"><svg viewBox="0 0 32 32" width="64" height="64"><path d="M16 28C7 21.5 3 16.8 3 11.4 3 7.3 6.2 4 10.2 4c2.4 0 4.5 1.2 5.8 3.1C17.3 5.2 19.4 4 21.8 4 25.8 4 29 7.3 29 11.4c0 5.4-4 10.1-13 16.6Z" fill="#4f9a4f"/></svg>
+        <h3>Алла разы болсын!</h3><p>${esc(fmt(amount))} қор шотына қосылды. Санауыштан көре аласыз.</p>
+        <button class="submit" type="button" data-close style="width:100%">Жабу</button></div>`;
+    } catch (err) {
+      $('submit').disabled = false; $('submit').textContent = 'Садақа салу';
+      $('mode').textContent = 'Қате: ' + err.message + '. Қайталап көріңіз.';
+    }
+  };
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-give]');
+  if (g) {
+    $('giveBody').innerHTML = body0; bindForm();
+    $('mode').textContent = state.demo ? 'Алдын ала көру режимі: нақты ақша алынбайды.' : 'Тест режимі: нақты ақша алынбайды.';
+    if (g.dataset.give) $('project').value = g.dataset.give;
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  }
+  if (e.target.closest('[data-close]')) dlg.close();
+});
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+}
+</script>
+</body>
+</html>
