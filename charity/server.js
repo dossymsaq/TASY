@@ -48,6 +48,13 @@ if (!db.prepare(`PRAGMA table_info(donations)`).all().some(c => c.name === 'dono
   db.exec(`ALTER TABLE donations ADD COLUMN donor_code TEXT NOT NULL DEFAULT ''`);
 }
 db.exec(`CREATE INDEX IF NOT EXISTS idx_don_code ON donations(donor_code)`);
+db.exec(`CREATE TABLE IF NOT EXISTS admins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  login TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL DEFAULT '',
+  pass TEXT NOT NULL,              -- scrypt: salt$hash
+  created_at INTEGER NOT NULL
+)`);
 
 // ---- Көмекші функциялар ----
 function shortName(full) {
@@ -140,14 +147,36 @@ function renumber() {
 }
 
 // ---- Басшы (админ) ----
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
-const adminSessions = new Map(); // token -> мерзімі
-const sha = x => crypto.createHash('sha256').update(String(x)).digest();
-function isAdmin(req) {
-  const t = cookie(req, 'adm'), exp = t && adminSessions.get(t);
-  if (!exp || exp < Date.now()) { if (t) adminSessions.delete(t); return false; }
-  return true;
+// Құпиясөздер scrypt арқылы тұзбен хэштеліп сақталады, ашық түрде ешқайда жазылмайды.
+function hashPass(pw) {
+  const salt = crypto.randomBytes(16);
+  return salt.toString('base64url') + '$' + crypto.scryptSync(String(pw), salt, 32).toString('base64url');
 }
+function checkPass(pw, stored) {
+  const [salt, h] = String(stored).split('$');
+  const got = crypto.scryptSync(String(pw), Buffer.from(salt || '', 'base64url'), 32), want = Buffer.from(h || '', 'base64url');
+  return want.length === got.length && crypto.timingSafeEqual(got, want);
+}
+const DUMMY_HASH = hashPass(crypto.randomBytes(8)); // жоқ логинге де уақыт бірдей кетсін
+const LOGIN_RE = /^[a-z0-9._-]{3,32}$/i;
+const passProblem = pw => String(pw || '').length < 10 ? 'Құпиясөз кемінде 10 таңбадан тұруы керек' : '';
+let firstAdmin = null;
+if (!db.prepare(`SELECT COUNT(*) n FROM admins`).get().n) {
+  const login = LOGIN_RE.test(process.env.ADMIN_LOGIN || '') ? process.env.ADMIN_LOGIN : 'admin';
+  const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(12).toString('base64url');
+  db.prepare(`INSERT INTO admins (login,name,pass,created_at) VALUES (?,?,?,?)`).run(login, 'Қор басшысы', hashPass(password), Date.now());
+  firstAdmin = { login, password: process.env.ADMIN_PASSWORD ? null : password };
+}
+const adminSessions = new Map(); // token -> {exp, id}
+function currentAdmin(req) {
+  const t = cookie(req, 'adm'), s = t && adminSessions.get(t);
+  if (!s || s.exp < Date.now()) { if (t) adminSessions.delete(t); return null; }
+  const a = db.prepare(`SELECT id, login, name FROM admins WHERE id=?`).get(s.id);
+  if (!a) adminSessions.delete(t);
+  return a || null;
+}
+const dropSessions = (id, keep) => { for (const [t, s] of adminSessions) if (s.id === id && t !== keep) adminSessions.delete(t); };
+const adminList = () => db.prepare(`SELECT id, login, name, created_at FROM admins ORDER BY id`).all();
 function adminDonations(q) {
   const where = q ? `AND (name LIKE ? OR CAST(amount AS TEXT) LIKE ? OR donor_code LIKE ?)` : '';
   const args = q ? [`%${q}%`, `%${q}%`, `%${normCode(q) || q}%`] : [];
@@ -225,9 +254,11 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/admin/login' && M === 'POST') {
       if (limited('login:' + ip)) return json(res, 429, { error: 'Тым көп әрекет, бір минут күтіңіз' });
       const b = await readBody(req);
-      if (!crypto.timingSafeEqual(sha(b.password || ''), sha(ADMIN_PASSWORD))) return json(res, 401, { error: 'Құпиясөз қате' });
+      const a = db.prepare(`SELECT * FROM admins WHERE login=?`).get(clean(b.login, 40));
+      const ok = checkPass(b.password || '', a ? a.pass : DUMMY_HASH);
+      if (!a || !ok) return json(res, 401, { error: 'Логин немесе құпиясөз қате' });
       const token = crypto.randomBytes(24).toString('base64url');
-      adminSessions.set(token, Date.now() + 12 * 3600_000);
+      adminSessions.set(token, { exp: Date.now() + 12 * 3600_000, id: a.id });
       res.setHeader('Set-Cookie', `adm=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${SECURE}`);
       return json(res, 200, { ok: true });
     }
@@ -237,8 +268,35 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
     if (p.startsWith('/api/admin/')) {
-      if (!isAdmin(req)) return json(res, 401, { error: 'Кіру қажет' });
+      const me = currentAdmin(req);
+      if (!me) return json(res, 401, { error: 'Кіру қажет' });
       if (M !== 'GET' && !/application\/json/.test(req.headers['content-type'] || '')) return json(res, 415, { error: 'JSON қажет' });
+      if (p === '/api/admin/me' && M === 'GET') return json(res, 200, me);
+      if (p === '/api/admin/password' && M === 'POST') {
+        if (limited('pw:' + me.id)) return json(res, 429, { error: 'Тым көп әрекет, бір минут күтіңіз' });
+        const b = await readBody(req), row = db.prepare(`SELECT pass FROM admins WHERE id=?`).get(me.id);
+        if (!checkPass(b.old || '', row.pass)) return json(res, 400, { error: 'Қазіргі құпиясөз қате' });
+        const bad = passProblem(b.password); if (bad) return json(res, 400, { error: bad });
+        db.prepare(`UPDATE admins SET pass=? WHERE id=?`).run(hashPass(b.password), me.id);
+        dropSessions(me.id, cookie(req, 'adm')); // басқа құрылғылардағы кірулер жабылады
+        return json(res, 200, { ok: true });
+      }
+      if (p === '/api/admin/users' && M === 'GET') return json(res, 200, { me: me.id, users: adminList() });
+      if (p === '/api/admin/users' && M === 'POST') {
+        const b = await readBody(req), login = String(b.login || '').trim();
+        if (!LOGIN_RE.test(login)) return json(res, 400, { error: 'Логин: 3–32 латын әрпі, сан, нүкте, сызықша' });
+        const bad = passProblem(b.password); if (bad) return json(res, 400, { error: bad });
+        if (db.prepare(`SELECT 1 FROM admins WHERE login=?`).get(login)) return json(res, 400, { error: 'Мұндай логин бар' });
+        db.prepare(`INSERT INTO admins (login,name,pass,created_at) VALUES (?,?,?,?)`).run(login, clean(b.name, 60), hashPass(b.password), Date.now());
+        return json(res, 200, { ok: true });
+      }
+      const um = /^\/api\/admin\/users\/(\d+)$/.exec(p);
+      if (um && M === 'DELETE') {
+        const id = Number(um[1]);
+        if (id === me.id) return json(res, 400, { error: 'Өзіңізді өшіре алмайсыз' });
+        if (!db.prepare(`DELETE FROM admins WHERE id=?`).run(id).changes) return json(res, 404, { error: 'Табылмады' });
+        dropSessions(id); return json(res, 200, { ok: true });
+      }
       if (p === '/api/admin/donations' && M === 'GET') return json(res, 200, adminDonations(clean(url.searchParams.get('q'), 40)));
       if (p === '/api/admin/queue' && M === 'GET') return json(res, 200, { queue: adminQueue(), stats: stats() });
       if (p === '/api/admin/queue' && M === 'POST') {
@@ -318,6 +376,7 @@ if (DEMO) {
 if (require.main === module) server.listen(PORT, () => {
   console.log(`НЕМЕУРІН: http://localhost:${PORT}${DEMO ? '  (DEMO режимі)' : ''}`);
   console.log(`Басшы беті: http://localhost:${PORT}/admin`);
-  if (!process.env.ADMIN_PASSWORD) console.log(`Басшы құпиясөзі (уақытша, ADMIN_PASSWORD орнатыңыз): ${ADMIN_PASSWORD}`);
+  if (firstAdmin) console.log(`Алғашқы басшы жасалды. Логин: ${firstAdmin.login}` +
+    (firstAdmin.password ? `  Құпиясөз: ${firstAdmin.password}  (кіргеннен кейін ауыстырыңыз)` : '  (құпиясөз ADMIN_PASSWORD-тан алынды)'));
 });
 module.exports = { server, db, stats };

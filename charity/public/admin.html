@@ -60,6 +60,12 @@ dialog form{padding:24px;display:flex;flex-direction:column;gap:12px}
 dialog h2{margin:0;font-size:20px}
 label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.who{display:flex;align-items:center;gap:12px;font-size:14px;color:#cfe0d0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.panel h3{margin:0;font-size:17px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+.ok{color:#2f6b37;margin:0;min-height:1.5em}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
 .warn{font-size:13px;background:#fff6dc;border-radius:12px;padding:10px 12px;margin:0}
 @media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
 </style>
@@ -70,15 +76,16 @@ label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:6px}
   <nav class="tabs" id="tabs" hidden>
     <button data-tab="don" aria-selected="true">Садақалар</button>
     <button data-tab="q" aria-selected="false">Баспана кезегі</button>
+    <button data-tab="u" aria-selected="false">Басшылар</button>
   </nav>
-  <button class="btn ghost" id="logout" hidden>Шығу</button>
+  <div class="who" id="who" hidden><span id="whoName"></span><button class="btn ghost" id="logout">Шығу</button></div>
 </header>
 
 <form class="login" id="login" hidden>
   <h1>Кіру</h1>
   <p class="muted" style="margin:0">Бұл бет тек қор басшылығына арналған: кім қанша садақа бергені және кезектегі отбасылардың толық деректері осында ғана.</p>
-  <label for="pw">Құпиясөз</label>
-  <input id="pw" type="password" autocomplete="current-password" required>
+  <label>Логин<input id="lg" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label>Құпиясөз<input id="pw" type="password" autocomplete="current-password" required></label>
   <p class="err" id="err"></p>
   <button class="btn" type="submit">Кіру</button>
 </form>
@@ -115,6 +122,37 @@ label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:6px}
         <thead><tr><th>№</th><th>Отбасы</th><th>Жағдайы</th><th>Қажеті</th><th class="amt">Құны</th><th>Күйі</th><th></th></tr></thead>
         <tbody id="qrows"></tbody>
       </table>
+    </div>
+  </section>
+
+  <section id="pU" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Кабинетке кіре алатындар</h3>
+        <div class="scroll" style="border:0"><table>
+          <thead><tr><th>Логин</th><th>Аты-жөні</th><th>Қосылған күні</th><th></th></tr></thead>
+          <tbody id="urows"></tbody>
+        </table></div>
+        <form id="uForm" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px">
+          <h3>Жаңа басшы қосу</h3>
+          <div class="two">
+            <label>Логин<input id="uLogin" required maxlength="32" pattern="[A-Za-z0-9._\-]{3,32}" autocapitalize="none" spellcheck="false" placeholder="aigerim"></label>
+            <label>Аты-жөні<input id="uName" maxlength="60" placeholder="Айгерім Бекова"></label>
+          </div>
+          <label>Уақытша құпиясөз (кемінде 10 таңба)<input id="uPass" required minlength="10" autocomplete="new-password"></label>
+          <p class="err" id="uErr"></p>
+          <div><button class="btn" type="submit">Қосу</button></div>
+        </form>
+      </div>
+      <form class="panel" id="pwForm">
+        <h3>Құпиясөзімді ауыстыру</h3>
+        <label>Қазіргі құпиясөз<input id="pOld" type="password" required autocomplete="current-password"></label>
+        <label>Жаңа құпиясөз (кемінде 10 таңба)<input id="pNew" type="password" required minlength="10" autocomplete="new-password"></label>
+        <label>Жаңа құпиясөзді қайталаңыз<input id="pNew2" type="password" required minlength="10" autocomplete="new-password"></label>
+        <p class="err" id="pErr"></p><p class="ok" id="pOk"></p>
+        <div><button class="btn" type="submit">Ауыстыру</button></div>
+        <p class="note" style="margin:0">Ауыстырған соң басқа құрылғылардағы кірулер жабылады.</p>
+      </form>
     </div>
   </section>
 </main>
@@ -154,7 +192,12 @@ async function api(path, opt = {}) {
   if (!r.ok) throw new Error(j.error || 'Қате');
   return j;
 }
-function show(ok) { $('login').hidden = ok; $('app').hidden = !ok; $('logout').hidden = !ok; $('tabs').hidden = !ok; if (!ok) $('pw').focus(); }
+let me = null;
+function show(ok) {
+  $('login').hidden = ok; $('app').hidden = !ok; $('who').hidden = !ok; $('tabs').hidden = !ok;
+  if (!ok) { me = null; $('lg').focus(); }
+  else if (!me) api('/api/admin/me').then(m => { me = m; $('whoName').textContent = m.name ? `${m.name} (${m.login})` : m.login; }).catch(() => {});
+}
 function cards(s) {
   $('cTotal').textContent = num(s.total); $('cBalance').textContent = num(s.balance);
   $('cToday').textContent = num(s.today); $('cNext').textContent = s.nextPrice ? num(s.nextPrice) : '—';
@@ -188,20 +231,27 @@ async function loadQ() {
         <button class="btn sm red" data-act="del" data-id="${f.id}">Өшіру</button></div></td></tr>`;
   }).join('') || '<tr><td colspan="7" class="muted">Кезек бос. «+ Отбасы қосу» батырмасын басыңыз.</td></tr>';
 }
-const load = () => (tab === 'don' ? loadDon() : loadQ()).catch(e => { if (e.message !== 'auth') alertBox(e.message); });
+async function loadU() {
+  const j = await api('/api/admin/users'); show(true);
+  $('urows').innerHTML = j.users.map(u => `<tr><td class="code">${esc(u.login)}</td><td>${esc(u.name || '—')}</td>
+    <td class="nw muted">${esc(new Date(u.created_at).toLocaleDateString('ru-RU'))}</td>
+    <td>${u.id === j.me ? '<span class="tag">сіз</span>' : `<button class="btn sm red" data-uid="${u.id}" data-login="${esc(u.login)}">Өшіру</button>`}</td></tr>`).join('');
+}
+const load = () => (tab === 'don' ? loadDon() : tab === 'q' ? loadQ() : loadU()).catch(e => { if (e.message !== 'auth') alertBox(e.message); });
 const alertBox = m => { const p = document.createElement('p'); p.className = 'warn'; p.textContent = m; $('app').prepend(p); setTimeout(() => p.remove(), 5000); };
 
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
   tab = b.dataset.tab;
   $('tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
-  $('pDon').hidden = tab !== 'don'; $('pQ').hidden = tab !== 'q';
+  $('pDon').hidden = tab !== 'don'; $('pQ').hidden = tab !== 'q'; $('pU').hidden = tab !== 'u';
+  document.querySelector('.cards').hidden = tab === 'u';
   load();
 });
 $('login').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = '';
-  const r = await fetch('/api/admin/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: $('pw').value})});
-  if (!r.ok) { $('err').textContent = (await r.json()).error || 'Қате'; return; }
+  const r = await fetch('/api/admin/login', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({login: $('lg').value.trim(), password: $('pw').value})});
+  if (!r.ok) { $('err').textContent = (await r.json().catch(() => ({}))).error || 'Қате'; return; }
   $('pw').value = ''; load();
 });
 $('logout').addEventListener('click', async () => { await fetch('/api/admin/logout', {method: 'POST'}); seen.clear(); show(false); });
@@ -245,6 +295,29 @@ $('qrows').addEventListener('click', async e => {
     else await api(`/api/admin/queue/${id}/${act}`, {method: 'POST', body: '{}'});
     loadQ();
   } catch (err) { if (err.message !== 'auth') alertBox(err.message); }
+});
+
+/* --- басшылар --- */
+$('uForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('uErr').textContent = '';
+  try {
+    await api('/api/admin/users', {method: 'POST', body: JSON.stringify({login: $('uLogin').value.trim(), name: $('uName').value, password: $('uPass').value})});
+    $('uForm').reset(); loadU();
+  } catch (err) { if (err.message !== 'auth') $('uErr').textContent = err.message; }
+});
+$('urows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-uid]'); if (!b) return;
+  if (!confirm(`${b.dataset.login} — кабинетке кіру құқығы алынсын ба?`)) return;
+  try { await api(`/api/admin/users/${b.dataset.uid}`, {method: 'DELETE', body: '{}'}); loadU(); }
+  catch (err) { if (err.message !== 'auth') alertBox(err.message); }
+});
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('pErr').textContent = ''; $('pOk').textContent = '';
+  if ($('pNew').value !== $('pNew2').value) { $('pErr').textContent = 'Жаңа құпиясөздер сәйкес емес'; return; }
+  try {
+    await api('/api/admin/password', {method: 'POST', body: JSON.stringify({old: $('pOld').value, password: $('pNew').value})});
+    $('pwForm').reset(); $('pOk').textContent = 'Құпиясөз ауыстырылды';
+  } catch (err) { if (err.message !== 'auth') $('pErr').textContent = err.message; }
 });
 
 // жаңа садақа келгенде жаңарту
