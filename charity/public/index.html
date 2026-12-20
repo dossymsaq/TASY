@@ -62,11 +62,13 @@ h2{margin:0 0 14px;font-size:clamp(28px,3.6vw,44px);line-height:1.08;font-weight
 .fund .lead{color:#b9d3bc}
 .fundgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
 .big{background:var(--g);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:22px}
-.big .total{font-size:clamp(40px,6.4vw,84px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.big .total{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;line-height:.9}
+.big .total b{font-family:'League Gothic','Oswald','Arial Narrow',Impact,sans-serif;font-weight:400;font-size:clamp(84px,11vw,150px);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.big .total i{font-style:normal;font-weight:800;font-size:clamp(36px,4.6vw,64px)}
 .big .lbl{display:flex;align-items:center;gap:10px;font-weight:600;opacity:.9}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stats div{background:rgba(0,0,0,.16);border-radius:16px;padding:14px 16px}
-.stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats b{display:block;white-space:nowrap;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .stats span{font-size:13px;opacity:.8}
 .bar{height:14px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width 1s ease}
@@ -207,7 +209,7 @@ input:focus,select:focus{outline:none;border-color:var(--g)}
     <div class="fundgrid">
       <div class="big">
         <div class="lbl"><span class="dot" aria-hidden="true"></span>Барлығы жиналды</div>
-        <div class="total" id="total">0 ₸</div>
+        <div class="total"><b id="total">0</b><i>₸</i></div>
         <div class="stats">
           <div><b id="today">0 ₸</b><span>бүгін</span></div>
           <div><b id="donors">0</b><span>садақа берушілер</span></div>
@@ -633,7 +635,7 @@ function animateTotal() {
   const step = t => {
     const k = Math.min(1, (t - t0) / d), e = 1 - (1 - k) ** 3;
     shown.total = from + (to - from) * e;
-    $('total').textContent = fmt(shown.total);
+    $('total').textContent = fmt(shown.total).replace(' ₸', '');
     $('heroTotal').textContent = fmt(shown.total).replace(' ₸', '');
     if (k < 1) raf = requestAnimationFrame(step);
   };
