@@ -46,8 +46,8 @@ h1{margin:0;font-weight:800;font-size:clamp(32px,5.4vw,66px);line-height:1.05;te
 .cta{margin-top:18px;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:8px 8px 8px 24px;background:#111;color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s}
 .cta:hover{transform:translateY(-2px)}
 .cta i{width:36px;height:36px;border-radius:50%;background:#2b2b2b;display:grid;place-items:center;font-style:normal}
-.crowd{position:relative;flex:1;min-height:clamp(260px,46vh,560px);margin-top:-40px}
-.crowd svg.people{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.crowd{position:relative;flex:1;min-height:clamp(250px,27vw,560px);margin-top:-20px}
+.crowd svg.people{position:absolute;left:0;bottom:0;width:100%;height:clamp(250px,27vw,560px)}
 .chips{position:absolute;inset:0;pointer-events:none;z-index:3}
 .chip{position:absolute;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:12px;background:rgba(255,255,255,.28);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);font-weight:700;font-size:15px;white-space:nowrap;animation:chip 4.2s ease-out forwards}
 .chip::after{content:"";position:absolute;left:22px;bottom:-7px;border:7px solid transparent;border-top-color:rgba(255,255,255,.3);border-bottom:0}
@@ -199,7 +199,7 @@ input:focus,select:focus{outline:none;border-color:var(--g)}
   </div>
 
   <div class="crowd" aria-label="Қол бұлғап тұрған қазақ отбасылары">
-    <svg class="people" id="people" viewBox="40 200 1520 360" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ақ қалпақ, тақия, кимешек киген қазақтар қол бұлғап тұр"></svg>
+    <svg class="people" id="people" viewBox="40 200 1520 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ақ қалпақ, тақия, кимешек киген қазақтар қол бұлғап тұр"></svg>
     <div class="chips" id="chips"></div>
   </div>
 </header>
@@ -560,9 +560,6 @@ const front = [
 ];
 for (const p of [...back, ...front]) p.sh = p.sh || 30;
 front.forEach(p => p.y = 575);
-const mq = matchMedia('(max-width:700px)');
-const fit = () => svg.setAttribute('preserveAspectRatio', mq.matches ? 'xMidYMax slice' : 'xMidYMax meet');
-fit(); mq.addEventListener?.('change', fit);
 svg.innerHTML = defs + row(back) + row(front, 20);
 
 /* бастың үсті (чиптер үшін), SVG координаттарында */
