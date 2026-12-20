@@ -1,8 +1,8 @@
 {
-  "name": "meyirim-charity",
+  "name": "nemeurin-charity",
   "version": "1.0.0",
   "private": true,
-  "description": "Мейірім қайырымдылық қорының сайты: қор шотындағы соманы тікелей көрсету",
+  "description": "НЕМЕУРІН қайырымдылық қорының сайты: қор шотындағы соманы тікелей көрсету",
   "main": "server.js",
   "engines": { "node": ">=22.5" },
   "scripts": {

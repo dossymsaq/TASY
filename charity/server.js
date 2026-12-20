@@ -1,4 +1,4 @@
-// «Мейірім» қайырымдылық қорының сервері.
+// «НЕМЕУРІН» қайырымдылық қорының сервері.
 // Тәуелділіксіз: Node.js 22+ (node:http, node:sqlite). Іске қосу: node server.js
 // Қор шотындағы сома барлық ашық беттерге Server-Sent Events арқылы тікелей жіберіледі.
 const http = require('node:http');
@@ -152,5 +152,5 @@ if (DEMO) {
   setTimeout(tick, 3000);
 }
 
-if (require.main === module) server.listen(PORT, () => console.log(`Мейірім: http://localhost:${PORT}${DEMO ? '  (DEMO режимі)' : ''}`));
+if (require.main === module) server.listen(PORT, () => console.log(`НЕМЕУРІН: http://localhost:${PORT}${DEMO ? '  (DEMO режимі)' : ''}`));
 module.exports = { server, db, stats };
