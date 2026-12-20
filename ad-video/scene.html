@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;background:#1b1f2e}
+#bg{position:absolute;inset:0;background:linear-gradient(180deg,#f6d7a7 0%,#f0a36b 45%,#b9502f 100%)}
+#sun{position:absolute;width:520px;height:520px;border-radius:50%;left:280px;top:520px;background:radial-gradient(circle,#fff3d6 0%,#ffd78f 55%,rgba(255,200,120,0) 72%)}
+svg.m{position:absolute;left:-60px;width:1200px}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.card{background:rgba(255,250,240,.93);border-radius:48px;padding:70px 60px;box-shadow:0 30px 80px rgba(60,20,10,.35);width:900px}
+.brick{color:#b04a2a}.navy{color:#1d2540}
+.logo{position:absolute;top:90px;left:90px;width:150px;height:150px;border-radius:50%;background:#b8532f;border:6px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:700 44px Georgia,serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.letters span{display:inline-block;font-weight:900;font-size:190px;color:#1d2540;letter-spacing:10px}
+.big{font-weight:900;font-size:120px;line-height:1.05}
+.mid{font-weight:800;font-size:76px;line-height:1.15}
+.sm{font-weight:600;font-size:52px;line-height:1.3}
+.pill{display:inline-block;background:#b04a2a;color:#fff;border-radius:999px;padding:24px 56px;font-weight:800;font-size:64px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;width:900px}
+.item{background:rgba(255,250,240,.95);border-radius:36px;padding:38px 20px;font-weight:800;font-size:58px;color:#1d2540;box-shadow:0 18px 40px rgba(60,20,10,.3)}
+.item i{font-style:normal;display:block;font-size:92px;margin-bottom:10px}
+.phone{white-space:nowrap;font-weight:900;font-size:84px;color:#1d2540;letter-spacing:0}
+.wa{display:inline-flex;align-items:center;gap:22px;background:#25d366;color:#fff;border-radius:999px;padding:28px 64px;font-weight:800;font-size:66px;margin-top:40px}
+</style></head><body>
+<div id="bg"></div><div id="sun"></div>
+<svg class="m" id="m1" style="top:880px" viewBox="0 0 1200 600"><path d="M0 420 L140 250 L230 330 L380 120 L470 230 L560 160 L700 330 L820 180 L960 300 L1080 200 L1200 320 L1200 600 L0 600Z" fill="#8d5a6b" opacity=".55"/><path d="M380 120 L420 170 L395 165 L370 190 L345 170Z M820 180 L855 225 L830 220 L810 240 L790 222Z" fill="#fff" opacity=".8"/></svg>
+<svg class="m" id="m2" style="top:1120px" viewBox="0 0 1200 800"><path d="M0 300 L180 160 L320 260 L480 140 L640 280 L800 170 L980 290 L1200 180 L1200 800 L0 800Z" fill="#5d3a4f" opacity=".8"/></svg>
+<svg class="m" id="m3" style="top:1430px" viewBox="0 0 1200 500"><path d="M0 160 Q300 60 600 150 T1200 120 L1200 500 L0 500Z" fill="#2f2a3a"/></svg>
+<div class="logo" id="logo">SAQ</div>
+
+<div class="scene" id="s1"><div class="letters" id="letters"><span>A</span><span>L</span><span>M</span><span>A</span><span>T</span><span>Y</span></div>
+<div class="pill" id="s1p" style="margin-top:40px">ЖЕР САТЫЛАДЫ</div></div>
+
+<div class="scene" id="s2"><div class="card"><div class="mid navy">ЖЕР САТЫЛАДЫ</div><div class="big brick" style="margin:20px 0 40px;font-size:100px">РАССРОЧКАҒА</div>
+<div class="sm navy">Алғашқы жарна</div><div class="big navy" id="num1">1 000 000 ₸</div></div></div>
+
+<div class="scene" id="s3"><div class="card"><div class="sm navy">Айына небәрі</div><div class="big brick" style="font-size:150px" id="num2">200 000</div><div class="mid navy">ТЕҢГЕ</div></div></div>
+
+<div class="scene" id="s4"><div class="card"><div style="font-size:120px">📍</div><div class="mid navy">ҚАРАСАЙ АУДАНЫ</div><div class="mid brick" style="margin:14px 0 36px">ҮШҚОҢЫР АУЫЛЫ</div>
+<div class="sm navy">Ташкент трассасынан<br><b style="font-size:96px;color:#b04a2a">100 метр</b></div></div></div>
+
+<div class="scene" id="s5"><div class="mid" style="color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.35);margin-bottom:50px">Жанында бәрі бар</div>
+<div class="grid"><div class="item"><i>💧</i>Су</div><div class="item"><i>💡</i>Свет</div><div class="item"><i>🔥</i>Газ</div><div class="item"><i>🛣️</i>Жол</div><div class="item"><i>🏫</i>Мектеп</div><div class="item"><i>🕌</i>Мешіт</div></div></div>
+
+<div class="scene" id="s6"><div class="card"><div class="mid brick">ALMATY · ЖЕР</div><div class="sm navy" style="margin:16px 0 40px">1 000 000 ₸ алғашқы жарна<br>айына 200 000 ₸</div>
+<div class="sm navy">Хабарласыңыз:</div><div class="phone">8-708-130-14-85</div>
+<div class="wa" id="wa"><svg width="70" height="70" viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>WhatsApp</div></div></div>
+<script>
+const S=[["s1",0,3.4],["s2",3.4,7.4],["s3",7.4,10.6],["s4",10.6,14.4],["s5",14.4,18.2],["s6",18.2,24]];
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ');
+function render(t){
+ document.getElementById('m1').style.transform=`translateY(${-t*3}px)`;
+ document.getElementById('m2').style.transform=`translateX(${-t*2}px)`;
+ document.getElementById('sun').style.transform=`translateY(${-t*6}px) scale(${1+t*0.01})`;
+ for(const [id,a,b] of S){const e=document.getElementById(id);const fi=eo((t-a)/0.45),fo=id==="s6"?1:1-cl((t-(b-0.35))/0.35);
+  e.style.opacity=fi*fo;e.style.transform=`translateY(${(1-fi)*80}px) scale(${0.94+0.06*fi})`;}
+ [...document.querySelectorAll('#letters span')].forEach((s,i)=>{const p=back((t-0.15-i*0.12)/0.5);s.style.transform=`translateY(${(1-p)*-200}px)`;s.style.opacity=cl((t-0.15-i*0.12)/0.2)});
+ document.getElementById('s1p').style.transform=`scale(${back((t-1.1)/0.5)})`;
+ document.getElementById('num1').textContent=fmt(1e6*eo((t-4.2)/1.2))+' ₸';
+ document.getElementById('num2').textContent=fmt(2e5*eo((t-7.8)/1.0));
+ document.getElementById('num2').style.transform=`scale(${1+0.08*Math.sin(Math.max(0,t-8.8)*6)*Math.exp(-Math.max(0,t-8.8)*2)})`;
+ [...document.querySelectorAll('.item')].forEach((s,i)=>{const p=back((t-14.8-i*0.25)/0.45);s.style.transform=`scale(${p})`;s.style.opacity=cl((t-14.8-i*0.25)/0.2)});
+ document.getElementById('wa').style.transform=`scale(${1+0.05*Math.sin(t*6)*(t>19?1:0)})`;
+}
+render(0);
+</script></body></html>
