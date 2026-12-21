@@ -66,6 +66,9 @@ label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
 .ok{color:#2f6b37;margin:0;min-height:1.5em}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+select{font:inherit;font-size:15px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
+.pend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff6dc;border:1px solid #f1dc9a;border-radius:16px;padding:12px 16px;margin-bottom:12px;font-weight:600;color:#5a4300}
+tr.pending td{background:#fffbea}
 .warn{font-size:13px;background:#fff6dc;border-radius:12px;padding:10px 12px;margin:0}
 @media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
 </style>
@@ -99,17 +102,21 @@ label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:6px}
   </div>
 
   <section id="pDon">
+    <div class="pend" id="pend" hidden></div>
     <div class="bar">
+      <select id="st" aria-label="Күйі бойынша">
+        <option value="">Барлығы</option><option value="pending">Растауды күтуде</option><option value="paid">Төленді</option><option value="failed">Өтпеді</option>
+      </select>
       <input id="q" type="search" placeholder="Аты, сома немесе код бойынша іздеу">
       <button class="btn" id="csv" type="button">CSV жүктеу</button>
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th>Уақыты</th><th>Толық аты-жөні</th><th>Сайтта көрінетіні</th><th class="amt">Сома</th><th>Код</th><th>Төлем</th><th>Күйі</th></tr></thead>
+        <thead><tr><th>Уақыты</th><th>Толық аты-жөні</th><th>Сайтта көрінетіні</th><th class="amt">Сома</th><th>Код</th><th>Күйі</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <p class="note">Соңғы 500 түсім көрсетіледі. Жаңа садақа келгенде кесте өзі жаңарады. «Код» — садақа берушінің кезекті көретін жеке коды.</p>
+    <p class="note">Садақа беруші сайтта соманы жазып, Kaspi-ге өтеді. Kaspi Pay қосымшасынан ақшаның түскенін (сомасы, аты, уақыты бойынша) тексеріп, «Төленді» басыңыз: сонда ғана сома санауышқа қосылып, садақа берушіге кезек ашылады. Ақша түспесе, «Өтпеді» басыңыз.<br>Соңғы 500 түсім көрсетіледі. Жаңа садақа келгенде кесте өзі жаңарады. «Код» — садақа берушінің кезекті көретін жеке коды.</p>
   </section>
 
   <section id="pQ" hidden>
@@ -203,14 +210,21 @@ function cards(s) {
   $('cToday').textContent = num(s.today); $('cNext').textContent = s.nextPrice ? num(s.nextPrice) : '—';
 }
 async function loadDon() {
-  data = await api('/api/admin/donations?q=' + encodeURIComponent($('q').value.trim()));
+  data = await api('/api/admin/donations?q=' + encodeURIComponent($('q').value.trim()) + '&status=' + $('st').value);
+  $('pend').hidden = !data.pendingCount;
+  $('pend').innerHTML = `<span>Растауды күтіп тұрған садақалар: ${data.pendingCount} (${esc(num(data.pendingSum))} ₸)</span>
+    ${$('st').value === 'pending' ? '' : '<button class="btn sm" type="button" id="showPend">Соларды көрсету</button>'}`;
   show(true); cards(data);
   const first = !seen.size;
-  $('rows').innerHTML = data.rows.map(r => `<tr class="${!first && !seen.has(r.id) ? 'new' : ''}">
+  $('rows').innerHTML = data.rows.map(r => `<tr class="${!first && !seen.has(r.id) ? 'new' : ''} ${r.status === 'pending' ? 'pending' : ''}">
     <td class="nw muted">${esc(when(r.at))}</td><td>${esc(r.name || '—')}</td><td>${esc(short(r.name))}</td>
     <td class="amt">${esc(num(r.amount))} ₸</td><td class="code">${esc(r.code || '—')}</td>
-    <td>${r.method === 'card' ? 'Карта' : 'Kaspi'}</td><td><span class="tag ${esc(r.status)}">${{paid: 'төленді', pending: 'күтуде', failed: 'өтпеді'}[r.status] || esc(r.status)}</span></td></tr>`).join('') ||
-    '<tr><td colspan="7" class="muted">Әзірге түсім жоқ</td></tr>';
+    <td><span class="tag ${esc(r.status)}">${{paid: 'төленді', pending: 'күтуде', failed: 'өтпеді'}[r.status] || esc(r.status)}</span></td>
+    <td><div class="acts">${r.status === 'pending'
+      ? `<button class="btn sm" data-st="paid" data-did="${esc(r.id)}">Төленді</button><button class="btn sm red" data-st="failed" data-did="${esc(r.id)}">Өтпеді</button>`
+      : r.status === 'paid' ? `<button class="btn sm alt" data-st="failed" data-did="${esc(r.id)}">Өтпеді деп белгілеу</button>`
+      : `<button class="btn sm alt" data-st="paid" data-did="${esc(r.id)}">Төленді деп белгілеу</button>`}</div></td></tr>`).join('') ||
+    '<tr><td colspan="7" class="muted">Мұндай садақа жоқ</td></tr>';
   data.rows.forEach(r => seen.add(r.id));
 }
 async function loadQ() {
@@ -256,10 +270,22 @@ $('login').addEventListener('submit', async e => {
 });
 $('logout').addEventListener('click', async () => { await fetch('/api/admin/logout', {method: 'POST'}); seen.clear(); show(false); });
 $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 300); });
+$('st').addEventListener('change', () => load());
+$('pend').addEventListener('click', e => { if (e.target.id === 'showPend') { $('st').value = 'pending'; load(); } });
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const r = data.rows.find(x => x.id === b.dataset.did), st = b.dataset.st;
+  const msg = st === 'paid' ? `${r.name || 'Жасырын'} — ${num(r.amount)} ₸ Kaspi-ге түскенін тексердіңіз бе? Сома санауышқа қосылады.`
+    : `${r.name || 'Жасырын'} — ${num(r.amount)} ₸ «өтпеді» деп белгіленсін бе?${r.status === 'paid' ? ' Сома санауыштан шегеріледі.' : ''}`;
+  if (!confirm(msg)) return;
+  try { await api(`/api/admin/donations/${encodeURIComponent(r.id)}/${st}`, {method: 'POST', body: '{}'}); loadDon(); }
+  catch (err) { if (err.message !== 'auth') alertBox(err.message); }
+});
+setInterval(() => { if (!$('app').hidden && tab === 'don' && !document.hidden) loadDon().catch(() => {}); }, 20000); // жаңа «күтудегілер» үшін
 $('csv').addEventListener('click', () => {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['Уақыты', 'Аты-жөні', 'Сома', 'Код', 'Төлем', 'Күйі'].map(q).join(';'),
-    ...data.rows.map(r => [when(r.at), r.name, r.amount, r.code, r.method, r.status].map(q).join(';'))];
+    ...data.rows.map(r => [when(r.at), r.name, r.amount, r.code, 'Kaspi', {paid: 'төленді', pending: 'күтуде', failed: 'өтпеді'}[r.status] || r.status].map(q).join(';'))];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], {type: 'text/csv'}));
   a.download = 'nemeurin-sadaqalar.csv'; a.click();

@@ -102,27 +102,36 @@ const pushStats = () => broadcast('stats', stats());
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25_000);
 
 // ---- Төлем ----
-// Қазір тест режимі: төлем бірден «төленді» болады.
-// Нақты іске қосу үшін: Kaspi Pay / Freedom Pay / Halyk ePay шартын жасап, төлем сілтемесін қайтарып,
-// status='pending' сақтаңыз, ал банктің webhook-ы келгенде markPaid(id) шақырыңыз (/api/webhook).
-function markPaid(id) {
-  const r = db.prepare(`UPDATE donations SET status='paid' WHERE id=? AND status='pending'`).run(id);
-  if (r.changes) announce(id);
+// Төлем Kaspi-дің тұрақты төлем сілтемесі арқылы өтеді (index.html, KASPI_URL).
+// Сайт садақаны «күтуде» (pending) деп жазады. Қор басшысы Kaspi-ден ақшаның түскенін көріп,
+// кабинетте «Төленді» басқанда ғана сома санауышқа қосылып, садақа берушіге кезек ашылады.
+// Kaspi Pay API (webhook) қосылса, markPaid(id)-ті сол жерден шақыруға болады.
+function setStatus(id, status) {
+  const old = db.prepare(`SELECT status FROM donations WHERE id=?`).get(id);
+  if (!old) return false;
+  if (old.status === status) return true;
+  db.prepare(`UPDATE donations SET status=? WHERE id=?`).run(status, id);
+  if (status === 'paid') announce(id); else if (old.status === 'paid') pushStats();
+  return true;
 }
+const markPaid = id => setStatus(id, 'paid');
 function announce(id) {
   const d = db.prepare(`SELECT id, name, created_at at FROM donations WHERE id=?`).get(id);
   broadcast('donation', { donation: publicRow(d), stats: stats() });
 }
-function createDonation({ amount, name, method, donorKey, code }) {
+function createDonation({ amount, name, method, donorKey, code, status = 'pending' }) {
   const id = crypto.randomUUID();
-  db.prepare(`INSERT INTO donations (id,name,amount,method,status,donor_key,donor_code,created_at) VALUES (?,?,?,?,'paid',?,?,?)`)
-    .run(id, name, amount, method, donorKey, code, Date.now());
-  announce(id);
-  return { id, code: showCode(code) };
+  db.prepare(`INSERT INTO donations (id,name,amount,method,status,donor_key,donor_code,created_at) VALUES (?,?,?,?,?,?,?,?)`)
+    .run(id, name, amount, method, status, donorKey, code, Date.now());
+  if (status === 'paid') announce(id);
+  return { id, code: showCode(code), status };
 }
 // Код тек төленген садақаға тиесілі болса ғана жарамды
 const validCode = c => c.length === 8 && !!db.prepare(`SELECT 1 FROM donations WHERE donor_code=? AND status='paid' LIMIT 1`).get(c);
 const isDonor = req => { const c = normCode(cookie(req, 'donor')); return validCode(c) ? c : ''; };
+// төлемі әлі расталмаған код (садақа жазылған, бірақ басшы растамаған)
+const pendingCode = c => c.length === 8 && !validCode(c) && !!db.prepare(`SELECT 1 FROM donations WHERE donor_code=? AND status='pending' LIMIT 1`).get(c);
+const knownCode = c => c.length === 8 && !!db.prepare(`SELECT 1 FROM donations WHERE donor_code=? LIMIT 1`).get(c);
 const donorCookie = c => `donor=${c}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${365 * 86400}${SECURE}`;
 
 // ---- Кезек ----
@@ -177,12 +186,14 @@ function currentAdmin(req) {
 }
 const dropSessions = (id, keep) => { for (const [t, s] of adminSessions) if (s.id === id && t !== keep) adminSessions.delete(t); };
 const adminList = () => db.prepare(`SELECT id, login, name, created_at FROM admins ORDER BY id`).all();
-function adminDonations(q) {
-  const where = q ? `AND (name LIKE ? OR CAST(amount AS TEXT) LIKE ? OR donor_code LIKE ?)` : '';
+function adminDonations(q, status) {
+  let where = q ? `AND (name LIKE ? OR CAST(amount AS TEXT) LIKE ? OR donor_code LIKE ?)` : '';
   const args = q ? [`%${q}%`, `%${q}%`, `%${normCode(q) || q}%`] : [];
+  if (['pending', 'paid', 'failed'].includes(status)) { where += ` AND status=?`; args.push(status); }
   const rows = db.prepare(`SELECT id, name, amount, method, status, donor_code code, created_at at FROM donations
     WHERE 1=1 ${where} ORDER BY created_at DESC LIMIT 500`).all(...args).map(r => ({ ...r, code: r.code ? showCode(r.code) : '' }));
-  return { ...stats(), rows };
+  const pending = db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(amount),0) s FROM donations WHERE status='pending'`).get();
+  return { ...stats(), pendingCount: pending.n, pendingSum: pending.s, rows };
 }
 const adminQueue = () => db.prepare(`SELECT * FROM queue ORDER BY status='housed', position, housed_at DESC`).all();
 
@@ -212,7 +223,7 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname, M = req.method;
   try {
     // --- ашық ---
-    if (p === '/api/stats' && M === 'GET') return json(res, 200, { ...stats(), recent: recent(), donor: !!isDonor(req) });
+    if (p === '/api/stats' && M === 'GET') return json(res, 200, { ...stats(), recent: recent(), donor: !!isDonor(req), pending: pendingCode(normCode(cookie(req, 'donor'))) });
 
     if (p === '/api/stream') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -228,9 +239,10 @@ const server = http.createServer(async (req, res) => {
       const amount = Math.round(Number(b.amount));
       if (!Number.isFinite(amount) || amount < 100 || amount > 10_000_000) return json(res, 400, { error: 'Сома 100 ₸ мен 10 000 000 ₸ аралығында болуы керек' });
       const name = clean(b.name, 60);
-      const method = b.method === 'card' ? 'card' : 'kaspi';
+      const method = 'kaspi';
       const donorKey = name ? crypto.createHash('sha256').update(name.toLowerCase() + ip).digest('hex').slice(0, 16) : '';
-      const code = isDonor(req) || newCode();   // бұрын садақа берген болса — сол код
+      const old = normCode(cookie(req, 'donor'));
+      const code = knownCode(old) ? old : newCode();   // бұрын садақа берген болса — сол код
       const r = createDonation({ amount, name, method, donorKey, code });
       res.setHeader('Set-Cookie', donorCookie(code));
       return json(res, 200, r);
@@ -240,13 +252,21 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/donor/login' && M === 'POST') {
       if (limited('code:' + ip)) return json(res, 429, { error: 'Тым көп әрекет, бір минут күтіңіз' });
       const c = normCode((await readBody(req)).code);
+      if (pendingCode(c)) {
+        res.setHeader('Set-Cookie', donorCookie(c));
+        return json(res, 202, { pending: true, code: showCode(c) });
+      }
       if (!validCode(c)) return json(res, 401, { error: 'Мұндай код табылмады' });
       res.setHeader('Set-Cookie', donorCookie(c));
       return json(res, 200, { ok: true, code: showCode(c) });
     }
     if (p === '/api/queue' && M === 'GET') {
       const c = isDonor(req);
-      if (!c) return json(res, 401, { error: 'Тізімді тек садақа берген жандар көре алады' });
+      if (!c) {
+        const pc = normCode(cookie(req, 'donor'));
+        if (pendingCode(pc)) return json(res, 403, { pending: true, code: showCode(pc), error: 'Төлеміңіз расталған соң тізім ашылады' });
+        return json(res, 401, { error: 'Тізімді тек садақа берген жандар көре алады' });
+      }
       return json(res, 200, { code: showCode(c), queue: queueForDonors(), stats: stats() });
     }
 
@@ -297,7 +317,9 @@ const server = http.createServer(async (req, res) => {
         if (!db.prepare(`DELETE FROM admins WHERE id=?`).run(id).changes) return json(res, 404, { error: 'Табылмады' });
         dropSessions(id); return json(res, 200, { ok: true });
       }
-      if (p === '/api/admin/donations' && M === 'GET') return json(res, 200, adminDonations(clean(url.searchParams.get('q'), 40)));
+      if (p === '/api/admin/donations' && M === 'GET') return json(res, 200, adminDonations(clean(url.searchParams.get('q'), 40), url.searchParams.get('status')));
+      const dm = /^\/api\/admin\/donations\/([\w-]{8,40})\/(paid|failed|pending)$/.exec(p);
+      if (dm && M === 'POST') return setStatus(dm[1], dm[2]) ? json(res, 200, { ok: true }) : json(res, 404, { error: 'Табылмады' });
       if (p === '/api/admin/queue' && M === 'GET') return json(res, 200, { queue: adminQueue(), stats: stats() });
       if (p === '/api/admin/queue' && M === 'POST') {
         const o = queueReadBody(await readBody(req));
@@ -367,7 +389,7 @@ if (DEMO) {
   const amts = [500, 1000, 2000, 2000, 5000, 5000, 10000, 20000];
   const tick = () => {
     const name = pick(names);
-    createDonation({ amount: pick(amts), name, method: 'kaspi', donorKey: name || '', code: newCode() });
+    createDonation({ amount: pick(amts), name, method: 'kaspi', donorKey: name || '', code: newCode(), status: Math.random() < .2 ? 'pending' : 'paid' });
     setTimeout(tick, 3000 + Math.random() * 4000);
   };
   setTimeout(tick, 3000);

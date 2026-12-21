@@ -7,11 +7,12 @@
   const names = ['Айгерім Бекова', 'Нұрлан Сапаров', 'Әсел Қайратқызы', 'Ерлан Төлеуов', 'Дана Маратқызы', 'Бауыржан Жұмабаев', '', 'Жалғас Серікұлы', 'Мөлдір Аманова', 'Тимур Әлиев', ''];
   const amts = [500, 1000, 2000, 2000, 5000, 5000, 10000, 20000, 50000];
   let nid = 1;
-  const don = (at, amount, name) => ({ id: 'd' + nid++, name: name ?? rnd(names), amount: amount || rnd(amts), method: Math.random() < .75 ? 'kaspi' : 'card', status: 'paid', code: code(), at });
+  const don = (at, amount, name, status = 'paid') => ({ id: 'd' + nid++, name: name ?? rnd(names), amount: amount || rnd(amts), method: 'kaspi', status, code: code(), at });
   const D = [];
   for (let i = 0; i < 90; i++) D.push(don(now - Math.random() * 30 * day));
   D.push(don(now - 25 * day, 20000000, 'ЖШС «Алтын Құрылыс»'), don(now - 12 * day, 10000000, 'Серік Нұрланов'), don(now - 3 * day, 3500000, 'Ерболат Қасымов'));
   for (let i = 0; i < 6; i++) D.push(don(now - Math.random() * 5 * 3600000));
+  D.push(don(now - 40 * 60000, 5000, 'Ақбота Сейітқызы', 'pending'), don(now - 12 * 60000, 20000, 'Жалғас Серікұлы', 'pending'), don(now - 2 * day, 2000, '', 'failed'));
   D.sort((a, b) => b.at - a.at);
   let qid = 1;
   const fam = (position, name, family, city, story, need, price, status = 'waiting', housed_at = null, created_at = now - 100 * day) => ({ id: qid++, position, name, family, city, story, need, price, status, housed_at, created_at });
@@ -55,8 +56,15 @@
     if (p.endsWith('/api/admin/me')) return R(200, { id: me.id, login: me.login, name: me.name });
     if (p.endsWith('/api/admin/donations')) {
       const q = (u.searchParams.get('q') || '').toLowerCase(), qc = q.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const rows = D.filter(d => !q || d.name.toLowerCase().includes(q) || String(d.amount).includes(q) || (qc && d.code.replace('-', '').includes(qc))).slice(0, 500);
-      return R(200, { ...stats(), rows });
+      const st = u.searchParams.get('status');
+      const rows = D.filter(d => (!st || d.status === st) && (!q || d.name.toLowerCase().includes(q) || String(d.amount).includes(q) || (qc && d.code.replace('-', '').includes(qc)))).slice(0, 500);
+      const pend = D.filter(d => d.status === 'pending');
+      return R(200, { ...stats(), pendingCount: pend.length, pendingSum: pend.reduce((a, d) => a + d.amount, 0), rows });
+    }
+    let dm = /\/api\/admin\/donations\/([\w-]+)\/(paid|failed|pending)$/.exec(p);
+    if (dm) {
+      const d = D.find(x => x.id === dm[1]); if (!d) return R(404, { error: 'Табылмады' });
+      d.status = dm[2]; return R(200, { ok: true });
     }
     if (p.endsWith('/api/admin/password')) {
       if (b.old !== me.pass) return R(400, { error: 'Қазіргі құпиясөз қате' });
@@ -102,7 +110,7 @@
   const listeners = [];
   window.EventSource = class { addEventListener(t, fn) { if (t === 'donation') listeners.push(fn); } close() {} };
   (function tick() {
-    setTimeout(() => { D.unshift(don(Date.now())); listeners.forEach(fn => fn({ data: '{}' })); tick(); }, 6000 + Math.random() * 6000);
+    setTimeout(() => { D.unshift(don(Date.now(), 0, undefined, Math.random() < .3 ? 'pending' : 'paid')); listeners.forEach(fn => fn({ data: '{}' })); tick(); }, 6000 + Math.random() * 6000);
   })();
   // кейбір көрсету терезелерінде confirm() бұғатталады, демода әрекетті бірден орындаймыз
   window.confirm = () => true;
