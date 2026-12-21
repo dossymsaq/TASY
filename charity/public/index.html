@@ -138,6 +138,8 @@ footer{background:#0d1f12;color:#cfe0d0;padding:56px 0 34px;font-size:15px}
 .fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
 footer h4{margin:0 0 10px;color:#fff;font-size:16px}
 footer p{margin:4px 0}
+footer .iban{font-family:ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.02em;word-break:break-all}
+footer .cp{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer;margin-left:4px}
 .note{margin-top:34px;font-size:13px;opacity:.6}
 
 /* ---------- Modal ---------- */
@@ -314,15 +316,18 @@ a.kaspi:hover{background:#d93a2a}
         <h4>Байланыс</h4>
         <p>Телефон: +7 (700) 000-00-00</p>
         <p>Пошта: info@nemeurin.kz</p>
-        <p>Астана қ.</p>
+        <p>Алматы қ.</p>
       </div>
       <div>
         <h4>Деректемелер</h4>
-        <p>БСН: 000000000000</p>
+        <p>Алушы: ИП DOSSYM GROUP</p>
+        <p>Банк: АО «Kaspi Bank»</p>
+        <p>БИК: CASPKZKA · КБе: 19</p>
+        <p>Шот (IBAN): <span class="iban">KZ70722S000058505005</span> <button class="cp" type="button" data-copy="KZ70722S000058505005">Көшіру</button></p>
         <p>Kaspi арқылы төлеу: <a href="https://pay.kaspi.kz/pay/fzfhuic7" target="_blank" rel="noopener">pay.kaspi.kz/pay/fzfhuic7</a></p>
       </div>
     </div>
-    <p class="note">Байланыс деректері мен сандар — үлгі. Қор тіркелгеннен кейін нақтыларымен ауыстырылады.</p>
+    <p class="note">Телефон мен пошта — үлгі, кейін нақтыларымен ауыстырылады.</p>
   </div>
 </footer>
 
@@ -884,7 +889,7 @@ document.addEventListener('click', async e => {
   }
   if (t.closest('[data-code]')) { $('codeErr').textContent = ''; open(codeDlg); $('code').focus(); }
   const c = t.closest('[data-copy]');
-  if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = 'Көшірілді ✓'; } catch { c.textContent = 'Кодты қолмен жазып алыңыз'; } }
+  if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = 'Көшірілді ✓'; } catch { c.textContent = 'Қолмен көшіріп алыңыз'; } }
   if (t.closest('[data-showq]')) { dlg.close(); $('queue').scrollIntoView({behavior: 'smooth'}); }
   if (t.closest('[data-close]')) t.closest('dialog')?.close();
 });
