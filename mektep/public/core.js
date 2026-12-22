@@ -83,7 +83,7 @@ export const LETTERS = 'ABCDEFGH';
 export function resultView(r) {
   const p = pct(r.score, r.max_score);
   return html`<section class="two"><div><h2>${T('Тақырып бойынша', 'По темам')}</h2>${topicBars(r.topics)}</div>
-    <div><p class="score num">${r.score}<span class="mute" style="font-size:1.4rem;font-weight:500"> / ${r.max_score}</span></p><p>${p}%, ${date(r.submitted_at)}</p></div></section>
+    <div><p class="score">${r.score}<span class="mute" style="font-size:1.4rem;font-weight:500"> / ${r.max_score}</span></p><p>${p}%, ${date(r.submitted_at)}</p></div></section>
     ${r.items ? html`<section><h2>${T('Қатемен жұмыс', 'Работа над ошибками')}</h2>${r.items.map(reviewItem)}</section>`
       : html`<p class="empty">${r.test.review === 'after_close' ? T(`Дұрыс жауаптар ${date(r.test.closes_at)} кейін ашылады.`, `Правильные ответы откроются после ${date(r.test.closes_at)}.`) : T('Бұл тесттің жауаптарын мұғалім сабақта талдайды.', 'Ответы этого теста учитель разберёт на уроке.')}</p>`}`;
 }

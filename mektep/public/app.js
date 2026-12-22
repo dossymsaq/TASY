@@ -1,5 +1,6 @@
 import { S, T, setLang, html, $, $$, show, api, toast, go, reload, on, onForm, main, target, gradeName, gradeOptions, money, date, phoneFmt, topicBars, resultView, lessonBody, progressView, weak, LETTERS } from './core.js';
 import { staffRoutes } from './staff.js';
+import { icon, heroArt, dirArt } from './art.js';
 
 const wait = () => T('Жүктеліп жатыр…', 'Загрузка…');
 let leave = null; // беттен шыққанда таймерді тоқтату
@@ -11,8 +12,10 @@ function header() {
     ${r === 'teacher' || r === 'admin' ? html`${link('#/', T('Курстар', 'Курсы'))}${link('#/staff/questions', T('Сұрақ базасы', 'База вопросов'))}` : ''}
     ${r === 'admin' ? link('#/admin/users', T('Адамдар', 'Люди')) : ''}
     ${r === 'student' ? html`${link('#/', T('Менің оқуым', 'Моя учёба'))}${link('#/catalog', T('Курстар', 'Курсы'))}` : ''}
-    ${S.user ? link('#/account', S.user.name) : html`${link('#/login', T('Кіру', 'Войти'))}${link('#/register', T('Тіркелу', 'Регистрация'))}`}
+    ${!S.user && h === '#/' ? html`<button class="nav" data-to="dirs">${T('Бағыттар', 'Направления')}</button><button class="nav" data-to="courses">${T('Курстар', 'Курсы')}</button><button class="nav" data-to="services">${T('Мүмкіндіктер', 'Возможности')}</button>` : ''}
+    <a class="cab" href="${S.user ? '#/account' : '#/login'}">${icon('user')}${S.user ? S.user.name : T('Жеке кабинет', 'Личный кабинет')}</a>
     <button class="plain" id="lang" lang="${T('ru', 'kk')}">${T('Русский', 'Қазақша')}</button></nav>`, $('#top'));
+  $$('[data-to]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
   $('#lang').onclick = () => { if (leave) return toast(T('Тілді тест біткен соң ауыстырыңыз', 'Смените язык после теста')); setLang(T('ru', 'kk')); reload(); };
 }
 
@@ -24,16 +27,27 @@ const courseList = (courses, btn) => (courses.length ? html`<ul class="list">${c
 
 async function landing() {
   const { courses } = await api('GET', '/courses');
+  const dirs = [['nis', T('Назарбаев Зияткерлік мектебі', 'Назарбаев Интеллектуальная школа'), '#d9ccff'], ['rfmsh', T('Физика-математика мектебі', 'Физико-математическая школа'), '#ffe9a8'], ['bil', T('Білім-инновация лицейі', 'Лицей «Білім-инновация»'), '#e6d8fb'], ['english', T('Нөлден бастап', 'С нуля'), '#cfd6ff'], ['ielts', T('Жоғары сыныптарға', 'Для старшеклассников'), '#fbdcea']];
+  const service = (i, text) => html`<li>${icon(i)}<span>${text}</span></li>`;
   show(html`<div class="hero"><div class="copy"><h1>${T(html`НЗМ, РФММ және <span class="nw">БИЛ-ге</span> дайындық`, 'Подготовка в НИШ, РФМШ и БИЛ')}</h1>
-      <p>${T('4–6-сынып оқушылары емтиханды алдын ала үйде тапсырып көреді: таймер, жауап парағы, әр қатенің талдауы. Ата-ана нәтижесін өз кабинетінен қарайды.', 'Ученики 4–6 классов заранее сдают экзамен дома: таймер, бланк ответов, разбор каждой ошибки. Родители видят результат в своём кабинете.')}</p>
-      <a class="btn" href="#/register">${T('Тіркелу', 'Зарегистрироваться')}</a></div>
-    <div class="try"><p class="q">${T('Тізбекті жалғастыр', 'Продолжи ряд')}: 2, 5, 11, 23, …</p>
-      <div class="opts">${['35', '46', '47', '49'].map((o, i) => html`<button class="opt" data-i="${i}"><span class="bub">${LETTERS[i]}</span>${o}</button>`)}</div>
-      <p class="verdict" aria-live="polite"><span class="mute">${T('Жауабыңды белгіле', 'Отметь свой ответ')}</span></p></div></div>
-    <section><h2>${T('Курстар', 'Курсы')}</h2>${courseList(courses, () => html`<a class="btn ghost sm" href="#/register">${T('Жазылу', 'Записаться')}</a>`)}</section>
-    <section class="two"><div><h2>${T('Оқушыға', 'Ученику')}</h2><p>${T('Видеосабақ, үй тапсырмасы және нақты уақытпен берілетін сынақ тест. Тест біткен соң қай тақырыпта қате көп екені бірден көрінеді.', 'Видеоуроки, домашние задания и пробные тесты на время. После теста сразу видно, в каких темах больше ошибок.')}</p></div>
-      <div><h2>${T('Ата-анаға', 'Родителю')}</h2><p>${T('Бала кабинетіндегі кодты енгізсеңіз, оның баллын, әлсіз тақырыптарын және өткізіп алған тесттерін көресіз.', 'Введите код из кабинета ребёнка и увидите его баллы, слабые темы и пропущенные тесты.')}</p></div></section>
+      <p>${T('4–6-сынып оқушылары емтиханды алдын ала үйде тапсырып көреді, әр қатесін талдайды.', 'Ученики 4–6 классов заранее сдают экзамен дома и разбирают каждую ошибку.')}</p>
+      <a class="btn big" href="#/register">${T('Тіркелу', 'Зарегистрироваться')}${icon('arrow')}</a></div>${heroArt}</div>
+    <section class="bare" id="dirs"><h2>${T('Оқу бағыттары', 'Направления обучения')}</h2><div class="dirs">${dirs.map(([k, sub, c]) => html`<button class="dir" data-dir="${k}" aria-pressed="false" style="--c:${c}">${target(k)}<small>${sub}</small>${dirArt[k]}</button>`)}</div></section>
+    <section class="bare" id="courses"><div class="row between"><h2>${T('Курстар', 'Курсы')}</h2><button class="ghost sm" id="allc" hidden>${T('Барлық курс', 'Все курсы')}</button></div><div id="clist"></div></section>
+    <div class="duo" id="services"><div class="dark"><h2>${T('Ыңғайлы сервистер', 'Удобные сервисы')}</h2><ul class="serv">${[['calendar', T('Курсқа онлайн жазылу', 'Онлайн-запись на курсы')], ['play', T('Видеосабақ пен конспект', 'Видеоуроки и конспекты')], ['clock', T('Таймері бар сынақ тест', 'Пробные тесты на время')], ['chart', T('Әлсіз тақырыптарды көрсету', 'Анализ слабых тем')], ['users', T('Ата-анаға арналған кабинет', 'Кабинет для родителей')]].map((x) => service(...x))}</ul></div>
+      <div class="try"><h2>${T('Өзіңді сынап көр', 'Проверь себя')}</h2><p class="q">${T('Тізбекті жалғастыр', 'Продолжи ряд')}: 2, 5, 11, 23, …</p>
+        <div class="opts">${['35', '46', '47', '49'].map((o, i) => html`<button class="opt" data-i="${i}"><span class="bub">${LETTERS[i]}</span>${o}</button>`)}</div>
+        <p class="verdict" aria-live="polite"><span class="mute">${T('Жауабыңды белгіле', 'Отметь свой ответ')}</span></p></div></div>
+    <section class="adv">${[['target', T('Емтихан форматы', 'Формат экзамена'), T('Нұсқалы да, ашық та сұрақтар, уақыт шегі және жауап парағы.', 'Тестовые и открытые вопросы, лимит времени и бланк ответов.')], ['layers', T('Қатемен жұмыс', 'Работа над ошибками'), T('Тест біткен соң әр сұрақтың шешуі ашылады.', 'После теста открывается решение каждого вопроса.')], ['heart', T('Ата-ана хабардар', 'Родители в курсе'), T('Бала кабинетіндегі код арқылы балы мен өткізіп алған тесттері көрінеді.', 'По коду из кабинета ребёнка видны баллы и пропущенные тесты.')]].map(([i, t, d]) => html`<div>${icon(i)}<h3>${t}</h3><p class="mute">${d}</p></div>`)}</section>
     ${S.contact ? html`<p>${T('Сұрағыңыз болса', 'Есть вопросы')}: <a href="https://wa.me/${S.contact}">WhatsApp ${phoneFmt(S.contact)}</a></p>` : ''}`);
+  const drawCourses = (dir) => {
+    const list = courses.filter((c) => !dir || c.target === dir);
+    show(list.length || !courses.length || !dir ? courseList(list, () => html`<a class="btn sm" href="#/register">${T('Жазылу', 'Записаться')}</a>`) : html`<p class="empty">${T('Бұл бағытта курс әзірге ашылған жоқ.', 'По этому направлению курсов пока нет.')}</p>`, $('#clist'));
+    $$('[data-dir]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dir === dir)); $('#allc').hidden = !dir;
+  };
+  drawCourses(null);
+  on('[data-dir]', async (b) => { drawCourses(b.dataset.dir); $('#courses').scrollIntoView({ block: 'nearest' }); });
+  on('#allc', async () => drawCourses(null));
   on('.try .opt', (b) => {
     const ok = b.dataset.i === '2';
     $$('.try .bub').forEach((x) => (x.className = 'bub'));
