@@ -2,7 +2,7 @@
   "name": "mektep",
   "version": "1.0.0",
   "private": true,
-  "description": "Онлайн мектеп: курстар, тесттер, нәтижелер",
+  "description": "ILIM ACADEMY: курстар, тесттер, нәтижелер",
   "engines": {
     "node": ">=22.13"
   },
