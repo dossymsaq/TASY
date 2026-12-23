@@ -14,7 +14,7 @@ function header() {
     ${r === 'admin' ? link('#/admin/users', T('Адамдар', 'Люди')) : ''}
     ${r === 'student' ? html`${link('#/', T('Менің оқуым', 'Моя учёба'))}${link('#/catalog', T('Курстар', 'Курсы'))}` : ''}
     ${!S.user && h === '#/' ? html`<button class="nav" data-to="dirs">${T('Бағыттар', 'Направления')}</button><button class="nav" data-to="courses">${T('Курстар', 'Курсы')}</button><button class="nav" data-to="services">${T('Мүмкіндіктер', 'Возможности')}</button>` : ''}
-    <a class="cab" href="${S.user ? '#/account' : '#/login'}">${icon('user')}${S.user ? S.user.name : T('Жеке кабинет', 'Личный кабинет')}</a>
+    <a class="cab" href="${S.user ? '#/account' : '#/login'}">${icon('user')}${S.user ? S.user.name : html`<span class="full">${T('Жеке кабинет', 'Личный кабинет')}</span><span class="short">${T('Кіру', 'Войти')}</span>`}</a>
     <span class="langs" role="group" aria-label="${T('Сайт тілі', 'Язык сайта')}">${[['kk', 'Қаз', 'ақша'], ['ru', 'Рус', 'ский']].map(([l, n, end]) => html`<button type="button" data-lang="${l}" lang="${l}" aria-label="${n + end}" aria-pressed="${String(S.lang === l)}">${n}<span>${end}</span></button>`)}</span></nav>`, $('#top'));
   $$('[data-to]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
   $$('.langs button').forEach((b) => (b.onclick = () => { if (b.dataset.lang === S.lang) return; if (leave) return toast(T('Тілді тест біткен соң ауыстырыңыз', 'Смените язык после теста')); setLang(b.dataset.lang); reload(); }));

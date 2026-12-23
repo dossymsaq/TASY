@@ -16,7 +16,7 @@ export const icon = (n) => html`<svg class="ic" viewBox="0 0 24 24" aria-hidden=
 
 // Басты беттің суреті: фон – SVG, балалар – kids.webp, қозғалысы kids.js ішінде
 export const heroArt = html`<div class="art" aria-hidden="true"><svg viewBox="0 0 950 760" preserveAspectRatio="xMidYMax meet">
-<path d="M80 760V180A500 500 0 0 1 580-320v1080z" fill="#c3b1fb"/><path d="M580-320h740v740H980A400 740 0 0 1 580-320z" fill="#fdc500"/><path d="M580 760V420h700v340z" fill="#9169f5"/><path d="M-60 760a140 140 0 0 1 140-140v140z" fill="#fdc500"/>
+<g class="wide"><path d="M80 760V180A500 500 0 0 1 580-320v1080z" fill="#c3b1fb"/><path d="M580-320h740v740H980A400 740 0 0 1 580-320z" fill="#fdc500"/></g><g class="tall"><path d="M80 760V440A400 400 0 0 1 480 40h100v720z" fill="#c3b1fb"/><path d="M580 40h380v380A380 380 0 0 1 580 40z" fill="#fdc500"/></g><path d="M580 760V420h700v340z" fill="#9169f5"/><path d="M-60 760a140 140 0 0 1 140-140v140z" fill="#fdc500"/>
 <g class="float"><g transform="translate(-10 -110)"><rect x="60" y="150" width="112" height="112" rx="30" fill="#fdc500"/><g transform="translate(8 7) scale(.87)" fill="none" stroke="#1b1446" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"><path d="M124 180l46 21-46 21-46-21zM97 212v22c15 12 39 12 54 0v-22M170 201v28"/></g></g></g>
 <g class="float late"><g transform="translate(215 -10)"><rect x="455" y="20" width="104" height="104" rx="30" fill="#fff"/><path d="M496 86c0-9-13-13-13-28a24 24 0 0 1 48 0c0 15-13 19-13 28zM498 98h18" fill="none" stroke="#5638c9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
 <div class="kids"><img src="/kids.webp" alt="" width="1536" height="1024"><canvas></canvas></div></div>`;
