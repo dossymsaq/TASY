@@ -1,4 +1,4 @@
-import { S, T, setLang, html, $, $$, show, api, toast, go, reload, on, onForm, main, target, gradeName, gradeOptions, money, date, phoneFmt, topicBars, resultView, lessonBody, progressView, weak, LETTERS } from './core.js';
+import { S, T, setLang, html, $, $$, show, api, toast, go, reload, on, onForm, ask, main, target, gradeName, gradeOptions, money, date, phoneFmt, topicBars, resultView, lessonBody, progressView, weak, LETTERS } from './core.js';
 import { staffRoutes } from './staff.js';
 import { icon, heroArt, dirArt } from './art.js';
 
@@ -102,7 +102,7 @@ function testAction(t) {
 const testItem = (t) => html`<li><div class="t"><b>${t.title}</b>${t.course ? html` <span class="mute small">${t.course}</span>` : ''}<div class="mute small">${T(`${t.questions} сұрақ, ${t.duration_min} минут`, `Вопросов: ${t.questions}, минут: ${t.duration_min}`)}${t.closes_at ? T(`, ${date(t.closes_at)} дейін`, `, до ${date(t.closes_at)}`) : ''}</div>${t.description ? html`<div class="small pre">${t.description}</div>` : ''}</div>${testAction(t)}</li>`;
 function bindStart() {
   on('[data-start]', async (b) => {
-    if (!confirm(T(`Таймер бірден қосылады: ${b.dataset.min} минут. Бастаймыз ба?`, `Таймер включится сразу: ${b.dataset.min} минут. Начинаем?`))) return;
+    if (!await ask(T(`Таймер бірден қосылады: ${b.dataset.min} минут. Бастаймыз ба?`, `Таймер включится сразу: ${b.dataset.min} минут. Начинаем?`))) return;
     go('#/attempt/' + (await api('POST', `/my/tests/${b.dataset.start}/start`)).id);
   });
 }
@@ -190,7 +190,7 @@ async function attempt(id) {
   leave = () => { if (dirty && !finished) api('PUT', '/my/attempts/' + id, { answers: ans }).catch(() => {}); stop(); };
   on('#finish', async () => {
     const empty = items.filter((i) => !has(ans[i.id])).length;
-    if (confirm(empty ? T(`${empty} сұраққа жауап берілмеген. Сонда да тапсырасың ба?`, `Без ответа вопросов: ${empty}. Всё равно сдать?`) : T('Жұмысты тапсырасың ба?', 'Сдать работу?'))) await save(true);
+    if (await ask(empty ? T(`${empty} сұраққа жауап берілмеген. Сонда да тапсырасың ба?`, `Без ответа вопросов: ${empty}. Всё равно сдать?`) : T('Жұмысты тапсырасың ба?', 'Сдать работу?'))) await save(true);
   });
   question(0); onTick();
 }

@@ -53,7 +53,18 @@ export function onForm(sel, fn, el = main()) {
     try { await fn(v, f); } catch (x) { if (err) { err.textContent = x.message; err.scrollIntoView({ block: 'nearest' }); } else toast(x.message); } finally { btn.disabled = false; }
   });
 }
-export const confirmed = (msg) => window.confirm(msg);
+// Порталдың өз терезесі: ask — иә/жоқ, tell — хабарлама
+function dialog(msg, cancel) {
+  return new Promise((done) => {
+    const d = document.createElement('dialog');
+    d.innerHTML = String(html`<p class="pre">${msg}</p><div class="row"><button value="ok">${cancel ? T('Иә', 'Да') : T('Жақсы', 'Хорошо')}</button>${cancel ? html`<button class="ghost" value="">${T('Жоқ', 'Нет')}</button>` : ''}</div>`);
+    $$('button', d).forEach((b) => (b.onclick = () => d.close(b.value)));
+    d.onclose = () => { d.remove(); done(d.returnValue === 'ok'); };
+    document.body.append(d); d.showModal();
+  });
+}
+export const ask = (msg) => dialog(msg, true);
+export const tell = (msg) => dialog(msg, false);
 
 export const TARGET = { nis: ['НЗМ (НИШ)', 'НИШ'], rfmsh: ['РФММ (РФМШ)', 'РФМШ'], bil: ['БИЛ', 'БИЛ'], english: ['Ағылшын тілі', 'Английский язык'], ielts: ['IELTS', 'IELTS'], other: ['Басқа', 'Другое'] };
 export const LANGS = { kk: 'Қазақша', ru: 'Русский', en: 'English' };

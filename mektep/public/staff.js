@@ -1,5 +1,5 @@
 // Мұғалім мен әкімші беттері
-import { S, T, html, $, $$, show, api, toast, go, reload, on, onForm, main, confirmed, TARGET, LANGS, target, gradeName, gradeOptions, options, date, toLocal, fromLocal, phoneFmt, pct, resultView, progressView, embed, LETTERS } from './core.js';
+import { S, T, html, $, $$, show, api, toast, go, reload, on, onForm, main, ask, tell, TARGET, LANGS, target, gradeName, gradeOptions, options, date, toLocal, fromLocal, phoneFmt, pct, resultView, progressView, embed, LETTERS } from './core.js';
 
 const TYPES = () => ({ single: T('Бір дұрыс жауап', 'Один верный ответ'), multi: T('Бірнеше дұрыс жауап', 'Несколько верных ответов'), number: T('Жауабы сан', 'Ответ — число'), text: T('Жауабы сөз', 'Ответ — слово') });
 const LEVEL = () => ({ 1: T('Жеңіл', 'Лёгкий'), 2: T('Орташа', 'Средний'), 3: T('Қиын', 'Сложный') });
@@ -42,7 +42,7 @@ async function course(id) {
       <ul class="list">${active.map((s) => html`<li><div class="t"><a href="#/staff/student/${s.id}">${s.name}</a> <span class="mute small">${phoneFmt(s.phone)}</span></div><button class="danger sm" data-del="${s.id}">${T('Курстан шығару', 'Убрать с курса')}</button></li>`)}</ul></section>`);
   const add = async (b) => { await api('PUT', `/staff/courses/${id}/students/${b.dataset.add}`); reload(); };
   on('[data-add]', add);
-  on('[data-del]', async (b) => { if (confirmed(T('Оқушыны курстан шығарасыз ба? Тест нәтижелері сақталады.', 'Убрать ученика с курса? Результаты тестов сохранятся.'))) { await api('DELETE', `/staff/courses/${id}/students/${b.dataset.del}`); reload(); } });
+  on('[data-del]', async (b) => { if (await ask(T('Оқушыны курстан шығарасыз ба? Тест нәтижелері сақталады.', 'Убрать ученика с курса? Результаты тестов сохранятся.'))) { await api('DELETE', `/staff/courses/${id}/students/${b.dataset.del}`); reload(); } });
   on('[data-up]', async (b) => { const ids = d.lessons.map((l) => l.id), i = Number(b.dataset.up); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; await api('PUT', `/staff/courses/${id}/order`, { ids }); reload(); });
   let t; $('#find').oninput = (e) => { clearTimeout(t); t = setTimeout(async () => {
     const v = e.target.value.trim(), box = $('#found'); if (v.length < 2) return void (box.innerHTML = '');
@@ -67,7 +67,7 @@ async function lessonEdit(cid, lid) {
   $('#file').onchange = async (e) => { if (!e.target.files[0]) return; try { file = await upload(e.target.files[0]); fs(); } catch (x) { toast(x.message); } };
   $('[name=video_url]').onchange = (e) => { const v = e.target.value; $('#vh').textContent = !v || embed(v) ? T('YouTube, Vimeo, Kinescope бет ішінде ашылады', 'YouTube, Vimeo, Kinescope откроются внутри страницы') : T('Бұл видео бөлек бетте ашылады', 'Это видео откроется в отдельной вкладке'); };
   onForm('form', async (v) => { await api(isNew ? 'POST' : 'PUT', isNew ? `/staff/courses/${cid}/lessons` : `/staff/lessons/${lid}`, { ...v, file_url: file }); toast(T('Сақталды', 'Сохранено')); go('#/staff/course/' + cid); });
-  on('#del', async () => { if (confirmed(T('Сабақты өшіресіз бе?', 'Удалить урок?'))) { await api('DELETE', '/staff/lessons/' + lid); go('#/staff/course/' + cid); } });
+  on('#del', async () => { if (await ask(T('Сабақты өшіресіз бе?', 'Удалить урок?'))) { await api('DELETE', '/staff/lessons/' + lid); go('#/staff/course/' + cid); } });
 }
 
 // ---------- сұрақ базасы ----------
@@ -127,7 +127,7 @@ async function questionEdit(id) {
     toast(r.regraded ? T(`Сақталды. ${r.regraded} жұмыс қайта есептелді`, `Сохранено. Пересчитано работ: ${r.regraded}`) : T('Сақталды', 'Сохранено'));
     if (isNew && v.more) { Object.assign(F, { subject: v.subject, topic: v.topic, grade: v.grade, q: '', page: 1, lang: '', difficulty: '' }); reload(); } else go('#/staff/questions');
   });
-  on('#del', async () => { if (confirmed(T('Сұрақты базадан өшіресіз бе?', 'Удалить вопрос из базы?'))) { await api('DELETE', '/staff/questions/' + id); go('#/staff/questions'); } });
+  on('#del', async () => { if (await ask(T('Сұрақты базадан өшіресіз бе?', 'Удалить вопрос из базы?'))) { await api('DELETE', '/staff/questions/' + id); go('#/staff/questions'); } });
 }
 async function importPage() {
   const XL = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -180,7 +180,7 @@ async function testEdit(cid, tid) {
     const body = { ...v, duration_min: Number(v.duration_min), max_attempts: Number(v.max_attempts), opens_at: fromLocal(v.opens_at), closes_at: fromLocal(v.closes_at), questions: picked.map((x) => ({ id: x.id, points: x.points })) };
     await api(isNew ? 'POST' : 'PUT', isNew ? `/staff/courses/${cid}/tests` : `/staff/tests/${tid}`, body); toast(T('Тест сақталды', 'Тест сохранён')); go('#/staff/course/' + cid);
   }, document);
-  on('#del', async () => { if (confirmed(T('Тестті өшіресіз бе?', 'Удалить тест?'))) { await api('DELETE', '/staff/tests/' + tid); go('#/staff/course/' + cid); } });
+  on('#del', async () => { if (await ask(T('Тестті өшіресіз бе?', 'Удалить тест?'))) { await api('DELETE', '/staff/tests/' + tid); go('#/staff/course/' + cid); } });
 }
 async function results(id) {
   const d = await api('GET', `/staff/tests/${id}/results`);
@@ -203,8 +203,8 @@ async function users() {
     <form id="s" class="cols"><label>${T('Рөлі', 'Роль')}<select name="role">${options([['', T('Барлығы', 'Все')], ...Object.entries(R)], U.role)}</select></label><label>${T('Аты немесе телефоны', 'Имя или телефон')}<input name="q" type="search" value="${U.q}"></label></form>
     <ul class="list">${d.users.map((u) => html`<li><div class="t"><b>${u.role === 'student' ? html`<a href="#/staff/student/${u.id}">${u.name}</a>` : u.name}</b> <span class="tag">${R[u.role]}</span> ${u.active ? '' : html`<span class="tag r">${T('Бұғатталған', 'Заблокирован')}</span>`}<div class="mute small">${phoneFmt(u.phone)}${u.grade ? ', ' + gradeName(u.grade) : ''}</div></div><button class="ghost sm" data-pw="${u.id}">${T('Жаңа құпиясөз', 'Новый пароль')}</button>${u.id === S.user.id ? '' : html`<button class="danger sm" data-act="${u.id}" data-to="${u.active ? '' : 1}">${u.active ? T('Бұғаттау', 'Заблокировать') : T('Ашу', 'Разблокировать')}</button>`}</li>`)}</ul>${d.total > d.users.length ? html`<p class="mute">${T('Алғашқы 200 адам көрсетілді. Іздеуді қолданыңыз.', 'Показаны первые 200. Воспользуйтесь поиском.')}</p>` : ''}`);
   $('#s').onsubmit = (e) => { e.preventDefault(); }; $$('#s select,#s input').forEach((i) => (i.onchange = () => { U[i.name] = i.value; reload(); }));
-  onForm('#add', async (v) => { await api('POST', '/admin/users', v); alert(T(`Аккаунт ашылды.\nТелефон: ${v.phone}\nҚұпиясөз: ${v.password}`, `Аккаунт создан.\nТелефон: ${v.phone}\nПароль: ${v.password}`)); reload(); });
-  on('[data-pw]', async (b) => { if (!confirmed(T('Ескі құпиясөз жұмыс істемей қалады. Жаңасын қоясыз ба?', 'Старый пароль перестанет работать. Задать новый?'))) return; const password = newPassword(); await api('PATCH', '/admin/users/' + b.dataset.pw, { password }); alert(T('Жаңа құпиясөз', 'Новый пароль') + ': ' + password); if (Number(b.dataset.pw) === S.user.id) location.reload(); });
+  onForm('#add', async (v) => { await api('POST', '/admin/users', v); await tell(T(`Аккаунт ашылды.\nТелефон: ${v.phone}\nҚұпиясөз: ${v.password}`, `Аккаунт создан.\nТелефон: ${v.phone}\nПароль: ${v.password}`)); reload(); });
+  on('[data-pw]', async (b) => { if (!await ask(T('Ескі құпиясөз жұмыс істемей қалады. Жаңасын қоясыз ба?', 'Старый пароль перестанет работать. Задать новый?'))) return; const password = newPassword(); await api('PATCH', '/admin/users/' + b.dataset.pw, { password }); await tell(T('Жаңа құпиясөз', 'Новый пароль') + ': ' + password); if (Number(b.dataset.pw) === S.user.id) location.reload(); });
   on('[data-act]', async (b) => { await api('PATCH', '/admin/users/' + b.dataset.act, { active: !!b.dataset.to }); reload(); });
 }
 export const staffRoutes = { home, course, courseEdit, lessonEdit, testEdit, results, attempt, student, questions, questionEdit, importPage, users };
