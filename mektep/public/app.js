@@ -1,6 +1,7 @@
 import { S, T, setLang, html, $, $$, show, api, toast, go, reload, on, onForm, ask, main, target, gradeName, gradeOptions, money, date, phoneFmt, topicBars, resultView, lessonBody, progressView, weak, LETTERS } from './core.js';
 import { staffRoutes } from './staff.js';
 import { icon, heroArt, dirArt } from './art.js';
+import { animateKids } from './kids.js';
 
 const wait = () => T('Жүктеліп жатыр…', 'Загрузка…');
 let leave = null; // беттен шыққанда таймерді тоқтату
@@ -14,9 +15,9 @@ function header() {
     ${r === 'student' ? html`${link('#/', T('Менің оқуым', 'Моя учёба'))}${link('#/catalog', T('Курстар', 'Курсы'))}` : ''}
     ${!S.user && h === '#/' ? html`<button class="nav" data-to="dirs">${T('Бағыттар', 'Направления')}</button><button class="nav" data-to="courses">${T('Курстар', 'Курсы')}</button><button class="nav" data-to="services">${T('Мүмкіндіктер', 'Возможности')}</button>` : ''}
     <a class="cab" href="${S.user ? '#/account' : '#/login'}">${icon('user')}${S.user ? S.user.name : T('Жеке кабинет', 'Личный кабинет')}</a>
-    <button class="plain" id="lang" lang="${T('ru', 'kk')}">${T('Русский', 'Қазақша')}</button></nav>`, $('#top'));
+    <span class="langs" role="group" aria-label="${T('Сайт тілі', 'Язык сайта')}">${[['kk', 'Қаз', 'ақша'], ['ru', 'Рус', 'ский']].map(([l, n, end]) => html`<button type="button" data-lang="${l}" lang="${l}" aria-label="${n + end}" aria-pressed="${String(S.lang === l)}">${n}<span>${end}</span></button>`)}</span></nav>`, $('#top'));
   $$('[data-to]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
-  $('#lang').onclick = () => { if (leave) return toast(T('Тілді тест біткен соң ауыстырыңыз', 'Смените язык после теста')); setLang(T('ru', 'kk')); reload(); };
+  $$('.langs button').forEach((b) => (b.onclick = () => { if (b.dataset.lang === S.lang) return; if (leave) return toast(T('Тілді тест біткен соң ауыстырыңыз', 'Смените язык после теста')); setLang(b.dataset.lang); reload(); }));
 }
 
 // ---------- ашық беттер ----------
@@ -42,6 +43,7 @@ async function landing() {
     <section class="band adv">${[['target', T('Емтихан форматы', 'Формат экзамена'), T('Нұсқалы да, ашық та сұрақтар, уақыт шегі және жауап парағы.', 'Тестовые и открытые вопросы, лимит времени и бланк ответов.')], ['layers', T('Қатемен жұмыс', 'Работа над ошибками'), T('Тест біткен соң әр сұрақтың шешуі ашылады.', 'После теста открывается решение каждого вопроса.')], ['heart', T('Ата-ана хабардар', 'Родители в курсе'), T('Бала кабинетіндегі код арқылы балы мен өткізіп алған тесттері көрінеді.', 'По коду из кабинета ребёнка видны баллы и пропущенные тесты.')]].map(([i, t, d]) => html`<div>${icon(i)}<h3>${t}</h3><p class="mute">${d}</p></div>`)}</section>
     ${S.contact ? html`<section class="band sun row between"><div><h2>${T('Сұрағыңыз бар ма?', 'Есть вопросы?')}</h2><p style="margin:0">WhatsApp: ${phoneFmt(S.contact)}</p></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${S.contact}">${T('WhatsApp-қа жазу', 'Написать в WhatsApp')}</a></section>` : ''}
     <footer class="band foot row between"><b>${S.school}</b><a href="#/login">${T('Жеке кабинет', 'Личный кабинет')}</a></footer>`);
+  animateKids($('.kids'));
   const drawCourses = (dir) => {
     const list = courses.filter((c) => !dir || c.target === dir);
     show(list.length || !courses.length || !dir ? courseList(list, () => html`<a class="btn sm" href="#/register">${T('Жазылу', 'Записаться')}</a>`) : html`<p class="empty">${T('Бұл бағытта курс әзірге ашылған жоқ.', 'По этому направлению курсов пока нет.')}</p>`, $('#clist'));
