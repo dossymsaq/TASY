@@ -27,19 +27,21 @@ const courseList = (courses, btn) => (courses.length ? html`<ul class="list">${c
 
 async function landing() {
   const { courses } = await api('GET', '/courses');
+  document.body.classList.add('land');
   const dirs = [['nis', T('Назарбаев Зияткерлік мектебі', 'Назарбаев Интеллектуальная школа'), '#d9ccff'], ['rfmsh', T('Физика-математика мектебі', 'Физико-математическая школа'), '#ffe9a8'], ['bil', T('Білім-инновация лицейі', 'Лицей «Білім-инновация»'), '#e6d8fb'], ['english', T('Нөлден бастап', 'С нуля'), '#cfd6ff'], ['ielts', T('Жоғары сыныптарға', 'Для старшеклассников'), '#fbdcea']];
   const service = (i, text) => html`<li>${icon(i)}<span>${text}</span></li>`;
   show(html`<div class="hero"><div class="copy"><h1>${T(html`НЗМ, РФММ және <span class="nw">БИЛ-ге</span> дайындық`, 'Подготовка в НИШ, РФМШ и БИЛ')}</h1>
       <p>${T('4–6-сынып оқушылары емтиханды алдын ала үйде тапсырып көреді, әр қатесін талдайды.', 'Ученики 4–6 классов заранее сдают экзамен дома и разбирают каждую ошибку.')}</p>
       <a class="btn big" href="#/register">${T('Тіркелу', 'Зарегистрироваться')}${icon('arrow')}</a></div>${heroArt}</div>
-    <section class="bare" id="dirs"><h2>${T('Оқу бағыттары', 'Направления обучения')}</h2><div class="dirs">${dirs.map(([k, sub, c]) => html`<button class="dir" data-dir="${k}" aria-pressed="false" style="--c:${c}">${target(k)}<small>${sub}</small>${dirArt[k]}</button>`)}</div></section>
-    <section class="bare" id="courses"><div class="row between"><h2>${T('Курстар', 'Курсы')}</h2><button class="ghost sm" id="allc" hidden>${T('Барлық курс', 'Все курсы')}</button></div><div id="clist"></div></section>
+    <section class="band" id="dirs"><h2>${T('Оқу бағыттары', 'Направления обучения')}</h2><div class="dirs">${dirs.map(([k, sub, c]) => html`<button class="dir" data-dir="${k}" aria-pressed="false" style="--c:${c}">${target(k)}<small>${sub}</small>${dirArt[k]}</button>`)}</div></section>
+    <section class="band white" id="courses"><div class="row between"><h2>${T('Курстар', 'Курсы')}</h2><button class="ghost sm" id="allc" hidden>${T('Барлық курс', 'Все курсы')}</button></div><div id="clist"></div></section>
     <div class="duo" id="services"><div class="dark"><h2>${T('Ыңғайлы сервистер', 'Удобные сервисы')}</h2><ul class="serv">${[['calendar', T('Курсқа онлайн жазылу', 'Онлайн-запись на курсы')], ['play', T('Видеосабақ пен конспект', 'Видеоуроки и конспекты')], ['clock', T('Таймері бар сынақ тест', 'Пробные тесты на время')], ['chart', T('Әлсіз тақырыптарды көрсету', 'Анализ слабых тем')], ['users', T('Ата-анаға арналған кабинет', 'Кабинет для родителей')]].map((x) => service(...x))}</ul></div>
       <div class="try"><h2>${T('Өзіңді сынап көр', 'Проверь себя')}</h2><p class="q">${T('Тізбекті жалғастыр', 'Продолжи ряд')}: 2, 5, 11, 23, …</p>
         <div class="opts">${['35', '46', '47', '49'].map((o, i) => html`<button class="opt" data-i="${i}"><span class="bub">${LETTERS[i]}</span>${o}</button>`)}</div>
         <p class="verdict" aria-live="polite"><span class="mute">${T('Жауабыңды белгіле', 'Отметь свой ответ')}</span></p></div></div>
-    <section class="adv">${[['target', T('Емтихан форматы', 'Формат экзамена'), T('Нұсқалы да, ашық та сұрақтар, уақыт шегі және жауап парағы.', 'Тестовые и открытые вопросы, лимит времени и бланк ответов.')], ['layers', T('Қатемен жұмыс', 'Работа над ошибками'), T('Тест біткен соң әр сұрақтың шешуі ашылады.', 'После теста открывается решение каждого вопроса.')], ['heart', T('Ата-ана хабардар', 'Родители в курсе'), T('Бала кабинетіндегі код арқылы балы мен өткізіп алған тесттері көрінеді.', 'По коду из кабинета ребёнка видны баллы и пропущенные тесты.')]].map(([i, t, d]) => html`<div>${icon(i)}<h3>${t}</h3><p class="mute">${d}</p></div>`)}</section>
-    ${S.contact ? html`<section class="row between"><div><h2>${T('Сұрағыңыз бар ма?', 'Есть вопросы?')}</h2><p style="margin:0">WhatsApp: ${phoneFmt(S.contact)}</p></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${S.contact}">${T('WhatsApp-қа жазу', 'Написать в WhatsApp')}</a></section>` : ''}`);
+    <section class="band adv">${[['target', T('Емтихан форматы', 'Формат экзамена'), T('Нұсқалы да, ашық та сұрақтар, уақыт шегі және жауап парағы.', 'Тестовые и открытые вопросы, лимит времени и бланк ответов.')], ['layers', T('Қатемен жұмыс', 'Работа над ошибками'), T('Тест біткен соң әр сұрақтың шешуі ашылады.', 'После теста открывается решение каждого вопроса.')], ['heart', T('Ата-ана хабардар', 'Родители в курсе'), T('Бала кабинетіндегі код арқылы балы мен өткізіп алған тесттері көрінеді.', 'По коду из кабинета ребёнка видны баллы и пропущенные тесты.')]].map(([i, t, d]) => html`<div>${icon(i)}<h3>${t}</h3><p class="mute">${d}</p></div>`)}</section>
+    ${S.contact ? html`<section class="band sun row between"><div><h2>${T('Сұрағыңыз бар ма?', 'Есть вопросы?')}</h2><p style="margin:0">WhatsApp: ${phoneFmt(S.contact)}</p></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${S.contact}">${T('WhatsApp-қа жазу', 'Написать в WhatsApp')}</a></section>` : ''}
+    <footer class="band foot row between"><b>${S.school}</b><a href="#/login">${T('Жеке кабинет', 'Личный кабинет')}</a></footer>`);
   const drawCourses = (dir) => {
     const list = courses.filter((c) => !dir || c.target === dir);
     show(list.length || !courses.length || !dir ? courseList(list, () => html`<a class="btn sm" href="#/register">${T('Жазылу', 'Записаться')}</a>`) : html`<p class="empty">${T('Бұл бағытта курс әзірге ашылған жоқ.', 'По этому направлению курсов пока нет.')}</p>`, $('#clist'));
@@ -218,7 +220,7 @@ const routes = [
 async function route() {
   const my = ++S.nav, path = (location.hash || '#/').slice(1);
   leave?.(); header();
-  main().textContent = wait();
+  document.body.classList.remove('land'); main().textContent = wait();
   for (const [re, fn, roles] of routes) {
     const m = path.match(re);
     if (!m) continue;
