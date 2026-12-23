@@ -233,7 +233,6 @@ async function route() {
   }
   notFound();
 }
-addEventListener('hashchange', route);
 $('.skip').onclick = (e) => { e.preventDefault(); main().focus(); };
 setLang(S.lang);
-api('GET', '/me').then((d) => { Object.assign(S, d); document.title = d.school; return route(); }).catch((e) => show(html`<h1>${T('Байланыс жоқ', 'Нет связи')}</h1><p>${e.message}</p>`));
+api('GET', '/me').then((d) => { Object.assign(S, d); document.title = d.school; addEventListener('hashchange', route); return route(); }).catch((e) => show(html`<h1>${T('Байланыс жоқ', 'Нет связи')}</h1><p>${e.message}</p>`));
