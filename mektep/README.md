@@ -27,7 +27,7 @@ npm test
 | Айнымалы | Мәні |
 |---|---|
 | `SCHOOL_NAME` | Сайттағы атау, әдепкіде ILIM ACADEMY |
-| `CONTACT_PHONE` | WhatsApp нөмірі, `77011234567` түрінде |
+| `CONTACT_PHONE` | WhatsApp нөмірі, әдепкіде `77014708910` |
 | `DATA_DIR` | База мен жүктелген файлдар папкасы |
 | `PORT` | Әдепкіде 3000 |
 | `TRUST_PROXY=1` | HTTPS прокси (nginx, Caddy) артында тұрса |

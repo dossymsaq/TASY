@@ -39,7 +39,7 @@ async function landing() {
         <div class="opts">${['35', '46', '47', '49'].map((o, i) => html`<button class="opt" data-i="${i}"><span class="bub">${LETTERS[i]}</span>${o}</button>`)}</div>
         <p class="verdict" aria-live="polite"><span class="mute">${T('Жауабыңды белгіле', 'Отметь свой ответ')}</span></p></div></div>
     <section class="adv">${[['target', T('Емтихан форматы', 'Формат экзамена'), T('Нұсқалы да, ашық та сұрақтар, уақыт шегі және жауап парағы.', 'Тестовые и открытые вопросы, лимит времени и бланк ответов.')], ['layers', T('Қатемен жұмыс', 'Работа над ошибками'), T('Тест біткен соң әр сұрақтың шешуі ашылады.', 'После теста открывается решение каждого вопроса.')], ['heart', T('Ата-ана хабардар', 'Родители в курсе'), T('Бала кабинетіндегі код арқылы балы мен өткізіп алған тесттері көрінеді.', 'По коду из кабинета ребёнка видны баллы и пропущенные тесты.')]].map(([i, t, d]) => html`<div>${icon(i)}<h3>${t}</h3><p class="mute">${d}</p></div>`)}</section>
-    ${S.contact ? html`<p>${T('Сұрағыңыз болса', 'Есть вопросы')}: <a href="https://wa.me/${S.contact}">WhatsApp ${phoneFmt(S.contact)}</a></p>` : ''}`);
+    ${S.contact ? html`<section class="row between"><div><h2>${T('Сұрағыңыз бар ма?', 'Есть вопросы?')}</h2><p style="margin:0">WhatsApp: ${phoneFmt(S.contact)}</p></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${S.contact}">${T('WhatsApp-қа жазу', 'Написать в WhatsApp')}</a></section>` : ''}`);
   const drawCourses = (dir) => {
     const list = courses.filter((c) => !dir || c.target === dir);
     show(list.length || !courses.length || !dir ? courseList(list, () => html`<a class="btn sm" href="#/register">${T('Жазылу', 'Записаться')}</a>`) : html`<p class="empty">${T('Бұл бағытта курс әзірге ашылған жоқ.', 'По этому направлению курсов пока нет.')}</p>`, $('#clist'));
@@ -62,7 +62,7 @@ async function login() {
     <label>${T('Құпиясөз', 'Пароль')}<input name="password" type="password" autocomplete="current-password" required></label>
     <p class="err" role="alert"></p><button type="submit">${T('Кіру', 'Войти')}</button>
     <p style="margin-top:1.5rem"><a href="#/register">${T('Тіркелу', 'Регистрация')}</a></p>
-    <p class="hint">${T('Құпиясөзді ұмытсаңыз, мектепке хабарласыңыз: әкімші жаңасын қояды.', 'Забыли пароль? Обратитесь в школу: администратор задаст новый.')}</p></form>`);
+    <p class="hint">${T('Құпиясөзді ұмытсаңыз, мектепке хабарласыңыз: әкімші жаңасын қояды.', 'Забыли пароль? Обратитесь в школу: администратор задаст новый.')}${S.contact ? html` <a target="_blank" rel="noopener" href="https://wa.me/${S.contact}">WhatsApp ${phoneFmt(S.contact)}</a>` : ''}</p></form>`);
   onForm('form', async (v) => { S.user = (await api('POST', '/auth/login', v)).user; go('#/'); });
 }
 async function register() {
