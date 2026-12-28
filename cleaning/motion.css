@@ -1,9 +1,10 @@
 /* Қозғалыс: app-тың көрінісіне тимейді, тек анимация қосады.
    Құрылғыда «қозғалысты азайту» қосулы болса, бәрі тыныш тұрады. */
 @media(prefers-reduced-motion:no-preference){
-  /* Скроллда шығу. motion.js .rv класын қояды, көрінгенде .in қосады */
-  .rv{opacity:0}
-  .rv.in{opacity:1;animation:up .75s cubic-bezier(.2,.8,.25,1) var(--d,0s) backwards}
+  /* Орны мен мөлдірлігін скроллға қарай motion.js есептейді.
+     .in: бет ашылғанда бірден көрінетін блоктардың бір реттік шығуы */
+  .rv{transition:translate .28s ease-out,scale .28s ease-out,opacity .28s ease-out}
+  .rv.in{animation:up .75s cubic-bezier(.2,.8,.25,1) var(--d,0s) backwards}
   .rv.left.in{animation-name:left}
   .rv.right.in{animation-name:right}
   .rv.pop.in{animation-name:pop}
@@ -36,21 +37,22 @@
   .tiles a:hover span::after{width:100%}
 
   /* Тінтуірге қарай еңкею, саусақпен басқанда сығылу */
-  .tilt{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .25s}
+  .tilt{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .25s,translate .28s ease-out,scale .28s ease-out,opacity .28s ease-out}
   .tilt:hover{box-shadow:0 18px 34px #0006}
   .tilt:active,.btn:active{scale:.97}
-  .btn{transition:filter .15s,scale .15s}
+  .btn:not(.rv){transition:filter .15s,scale .15s}
 
   /* Телефон қалқып тұрады, экранындағы қызметтер айналады */
   .top{clip-path:inset(-400px -100vw 0)}
-  .phone.in{animation:right .9s cubic-bezier(.2,.8,.25,1) backwards,sway 5s ease-in-out .9s infinite}
+  .phone.rv{animation:sway 5s ease-in-out infinite}
+  .phone.rv.in{animation:right .9s cubic-bezier(.2,.8,.25,1) backwards,sway 5s ease-in-out .9s infinite}
   @keyframes sway{50%{transform:translateY(14px)}}
   .s-cards{animation:reel 12s infinite}
   @keyframes reel{0%,18%{transform:none}25%,43%{transform:translateX(-13.7cqw)}50%,68%{transform:translateX(-27.4cqw)}75%,93%{transform:translateX(-41.1cqw)}100%{transform:translateX(-54.8cqw)}}
 
   .about li:hover::before,.inc li:hover svg{animation:hop .5s}
   @keyframes hop{40%{transform:scale(1.25) rotate(8deg)}}
-  #rates a{transition:padding .25s}
+  #rates a{transition:padding .25s,translate .28s ease-out,opacity .28s ease-out}
   #rates a:hover{padding-left:12px}
   #total.bump{animation:bump .35s}
   @keyframes bump{40%{transform:scale(1.1);color:#3d7a00}}
@@ -59,7 +61,7 @@
   @keyframes shine{45%,100%{left:125%}}
   .slider i svg{animation:pulse 1.8s ease-in-out infinite}
   @keyframes pulse{50%{transform:scale(1.14)}}
-  .reviews>svg.in{animation:pop .75s backwards,bob 3s ease-in-out .75s infinite}
+  .reviews>svg.rv{animation:bob 3s ease-in-out infinite}
   .leaf{transform-origin:0 100%;animation:leaf 6s ease-in-out infinite}
   @keyframes leaf{50%{transform:rotate(5deg)}}
   .pill a:hover svg{animation:hop .5s}
