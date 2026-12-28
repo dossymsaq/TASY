@@ -244,3 +244,24 @@ dialog input{flex:1;height:46px;padding:0 14px;border:1px solid #c3c5cc;border-r
   .pill a+a{border-left:0;border-top:1px solid #ffffff40}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Тіл ауыстырғыш */
+.lang{position:absolute;z-index:3;top:16px;right:max(16px,(100% - 1240px)/2);display:flex;padding:3px;border-radius:24px;background:#17181ae6;border:1px solid #ffffff40}
+.lang button{min-width:58px;min-height:44px;border:0;border-radius:22px;background:none;color:#fff;font-weight:600;cursor:pointer}
+.lang [aria-pressed=true]{background:var(--limeb);color:var(--ink)}
+/* Әкімші панелі */
+.alink{position:relative;min-height:44px;margin-top:4px;padding:0 14px;border:0;background:none;color:var(--soft);font-size:14px;text-decoration:underline;cursor:pointer}
+#a-form{display:grid;gap:14px;margin:0}
+#a-form h2{font-size:26px}
+#a-rows{display:grid;gap:10px}
+#a-form label{display:grid;grid-template-columns:minmax(0,1fr) 120px 70px;align-items:center;gap:10px;line-height:1.25}
+#a-form label[hidden]{display:none}
+#a-form label input{width:100%}
+#a-form>label input{grid-column:2/4}
+#a-form small{font-size:14px;color:#4b4d52}
+#a-msg{min-height:1.5em;color:#2f6400;font-weight:500}
+#a-msg.bad{color:#b3170c}
+.abtns{display:flex;gap:10px}.abtns .btn{flex:1;border:0;cursor:pointer}
+.abtns .btn:disabled{opacity:.6}
+@media(max-width:600px){.lang{top:12px;right:auto;left:104px}:lang(ru) .perks li{flex-direction:column;text-align:center;gap:4px;font-size:12px;padding:0 3px;flex-basis:0}:lang(ru) .cards h3,:lang(ru) .opts span{font-size:14px;padding-inline:0}:lang(ru) .cards div{padding-inline:4px}:lang(ru) .cover{height:460px}.lang button{min-width:50px}#admin{margin-block:auto}}
+@media(max-width:380px){:lang(ru) .perks li{font-size:11px}:lang(ru) .opts span{font-size:13px}}

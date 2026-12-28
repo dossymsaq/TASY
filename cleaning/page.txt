@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>A-CLASS cleaning</title>
+<meta name="claude:search" content="Қазақ тіліндегі клининг компаниясының сайты: қызметтер, бағалар, баға есептегіш, дейін/кейін слайдері және WhatsApp арқылы тапсырыс. Cleaning company landing page in Kazakh, graphite and lime green style with a phone mockup.">
+<meta name="description" content="A-CLASS cleaning: пәтер, үй және кеңсе тазалау. Түбегейлі және тұрақты тазалау, терезе жуу, жөндеуден кейінгі тазалау.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1c1e">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="img/hero.webp" as="image">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-roof" viewBox="0 0 140 56"><path d="M3 52 72 15l65 37" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M115 0c2 13 5 16 18 18-13 2-16 5-18 18-2-13-5-16-18-18 13-2 16-5 18-18Z" fill="#8fe31c"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 5v6c0 5-3.300 8.500-8 10.500C7.300 19.500 4 16 4 11V5Z"/><path d="m8.500 11.500 2.500 2.500 4.500-5"/></symbol>
+    <symbol id="i-vac" viewBox="0 0 24 24"><path d="M3 19v-3a6 6 0 0 1 6-6h1a6 6 0 0 1 6 6v3Z"/><circle cx="9" cy="16" r="2"/><path d="M8 10V6a4 4 0 0 1 8 0l2 13h3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM19 14c.4 2.600 1 3.100 3.500 3.500-2.500.4-3.100.9-3.500 3.500-.4-2.600-1-3.100-3.500-3.500 2.500-.4 3.100-.9 3.500-3.500Z" stroke="none"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.200v.1"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8v3H8ZM8 13h.1M12 13h.1M16 13h.1M8 17.500h.1M12 17.500h.1M16 17.500h.1"/></symbol>
+    <symbol id="i-ba" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9.500 8.500-3 3.500 3 3.500M14.500 8.500l3 3.500-3 3.500"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path fill="currentColor" stroke-width="1" d="m12 6.500 1.200 2.600 2.800.3-2.100 1.900.6 2.800-2.500-1.400-2.500 1.400.6-2.800L8 9.400l2.800-.3Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.700a12 12 0 0 0 5.800 5.800L16 13l5 2v3a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15ZM10 21h4M12 3v2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-5.500 8-5.500s7 1.500 8 5.500Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M22 3 1.500 11l6 2.300L18 6.500l-8.500 8V21l3.500-4.300 5 3.300Z"/></symbol>
+</svg>
+
+<header class="cover">
+  <div class="lang" role="group" aria-label="Тіл"><button type="button" data-lang="kk" lang="kk">Қаз</button><button type="button" data-lang="ru" lang="ru">Рус</button></div>
+  <img class="cover-img" src="img/hero.webp" alt="Жасыл қолғап киген тазалаушы үстел сүртіп жатыр" width="1536" height="864">
+  <svg class="arc arc-a" viewBox="0 0 200 200" aria-hidden="true"><path d="M0 0H200C95 25 25 95 0 200Z"/></svg>
+  <svg class="arc arc-b" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMax" aria-hidden="true"><path d="M0 200C100 175 175 100 200 0V50C178 120 130 172 60 200Z"/></svg>
+  <div class="wrap cover-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg><use href="#i-roof"/></svg><b>A-CLASS</b><i>cleaning</i></div>
+      <p><b>Клининг компаниясы</b>Пәтер, үй және кеңсе тазалау</p>
+    </div>
+    <ul class="perks">
+      <li><svg><use href="#i-shield"/></svg><span>Кәсіби<br>тазалау</span></li>
+      <li><svg><use href="#i-vac"/></svg><span>Заманауи<br>жабдық</span></li>
+      <li><svg><use href="#i-spark"/></svg><span>Мінсіз<br>тазалық</span></li>
+    </ul>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <div class="avatar" aria-hidden="true"><div class="logo"><svg><use href="#i-roof"/></svg><b>A-CLASS</b><i>cleaning</i></div></div>
+    <div class="name"><h1>A-CLASS cleaning</h1><p>Клининг компаниясы</p></div>
+    <div class="acts">
+      <a class="btn" data-wa href="#order">Хабарлама</a>
+      <button class="sq" id="find" aria-label="Іздеу"><svg><use href="#i-search"/></svg></button>
+      <details class="more" id="more">
+        <summary class="sq">Тағы <svg><use href="#i-down"/></svg></summary>
+        <nav aria-label="Бөлімдер">
+          <a href="#about">Біз туралы</a><a href="#services">Қызметтер</a><a href="#price">Бағалар</a><a href="#ba">Дейін/кейін</a><a href="#reviews">Пікірлер</a><a data-tel href="#order">Қоңырау шалу</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap top">
+    <div class="left">
+      <nav class="tiles" aria-label="Негізгі бөлімдер">
+        <a href="#about"><img src="img/after.webp" alt=""><svg><use href="#i-info"/></svg><span>Біз туралы</span></a>
+        <a href="#price"><img src="img/price.webp" alt=""><svg><use href="#i-calc"/></svg><span>Бағалар</span></a>
+        <a href="#ba" class="split"><img src="img/before.webp" alt=""><img src="img/after.webp" alt=""><svg><use href="#i-ba"/></svg><span>Дейін/кейін</span></a>
+        <a href="#reviews"><img src="img/after.webp" alt="" style="object-position:0 60%"><svg><use href="#i-star"/></svg><span>Пікірлер</span></a>
+      </nav>
+      <section class="panel" id="services">
+        <div class="phead"><h2>Қызметтер</h2><a href="#includes">Барлығын көру <svg><use href="#i-right"/></svg></a></div>
+        <div class="cards" id="cards"></div>
+      </section>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="s-bar"><b>9:41</b><i></i><svg viewBox="0 0 46 12"><path d="M0 8h2v4H0zM4 6h2v6H4zM8 3h2v9H8zM12 0h2v12h-2zM28 2h15v8H28zM44 4h2v4h-2z"/><path d="M17 4.500a7 7 0 0 1 8 0L21 11Z"/></svg></div>
+        <div class="s-app"><svg class="s-ic"><use href="#i-roof"/></svg>A-CLASS<svg class="s-bell"><use href="#i-bell"/></svg></div>
+        <div class="s-cover"><img src="img/hero.webp" alt=""><div class="logo"><svg><use href="#i-roof"/></svg><b>A-CLASS</b><i>cleaning</i></div></div>
+        <div class="s-name"><div class="avatar"><div class="logo"><svg><use href="#i-roof"/></svg><b>A-CLASS</b><i>cleaning</i></div></div><p><b>A-CLASS cleaning</b>Клининг компаниясы</p></div>
+        <div class="s-msg"><span>Хабарлама</span><span><svg><use href="#i-user"/></svg></span></div>
+        <div class="s-tiles"><span><svg><use href="#i-info"/></svg>Біз туралы</span><span><svg><use href="#i-calc"/></svg>Бағалар</span><span><svg><use href="#i-ba"/></svg>Дейін/кейін</span><span><svg><use href="#i-star"/></svg>Пікірлер</span></div>
+        <b class="s-h">Қызметтер</b>
+        <div class="s-cards" id="mini"></div>
+      </div>
+      <img class="hand" src="img/hand.webp" alt="" width="800" height="1200">
+    </div>
+  </div>
+
+  <section class="light" id="about">
+    <div class="wrap about">
+    <div>
+      <h2>Біз туралы</h2>
+      <p>A-CLASS cleaning пәтер, үй және кеңселерді тазалайды. Сіз қызмет пен уақытты таңдайсыз, біз жабдық пен тазалау құралдарын алып келеміз.</p>
+      <p>Жұмыс біткен соң әр бөлмені бірге қарап шығамыз. Ұнамаған жері болса, сол сәтте қайта тазалаймыз.</p>
+    </div>
+    <ol>
+      <li><b>Өтінім қалдырасыз</b>Қызмет түрін, көлемін және күнін жазасыз.</li>
+      <li><b>Бағаны келісеміз</b>Нақты соманы жұмыс басталғанға дейін айтамыз.</li>
+      <li><b>Тазалаймыз</b>Келісілген уақытта өз жабдығымызбен келеміз.</li>
+      <li><b>Қабылдап аласыз</b>Нәтижені тексеріп, содан кейін төлейсіз.</li>
+    </ol>
+    </div>
+  </section>
+
+  <section class="dark" id="includes">
+    <div class="wrap">
+      <h2>Қызметке не кіреді</h2>
+      <div class="inc" id="inc"></div>
+    </div>
+  </section>
+
+  <section class="light" id="price">
+    <div class="wrap price">
+    <div class="rates">
+      <h2>Бағалар</h2>
+      <div id="rates"></div>
+      <p class="note">Бұл алдын ала есеп. Нақты баға бөлменің күйіне байланысты, оны жұмысқа дейін келісеміз.</p>
+    </div>
+    <form class="panel" id="order">
+      <h2>Тапсырыс беру</h2>
+      <fieldset><legend>Қызмет</legend><div class="opts" id="opts"></div></fieldset>
+      <label for="qty"><span id="qlabel">Көлемі</span>
+        <span class="qty"><button type="button" data-step="-1" aria-label="Азайту">−</button><input id="qty" type="number" inputmode="numeric" min="1" max="2000"><button type="button" data-step="1" aria-label="Көбейту">+</button></span></label>
+      <div class="two">
+        <label for="who">Атыңыз<input id="who" autocomplete="given-name"></label>
+        <label for="day">Күні<input id="day" type="date"></label>
+      </div>
+      <label for="addr">Мекенжай<input id="addr" autocomplete="street-address" placeholder="Көше, үй, пәтер"></label>
+      <div class="sum"><span>Шамамен</span><output id="total" aria-live="polite"></output></div>
+      <a class="btn big" id="send" target="_blank" rel="noopener"><svg><use href="#i-send"/></svg>WhatsApp арқылы жіберу</a>
+    </form>
+    </div>
+  </section>
+
+  <section class="dark" id="ba">
+    <div class="wrap">
+      <div class="phead"><h2>Дейін/кейін</h2><p>Тұтқаны жылжытып, айырмасын көріңіз.</p></div>
+      <div class="slider" id="slider">
+        <img src="img/after.webp" alt="Тазалаудан кейінгі бөлме" loading="lazy">
+        <img class="b" src="img/before.webp" alt="Тазалауға дейінгі бөлме" loading="lazy">
+        <span class="tag l">Дейін</span><span class="tag r">Кейін</span>
+        <i><svg><use href="#i-ba"/></svg></i>
+        <input id="cut" type="range" min="0" max="100" value="50" aria-label="Дейін және кейін суреттерін салыстыру">
+      </div>
+      <p class="note">Сурет көрнекілік үшін берілген.</p>
+    </div>
+  </section>
+
+  <section class="light" id="reviews">
+    <div class="wrap reviews">
+    <svg><use href="#i-star"/></svg>
+    <div><h2>Пікірлер</h2><p>Біз жаңа ашылдық, сондықтан мұнда әзірге пікір жоқ. Алғашқы пікірді сіз қалдырыңыз.</p></div>
+    <a class="btn" id="rev" target="_blank" rel="noopener">Пікір жазу</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img class="leaf" src="img/leaf.webp" alt="" loading="lazy">
+  <div class="pill"><a data-wa href="#order"><svg><use href="#i-send"/></svg>Тазалауға тапсырыс беру</a><a data-tel href="#order"><svg><use href="#i-phone"/></svg><span data-num></span></a></div>
+  <p>A-CLASS cleaning, клининг компаниясы</p>
+  <button type="button" class="alink" id="admin-open">Әкімшіге кіру</button>
+</footer>
+
+<dialog id="dlg" aria-label="Іздеу">
+  <form method="dialog"><input id="q" type="search" placeholder="Мысалы: терезе" aria-label="Қызмет немесе бөлім іздеу" autocomplete="off"><button class="sq">Жабу</button></form>
+  <div id="hits"></div>
+</dialog>
+<dialog id="admin" aria-labelledby="a-title">
+  <form id="a-form">
+    <h2 id="a-title">Бағаларды өзгерту</h2>
+    <div id="a-rows"></div>
+    <label for="a-phone"><span>WhatsApp нөмірі</span><input id="a-phone" type="tel" inputmode="tel"></label>
+    <label for="a-pass" id="a-pass-row"><span>Құпиясөз</span><input id="a-pass" type="password" autocomplete="current-password"></label>
+    <p id="a-msg" role="status"></p>
+    <div class="abtns"><button class="btn" id="a-save">Сақтау</button><button type="button" class="sq" id="a-close">Жабу</button></div>
+  </form>
+</dialog>
+<script id="settings" type="application/json">{"phone":"77000000000","prices":{"deep":900,"regular":500,"window":3000,"repair":1200}}</script>
+<script src="config.js"></script>
+<script src="ru.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

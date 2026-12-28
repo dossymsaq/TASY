@@ -33,6 +33,7 @@
 </svg>
 
 <header class="cover">
+  <div class="lang" role="group" aria-label="Тіл"><button type="button" data-lang="kk" lang="kk">Қаз</button><button type="button" data-lang="ru" lang="ru">Рус</button></div>
   <img class="cover-img" src="img/hero.webp" alt="Жасыл қолғап киген тазалаушы үстел сүртіп жатыр" width="1536" height="864">
   <svg class="arc arc-a" viewBox="0 0 200 200" aria-hidden="true"><path d="M0 0H200C95 25 25 95 0 200Z"/></svg>
   <svg class="arc arc-b" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMax" aria-hidden="true"><path d="M0 200C100 175 175 100 200 0V50C178 120 130 172 60 200Z"/></svg>
@@ -168,14 +169,28 @@
   <img class="leaf" src="img/leaf.webp" alt="" loading="lazy">
   <div class="pill"><a data-wa href="#order"><svg><use href="#i-send"/></svg>Тазалауға тапсырыс беру</a><a data-tel href="#order"><svg><use href="#i-phone"/></svg><span data-num></span></a></div>
   <p>A-CLASS cleaning, клининг компаниясы</p>
+  <button type="button" class="alink" id="admin-open">Әкімшіге кіру</button>
 </footer>
 
 <dialog id="dlg" aria-label="Іздеу">
   <form method="dialog"><input id="q" type="search" placeholder="Мысалы: терезе" aria-label="Қызмет немесе бөлім іздеу" autocomplete="off"><button class="sq">Жабу</button></form>
   <div id="hits"></div>
 </dialog>
+<dialog id="admin" aria-labelledby="a-title">
+  <form id="a-form">
+    <h2 id="a-title">Бағаларды өзгерту</h2>
+    <div id="a-rows"></div>
+    <label for="a-phone"><span>WhatsApp нөмірі</span><input id="a-phone" type="tel" inputmode="tel"></label>
+    <label for="a-pass" id="a-pass-row"><span>Құпиясөз</span><input id="a-pass" type="password" autocomplete="current-password"></label>
+    <p id="a-msg" role="status"></p>
+    <div class="abtns"><button class="btn" id="a-save">Сақтау</button><button type="button" class="sq" id="a-close">Жабу</button></div>
+  </form>
+</dialog>
+<script id="settings" type="application/json">{"phone":"77000000000","prices":{"deep":900,"regular":500,"window":3000,"repair":1200}}</script>
 <script src="config.js"></script>
+<script src="ru.js"></script>
 <script src="app.js"></script>
+<script src="admin.js"></script>
 <script src="motion.js"></script>
 </body>
 </html>

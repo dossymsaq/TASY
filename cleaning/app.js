@@ -1,3 +1,10 @@
+const SETTINGS = JSON.parse(document.querySelector('#settings').textContent);
+CONFIG.phone = SETTINGS.phone;
+for (const s of CONFIG.services) s.price = SETTINGS.prices[s.id];
+let lang = 'kk';
+const t = (kk) => (lang === 'ru' && RU[kk]) || kk;
+let applySettings; // admin.js сақтаған соң шақырады
+
 {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
@@ -10,15 +17,20 @@
   $('#cards').innerHTML = S.map((s) => `<article>${photo(s)}<div><h3>${s.name}</h3><a class="btn" href="#order" data-pick="${s.id}" aria-label="${s.name}: тапсырыс беру">Тапсырыс беру</a></div></article>`).join('');
   $('#mini').innerHTML = [...S, ...S].map((s) => `<span>${photo(s)}<i>${s.name}<b>Тапсырыс</b></i></span>`).join('');
   $('#inc').innerHTML = S.map((s) => `<article><h3>${s.name}</h3><p>${s.about}</p><ul>${s.list.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul></article>`).join('');
-  $('#rates').innerHTML = S.map((s) => `<a href="#order" data-pick="${s.id}"><span>${s.name}</span><b>${money(s.price)}<small> / ${s.unit}</small></b></a>`).join('');
+  $('#rates').innerHTML = S.map((s) => `<a href="#order" data-pick="${s.id}"><span>${s.name}</span><b><span data-price="${s.id}"></span><small> / ${s.unit}</small></b></a>`).join('');
   $('#opts').innerHTML = S.map((s) => `<label><input type="radio" name="svc" id="svc-${s.id}" value="${s.id}"><span>${s.name}</span></label>`).join('');
 
+  $('#a-rows').innerHTML = S.map((s) => `<label for="a-${s.id}"><span>${s.name}</span><input id="a-${s.id}" type="number" inputmode="numeric" min="1" max="1000000" step="1"><small>₸ / ${s.unit}</small></label>`).join('');
+
   // Байланыс
-  const num = CONFIG.phone.replace(/^(\d)(\d{3})(\d{3})(\d\d)(\d\d)$/, '+$1 $2 $3 $4 $5');
-  $$('[data-num]').forEach((e) => { e.textContent = num; });
-  $$('[data-tel]').forEach((e) => { e.href = 'tel:+' + CONFIG.phone; });
-  $$('[data-wa]').forEach((e) => { e.href = wa('Сәлеметсіз бе! Тазалауға тапсырыс бергім келеді.'); e.target = '_blank'; e.rel = 'noopener'; });
-  $('#rev').href = wa('Сәлеметсіз бе! A-CLASS cleaning туралы пікірім: ');
+  function contacts() {
+    const num = CONFIG.phone.replace(/^(\d)(\d{3})(\d{3})(\d\d)(\d\d)$/, '+$1 $2 $3 $4 $5');
+    $$('[data-num]').forEach((e) => { e.textContent = num; });
+    $$('[data-tel]').forEach((e) => { e.href = 'tel:+' + CONFIG.phone; });
+    $$('[data-wa]').forEach((e) => { e.href = wa(t('Сәлеметсіз бе! Тазалауға тапсырыс бергім келеді.')); e.target = '_blank'; e.rel = 'noopener'; });
+    $('#rev').href = wa(t('Сәлеметсіз бе! A-CLASS cleaning туралы пікірім:') + ' ');
+    S.forEach((s) => { $(`[data-price=${s.id}]`).textContent = money(s.price); });
+  }
 
   // Тапсырыс: сома мен хабарлама өріс өзгерген сайын жаңарады
   const KEY = 'aclass-order';
@@ -27,20 +39,22 @@
   $('#day').min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const current = () => S.find((s) => $('#svc-' + s.id).checked);
 
+  const size = (s) => (s.unit === 'м²' ? 'Ауданы, м²' : 'Терезе саны');
+
   function update() {
     const s = current();
     const qty = Math.min(2000, Math.max(0, Math.round(+$('#qty').value || 0)));
-    $('#qlabel').textContent = s.unit === 'м²' ? 'Ауданы, м²' : 'Терезе саны';
-    $('#total').textContent = qty ? money(qty * s.price) : 'Көлемін жазыңыз';
+    $('#qlabel').textContent = t(size(s));
+    $('#total').textContent = qty ? money(qty * s.price) : t('Көлемін жазыңыз');
     const day = $('#day').value.split('-').reverse().join('.');
     $('#send').href = wa([
-      'Сәлеметсіз бе! Тазалауға тапсырыс бергім келеді.',
-      `Қызмет: ${s.name}`,
-      qty && `Көлемі: ${qty} ${s.unit}`,
-      qty && `Шамамен: ${money(qty * s.price)}`,
-      day && `Күні: ${day}`,
-      $('#addr').value.trim() && `Мекенжай: ${$('#addr').value.trim()}`,
-      $('#who').value.trim() && `Аты: ${$('#who').value.trim()}`,
+      t('Сәлеметсіз бе! Тазалауға тапсырыс бергім келеді.'),
+      `${t('Қызмет')}: ${t(s.name)}`,
+      qty && `${t(size(s))}: ${qty}`,
+      qty && `${t('Шамамен')}: ${money(qty * s.price)}`,
+      day && `${t('Күні')}: ${day}`,
+      $('#addr').value.trim() && `${t('Мекенжай')}: ${$('#addr').value.trim()}`,
+      $('#who').value.trim() && `${t('Аты')}: ${$('#who').value.trim()}`,
     ].filter(Boolean).join('\n'));
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ svc: s.id, qty: $('#qty').value, who: $('#who').value, day: $('#day').value, addr: $('#addr').value }));
@@ -81,14 +95,56 @@
   $('#cut').addEventListener('input', (e) => $('#slider').style.setProperty('--x', e.target.value + '%'));
 
   // Іздеу
-  const pages = [...$$('#more nav a[href^="#"]')].map((a) => ({ name: a.textContent, href: a.getAttribute('href'), text: a.textContent }));
-  const all = [...S.map((s) => ({ name: s.name, href: '#order', id: s.id, text: [s.name, s.about, ...s.list].join(' ') })), ...pages];
+  const pages = [...$$('#more nav a[href^="#"]')].map((a) => ({ name: a.textContent, href: a.getAttribute('href'), text: a.textContent, ru: RU[a.textContent] }));
+  const all = [...S.map((s) => ({ name: s.name, href: '#order', id: s.id, text: [s.name, s.about, ...s.list].join(' '), ru: [s.name, s.about, ...s.list].map((x) => RU[x]).join(' ') })), ...pages];
   function hits() {
     const q = $('#q').value.trim().toLowerCase();
-    const r = all.filter((x) => x.text.toLowerCase().includes(q));
-    $('#hits').innerHTML = r.map((x) => `<a href="${x.href}"${x.id ? ` data-pick="${x.id}"` : ''}>${x.name}${icon('right')}</a>`).join('') || '<p>Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.</p>';
+    const r = all.filter((x) => (x.text + ' ' + x.ru).toLowerCase().includes(q));
+    $('#hits').innerHTML = r.map((x) => `<a href="${x.href}"${x.id ? ` data-pick="${x.id}"` : ''}>${t(x.name)}${icon('right')}</a>`).join('') || `<p>${t('Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.')}</p>`;
   }
   $('#find').addEventListener('click', () => { $('#q').value = ''; hits(); $('#dlg').showModal(); $('#q').focus(); });
   $('#q').addEventListener('input', hits);
   $('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg' || e.target.closest('a')) $('#dlg').close(); });
+
+  // Тіл: қазақша түпнұсқаны есте сақтап, мәтінді орнында ауыстырады
+  const source = new WeakMap();
+  const ATTRS = ['alt', 'aria-label', 'placeholder'];
+  function translate() {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.data.trim() || n.parentElement.closest('script,.lang')) continue;
+      if (!source.has(n)) source.set(n, n.data);
+      const kk = source.get(n);
+      n.data = kk.replace(kk.trim(), () => t(kk.trim()));
+    }
+    for (const k of ATTRS) $$(`[${k}]`).forEach((e) => {
+      const key = 'kk' + k;
+      e[key] ??= e.getAttribute(k);
+      e.setAttribute(k, t(e[key]));
+    });
+    $$('.cards [data-pick]').forEach((e) => { e.setAttribute('aria-label', `${t(S.find((s) => s.id === e.dataset.pick).name)}: ${t('Тапсырыс беру')}`); });
+  }
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    translate();
+    contacts();
+    update();
+    $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    dispatchEvent(new Event('resize')); // мәтін ұзындығы өзгерді: қозғалыс орындарын қайта есептеу
+  }
+  $$('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+    setLang(b.dataset.lang);
+    try { localStorage.setItem('aclass-lang', lang); } catch { /* қолжетімсіз */ }
+  }));
+  let saved = null;
+  try { saved = localStorage.getItem('aclass-lang'); } catch { /* қолжетімсіз */ }
+  setLang(saved === 'ru' ? 'ru' : 'kk');
+
+  applySettings = (d) => {
+    CONFIG.phone = d.phone;
+    S.forEach((s) => { s.price = d.prices[s.id]; });
+    contacts();
+    update();
+  };
 }
