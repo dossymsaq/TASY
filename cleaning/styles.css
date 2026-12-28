@@ -265,3 +265,4 @@ dialog input{flex:1;height:46px;padding:0 14px;border:1px solid #c3c5cc;border-r
 .abtns .btn:disabled{opacity:.6}
 @media(max-width:600px){.lang{top:12px;right:auto;left:104px}:lang(ru) .perks li{flex-direction:column;text-align:center;gap:4px;font-size:12px;padding:0 3px;flex-basis:0}:lang(ru) .cards h3,:lang(ru) .opts span{font-size:14px;padding-inline:0}:lang(ru) .cards div{padding-inline:4px}:lang(ru) .cover{height:460px}.lang button{min-width:50px}#admin{margin-block:auto}}
 @media(max-width:380px){:lang(ru) .perks li{font-size:11px}:lang(ru) .opts span{font-size:13px}}
+.alink[hidden]{display:none}

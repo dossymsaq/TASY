@@ -7,6 +7,7 @@
   const msg = $('#a-msg');
   const say = (kk, bad) => { msg.textContent = t(kk); msg.className = bad ? 'bad' : ''; };
   $('#a-pass-row').hidden = !SETTINGS.server;
+  if (SETTINGS.static) $('#admin-open').hidden = true; // Netlify архиві: сақтайтын сервер жоқ
 
   function open() {
     for (const s of CONFIG.services) $('#a-' + s.id).value = s.price;
@@ -17,8 +18,8 @@
   }
   $('#admin-open').addEventListener('click', open);
   $('#a-close').addEventListener('click', () => dlg.close());
-  addEventListener('hashchange', () => { if (location.hash === '#admin') open(); });
-  if (location.hash === '#admin') open();
+  addEventListener('hashchange', () => { if (location.hash === '#admin' && !SETTINGS.static) open(); });
+  if (location.hash === '#admin' && !SETTINGS.static) open();
 
   function read() {
     let phone = $('#a-phone').value.replace(/\D/g, '');
