@@ -8,7 +8,7 @@
   const photo = (s) => `<img src="img/${s.img}.webp" alt="" style="object-position:${s.pos}">`;
 
   $('#cards').innerHTML = S.map((s) => `<article>${photo(s)}<div><h3>${s.name}</h3><a class="btn" href="#order" data-pick="${s.id}" aria-label="${s.name}: тапсырыс беру">Тапсырыс беру</a></div></article>`).join('');
-  $('#mini').innerHTML = S.slice(0, 3).map((s) => `<span>${photo(s)}<i>${s.name}<b>Тапсырыс</b></i></span>`).join('');
+  $('#mini').innerHTML = [...S, ...S].map((s) => `<span>${photo(s)}<i>${s.name}<b>Тапсырыс</b></i></span>`).join('');
   $('#inc').innerHTML = S.map((s) => `<article><h3>${s.name}</h3><p>${s.about}</p><ul>${s.list.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul></article>`).join('');
   $('#rates').innerHTML = S.map((s) => `<a href="#order" data-pick="${s.id}"><span>${s.name}</span><b>${money(s.price)}<small> / ${s.unit}</small></b></a>`).join('');
   $('#opts').innerHTML = S.map((s) => `<label><input type="radio" name="svc" id="svc-${s.id}" value="${s.id}"><span>${s.name}</span></label>`).join('');
