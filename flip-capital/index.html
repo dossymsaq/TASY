@@ -26,6 +26,8 @@ svg.i{width:52px;height:52px;flex:none;fill:var(--or)}
 :focus-visible{outline:3px solid var(--am);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 30px;border:0;background:var(--btn);color:#fff;font:700 18px/1.2 "Fira Sans Condensed",sans-serif;text-transform:uppercase;text-decoration:none;text-align:center;cursor:pointer;transition:background .2s}
 .btn[hidden]{display:none}
+.btn.alt{background:none;box-shadow:inset 0 0 0 2px var(--or)}.btn.alt:hover{background:#f36c1226}
+.go{display:grid;gap:10px}
 .btn:hover{background:#b84400}
 
 /* Скроллмен жылжитын блоктар: --p 0 (төменде) … 1 (орнында) */
@@ -153,6 +155,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 <symbol id="i-chart" viewBox="0 0 52 52"><path fill-rule="evenodd" d="M7 5h38v42H7zM14 28v12h6V28zM23 20v20h6V20zM32 12v28h6V12z"/></symbol>
 <symbol id="i-doc" viewBox="0 0 52 52"><path fill-rule="evenodd" d="M10 4h22l11 11v33H10zM17 20h18v4H17zM17 28h18v4H17zM17 36h10v4H17z"/></symbol>
 <symbol id="i-pin" viewBox="0 0 52 52"><path fill-rule="evenodd" d="M26 3c10 0 17 7 17 17 0 12-17 29-17 29S9 32 9 20C9 10 16 3 26 3zm0 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></symbol>
+<symbol id="i-tel" viewBox="0 0 52 52"><path d="M12 4l9 2 3 12-6 5c3 6 6 9 12 12l5-6 12 3 1 9c0 4-3 7-7 7C21 48 4 31 4 11c0-4 4-7 8-7z"/></symbol>
 <symbol id="i-msg" viewBox="0 0 52 52"><path fill-rule="evenodd" d="M4 8h44v30H24L12 48V38H4zM13 17v4h26v-4zM13 26v4h18v-4z"/></symbol>
 </defs></svg>
 
@@ -202,7 +205,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 
 <section class="touch cut" id="contact">
  <div class="info mv" style="--dx:-80px;--dy:0px"><h2>Бізге <em>қосылыңыз</em></h2><p>Құрылыстан хабарыңыз болса, жауапкершілігіңіз жоғары болса және ортақ бизнес құруға дайын болсаңыз, бізге жазыңыз.</p>
-  <ul><li><svg class="i"><use href="#i-msg"/></svg><span id="ig">Толық ақпарат: Instagram Директ</span></li><li><svg class="i"><use href="#i-pin"/></svg>Алматы, Астана</li><li><svg class="i"><use href="#i-team"/></svg>Алғашқы командада 10 орын</li></ul><a class="btn" id="dm2" target="_blank" rel="noopener" hidden>Директке жазу</a></div>
+  <ul><li><svg class="i"><use href="#i-tel"/></svg><a href="tel:+77014708910">+7 701 470 89 10</a></li><li><svg class="i"><use href="#i-msg"/></svg><span id="ig">Толық ақпарат: Instagram Директ</span></li><li><svg class="i"><use href="#i-pin"/></svg>Алматы, Астана</li><li><svg class="i"><use href="#i-team"/></svg>Алғашқы командада 10 орын</li></ul><div class="go"><a class="btn" id="wa2" target="_blank" rel="noopener">WhatsApp-қа жазу</a><a class="btn alt" id="dm2" target="_blank" rel="noopener" hidden>Директке жазу</a></div></div>
  <div class="ph"><img data-y=".12" src="img/hat.webp" alt="Құрылыс каскасы"></div>
  <form id="f" class="mv" style="--dx:80px;--dy:0px"><h2><em>Өтінім қалдыру</em></h2>
   <label for="name">Атыңыз<input id="name" autocomplete="name" required maxlength="80"></label>
@@ -210,7 +213,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
   <label for="city">Қала<select id="city"><option>Алматы</option><option>Астана</option><option>Басқа қала</option></select></label>
   <label for="about-me">Құрылыс тәжірибеңіз туралы<textarea id="about-me" maxlength="500"></textarea></label>
   <button class="btn">Өтінімді дайындау</button>
-  <div id="done" tabindex="-1" hidden><strong id="dt"></strong><div id="msg"></div><button type="button" class="btn" id="copy">Мәтінді көшіру</button><a class="btn" id="dm" target="_blank" rel="noopener">Директті ашу</a></div>
+  <div id="done" tabindex="-1" hidden><strong id="dt"></strong><div id="msg"></div><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp-қа жіберу</a><button type="button" class="btn alt" id="copy">Мәтінді көшіру</button><a class="btn alt" id="dm" target="_blank" rel="noopener">Директті ашу</a></div>
  </form>
 </section>
 </main>
@@ -220,6 +223,8 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 {
 /* INSTAGRAM ЛОГИНІ: @ белгісінсіз, мысалы 'flipcapital.kz'. Бос тұрса, Директ батырмалары көрінбейді. */
 const INSTAGRAM='flipcapital.kz';
+/* WHATSAPP НӨМІРІ: тек цифрлар, 7-ден басталады */
+const WHATSAPP='77014708910';
 
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -253,13 +258,15 @@ $('nav').addEventListener('click',()=>{$('nav').classList.remove('open');$('menu
 
 // ---- Өтінім
 if(INSTAGRAM){$('dm2').href='https://ig.me/m/'+INSTAGRAM;$('dm2').hidden=false}
+$('wa2').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Сәлеметсіз бе! Flip Capital серіктестігі туралы толық білгім келеді.')}`;
 if(INSTAGRAM)$('ig').innerHTML=`<a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener">Instagram: @${INSTAGRAM}</a>`;
 $('phone').addEventListener('input',()=>$('phone').setCustomValidity(''));
 $('f').addEventListener('submit',e=>{e.preventDefault();
  if($('phone').value.replace(/\D/g,'').length<10){$('phone').setCustomValidity('Нөмірді толық жазыңыз, кемінде 10 цифр');$('phone').reportValidity();return}
  const more=$('about-me').value.trim();
  $('msg').textContent=`Сәлеметсіз бе! Flip Capital серіктестігіне қосылғым келеді.\nАтым: ${$('name').value.trim()}\nТелефон: ${$('phone').value.trim()}\nҚала: ${$('city').value}${more?'\nТәжірибем: '+more:''}`;
- $('dt').textContent=INSTAGRAM?'Мәтінді көшіріп, Директке қойыңыз.':'Өтінім дайын, бірақ әлі жіберілген жоқ. Мәтінді көшіріп, Директке жазыңыз.';
+ $('dt').textContent='Өтінім дайын. WhatsApp-та ашып, «Жіберу» түймесін басыңыз.';
+ $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent($('msg').textContent)}`;
  $('dm').style.display=INSTAGRAM?'':'none';if(INSTAGRAM)$('dm').href='https://ig.me/m/'+INSTAGRAM;
  $('copy').textContent='Мәтінді көшіру';$('done').hidden=false;$('done').focus();
 });
