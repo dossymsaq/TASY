@@ -4,346 +4,314 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FLIP CAPITAL: пәтер флиппингі</title>
-<meta name="claude:search" content="Kazakh-language landing page for FLIP CAPITAL, an apartment flipping company that buys, renovates and resells homes. Teal and white with a drag-to-compare before and after room illustration, a deal profit calculator, a deal timeline, sections for sellers and investors, risks, questions and an enquiry form.">
-<meta name="description" content="FLIP CAPITAL жөндеуді қажет ететін пәтерлерді сатып алып, жаңартып, қайта сатады. Пәтеріңізді сатыңыз немесе мәмілеге инвестор болыңыз.">
+<meta name="claude:search" content="Kazakh-language landing page for Flip Capital, an investment partnership that buys unfinished apartments in Almaty and Astana, renovates and resells them. Dark cinematic scroll story: a bare flat turns into a finished home while scrolling, stacked blocks rise over one another, and a form prepares a direct message for people who want to become one of ten partners.">
+<meta name="description" content="Flip Capital: Алматы мен Астанада жылжымайтын мүлік флипингімен айналысатын инвестициялық серіктестік. Алғашқы командаға 10 серіктес іздейміз.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Түстер: подъезд қабырғасының көк-жасыл бояуы, әк, малярлық таспа */
-:root{color-scheme:light dark;
- --bg:light-dark(#fff,#0a1d20);--ink:light-dark(#0f2b2f,#e9f4f3);--soft:light-dark(#4a6366,#a5bfc0);
- --paint:light-dark(#0c6870,#0a474d);--wash:light-dark(#dff0ee,#10292d);--line:light-dark(#b5d0cf,#2a4a4e);
- --tape:#ffd02e;--key:light-dark(#0c6870,#7fd0d2);--bad:light-dark(#b3261e,#ff9d8f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--ink:#0a1216;--ink2:#121d23;--line:#2b3a42;--white:#eef0ee;--soft:#a9b7bd;--ice:#9fc2d4;--dusk:#eeb299;--g:clamp(18px,4vw,64px);--h:72px}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.logo,output,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(42px,5.4vw,76px);line-height:.98}
-h2{font-size:clamp(34px,4vw,52px)}
-h3{font-size:26px}
-p{margin:0;max-width:62ch}
+html{scroll-padding-top:var(--h);background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--white);font:400 18px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:500;letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(38px,4.7vw,76px)}
+h2{font-size:clamp(36px,5.2vw,84px)}
+h3{font-size:clamp(30px,3.6vw,56px)}
+p{max-width:46ch}
+img,canvas{display:block;width:100%;height:100%;object-fit:cover}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--tape);outline-offset:3px}
-.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
-.band{padding-block:clamp(56px,8vw,104px)}
-.paint{background:var(--paint);color:#fff}.wash{background:var(--wash)}
-.head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 24px;border:2px solid transparent;border-radius:4px;background:var(--tape);color:#0f2b2f;font:600 17px/1.2 "Golos Text",sans-serif;text-decoration:none;cursor:pointer}
-.btn:hover{background:#ffdd66}
-.btn.line{background:none;border-color:currentColor;color:inherit}.btn.line:hover{background:#ffffff22}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 28px;border:0;border-radius:999px;background:var(--white);color:var(--ink);font:500 17px/1.2 Onest,sans-serif;text-decoration:none;text-align:center;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--ice)}
+.btn.alt{background:none;box-shadow:inset 0 0 0 1.5px #eef0ee88;color:var(--white)}.btn.alt:hover{background:#ffffff1c}
 
-/* Бас бөлік */
-header .in{display:flex;align-items:center;gap:8px 28px;padding-block:18px;flex-wrap:wrap}
-.logo{font-size:28px;text-decoration:none;margin-inline-end:auto}
-nav{display:flex;gap:4px 24px;flex-wrap:wrap}
-nav a{text-decoration:none;padding-block:10px;font-size:16px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(16px,3vw,40px) clamp(40px,5vw,72px)}
-.hero>div:first-child{display:grid;gap:24px}
+header{position:fixed;z-index:50;inset:0 0 auto;height:var(--h);padding-inline:var(--g);display:flex;align-items:center;gap:32px;transition:background .3s}
+header.on{background:var(--ink)}
+header a{text-decoration:none}
+.logo{font-weight:600;font-size:21px;letter-spacing:-.02em;margin-inline-end:auto}
+nav{display:flex;gap:28px;font-size:16px}nav a{padding-block:12px}nav a:hover{color:var(--ice)}
+header .btn{min-height:44px;padding:8px 20px;font-size:16px}
+
+/* Жылжитын сахна: ішкі блок экранда тұрады, келесі блок үстіне көтеріледі */
+.track{position:relative}
+.pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.over{position:relative;z-index:2;margin-top:-100svh;border-radius:36px 36px 0 0;background:var(--ink2)}
+
+/* 1. Бас бөлік */
+#hero{height:270svh}
+#hero .pin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pic{position:relative;overflow:hidden}
+#hero .pic{order:2}
+#hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink),transparent 26%)}
+.txt{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;padding:var(--h) var(--g) 32px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.room{position:relative;--x:50%;border:8px solid #fff;border-radius:4px;overflow:hidden;line-height:0;touch-action:pan-y}
-.room svg{width:100%;height:auto;display:block}
-.room .new{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
-.room i{position:absolute;inset-block:0;left:var(--x);width:6px;margin-left:-3px;background:var(--tape);pointer-events:none}
-.room i::after{content:"";position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--tape) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%230f2b2f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 16l-8 8 8 8M30 16l8 8-8 8'/%3E%3C/svg%3E")}
-.room input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.room:focus-within{outline:3px solid var(--tape);outline-offset:3px}
-.room b{position:absolute;bottom:14px;padding:6px 12px;background:#fff;color:#0f2b2f;font:600 15px/1.3 "Golos Text",sans-serif;pointer-events:none}
-.room b:first-of-type{left:14px}.room b:last-of-type{right:14px}
+.bar{position:absolute;z-index:3;right:var(--g);bottom:32px;width:min(300px,60%);display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:8px;font-size:16px}
+.bar i{grid-column:1/-1;height:3px;border-radius:3px;background:#ffffff40;position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:var(--white);transform:scaleX(var(--p,.4));transform-origin:0}
 
-/* Есептегіш */
-.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px)}
-.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.pre button{min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:4px;background:none;color:inherit;font:500 15px/1.2 "Golos Text",sans-serif;cursor:pointer}
-.pre button:hover{border-color:var(--key)}
-.pre [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.sl{display:grid;grid-template-columns:1fr auto;margin-bottom:12px}
-.sl output{font-size:24px}
-.sl input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--key);cursor:pointer}
-.res{display:grid;gap:26px;align-content:start}
-.sum{font-size:clamp(52px,7.4vw,100px);line-height:.95;color:var(--key)}.sum.loss{color:var(--bad)}
-.bars{display:grid;gap:12px}
-.bars div{display:grid;grid-template-columns:9.5em 1fr 5em;gap:12px;align-items:center;font-size:16px}
-.bars span{height:30px;position:relative}
-.bars span::before{content:"";position:absolute;inset-block:0;left:var(--l);width:var(--w);background:var(--c)}
-.bars .num{font-size:21px;text-align:end}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;border-top:2px solid var(--ink);padding-top:16px}
-.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
-.facts dt{font-size:15px;line-height:1.35;color:var(--soft)}.facts dd{margin:0;font-size:32px}
-.note{font-size:15px;color:var(--soft)}
+/* 2. Анықтама және қалалар */
+#idea{padding:clamp(88px,13vw,190px) var(--g) clamp(72px,10vw,150px);overflow:hidden}
+#say{max-width:19em;font-size:clamp(32px,5.3vw,84px);line-height:1.12;letter-spacing:-.03em;font-weight:500;text-wrap:pretty}
+#say span{opacity:.18;transition:opacity .35s}#say .lit{opacity:1}
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,28px);margin-top:clamp(64px,10vw,150px)}
+.cities figure,.who figure{margin:0;position:relative;overflow:hidden;border-radius:24px}
+.cities figure{height:min(72svh,680px)}
+.cities figure:first-child{translate:0 calc(var(--m,0)*1px)}.cities figure:last-child{translate:0 calc(var(--m,0)*-1px)}
+.cities figcaption{position:absolute;left:28px;bottom:22px;font-size:clamp(30px,4.4vw,68px);font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.cities figure::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,#0a1216d9)}.cities figcaption{z-index:1}
 
-/* Кезеңдер */
-.plan{list-style:none;margin:0;padding:0}
-.plan li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px clamp(20px,4vw,56px);padding-block:22px;border-top:1px solid #ffffff55;align-items:center}
-.plan p{margin-top:6px}
-.wk{display:grid;grid-template-columns:repeat(16,1fr);height:46px;background:repeating-linear-gradient(90deg,#ffffff38 0 1px,transparent 1px 6.25%)}
-.wk span{background:var(--tape);color:#0f2b2f;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+/* 3. Қалай жұмыс істейді */
+#how{background:var(--ink);border-radius:36px 36px 0 0;position:relative;z-index:3;margin-top:-36px}
+#how>h2{padding:clamp(80px,10vw,150px) var(--g) 0;max-width:15em}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g);padding-inline:var(--g)}
+.stage{position:sticky;top:calc(var(--h) + 8px);height:calc(100svh - var(--h) - 36px);border-radius:28px;overflow:hidden;background:var(--ink2)}
+.lay{position:absolute;inset:0;background:var(--ink2);clip-path:inset(100% 0 0 0 round 28px);transition:clip-path .75s cubic-bezier(.2,.75,.2,1)}
+.lay.in{clip-path:inset(0 0 0 0 round 28px)}
+.lay svg{width:100%;height:100%;display:block}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{min-height:92svh;display:flex;flex-direction:column;justify-content:center;gap:20px;opacity:.25;transition:opacity .4s}
+.steps li.in{opacity:1}
+.steps p{color:var(--soft);font-size:clamp(18px,1.5vw,22px)}
+.steps .n{font-weight:300;font-size:clamp(44px,5vw,80px);line-height:1;letter-spacing:-.04em;color:var(--ice)}
+#split{display:grid;align-content:center;gap:12px;padding:8%}
+.sum{height:clamp(80px,16svh,150px);display:flex}
+.cost{width:62%;background:repeating-linear-gradient(135deg,#9fc2d455 0 1.5px,transparent 1.5px 9px),#1d2d36;box-shadow:inset 0 0 0 1.5px #9fc2d488;transition:width .7s}
+.net{flex:1;display:flex}
+.net i{flex:1;background:var(--white);margin-inline:0;transition:margin .5s}
+.names{display:flex;justify-content:space-between;font-size:16px;color:var(--soft)}
+#split.full .cost{width:0;box-shadow:none}
+#split.full .net i{margin-inline:clamp(2px,.35vw,5px)}
+.tiny{font-size:15px!important;color:var(--soft)}
 
-.wk em{font-style:normal}
+/* 4. Шарттар: үстіне жиналатын карталар */
+#terms{padding:clamp(88px,11vw,170px) var(--g) clamp(40px,6vw,80px);position:relative;z-index:3;background:var(--ink)}
+.deck{margin-top:clamp(40px,6vw,84px)}
+.card{position:sticky;top:calc(var(--h) + 8px + var(--i)*12px);height:min(660px,calc(100svh - var(--h) - 76px));margin-bottom:9svh;border-radius:32px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--c);color:var(--t,#0a1216);transform:scale(var(--s,1));transform-origin:50% 0}
+.card>div{padding:clamp(24px,3.6vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.card b{font-weight:300;font-size:clamp(64px,11vw,176px);line-height:.8;letter-spacing:-.06em}
+.card h3{margin-bottom:16px}
+.card p{font-size:clamp(17px,1.4vw,20px)}
 
-/* Екі тарап */
-.two{display:grid;grid-template-columns:1fr 1fr}
-.two>div{padding:clamp(48px,7vw,96px) clamp(16px,4vw,64px);display:grid;gap:20px;align-content:start;justify-items:start}
-.two>div:first-child{padding-inline-start:max(clamp(16px,3vw,32px),calc((100vw - 1240px)/2 + 32px))}
-.two>div:last-child{padding-inline-end:max(clamp(16px,3vw,32px),calc((100vw - 1240px)/2 + 32px))}
-.two .y{background:var(--tape);color:#0f2b2f}
-.two ul{margin:0;padding-inline-start:1.1em;display:grid;gap:10px}
-.two .btn{margin-top:8px}.y .btn{background:#0f2b2f;color:#fff}.y .btn:hover{background:#0c6870}.y :focus-visible{outline-color:#0f2b2f}
+/* 5. Мақсат */
+#goal{height:330svh;z-index:3}
+#goal .pin{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--ink);padding-top:var(--h)}
+#goal .pic{border-radius:0 28px 28px 0;margin-bottom:28px}
+#goal .txt{padding-top:0}
+.mon{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;width:100%;max-width:520px;font-size:15px;list-style:none;padding:0;margin:12px 0 0;color:#7d8d94}
+.mon li{border-top:3px solid var(--line);padding-top:8px;transition:color .3s,border-color .3s}.mon .in{color:var(--white);border-color:var(--dusk)}
 
-/* Тәуекелдер, сұрақтар */
-table{width:100%;border-collapse:collapse}
-th,td{text-align:start;vertical-align:top;padding:18px 24px 18px 0;border-bottom:1px solid var(--line)}
-thead th{font-weight:500;font-size:15px;color:var(--soft);padding-block:0 10px}
-tbody th{font:800 24px/1.1 "Sofia Sans Condensed",sans-serif;width:27%}td{width:36%}
-.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px clamp(24px,5vw,72px)}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding-block:18px;font-weight:600;font-size:18px}
-details p{padding-bottom:20px}
+/* 6. Кімді іздейміз */
+#who{z-index:4;background:var(--white);color:var(--ink);padding:clamp(80px,10vw,160px) var(--g) clamp(120px,14vw,220px)}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:clamp(48px,7vw,110px)}
+.who>div{translate:0 calc(var(--m,0)*var(--k)*1px)}
+.who figure{height:min(52svh,460px)}
+.who h3{font-size:clamp(24px,2.2vw,34px);line-height:1.15;margin-top:20px}
 
-/* Өтінім */
-.ask{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(28px,5vw,72px)}
-.ask .head{align-content:start;margin:0}
-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-form label{display:grid;gap:6px;font-weight:500;align-content:start}
-form input,form textarea{width:100%;min-height:52px;padding:12px 14px;border:0;border-radius:4px;background:#fff;color:#0f2b2f;font:16px/1.4 "Golos Text",sans-serif}
-form textarea{min-height:104px;resize:vertical}
-.w{grid-column:1/-1}
-fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-legend{padding:0 0 6px;font-weight:500}
-fieldset label{position:relative}
-fieldset input{position:absolute;opacity:0;inset:0;margin:0}
-fieldset span{display:grid;place-items:center;text-align:center;min-height:52px;padding:8px;border:2px solid #fff;border-radius:4px;line-height:1.2}
-fieldset :checked+span{background:#fff;color:#0f2b2f}
-fieldset :focus-visible+span{outline:3px solid var(--tape);outline-offset:3px}
-#done{background:#fff;color:#0f2b2f;padding:20px;border-radius:4px;display:grid;gap:14px;justify-items:start}
-#done[hidden]{display:none}#msg{white-space:pre-wrap;overflow-wrap:anywhere}
-footer .in{padding-block:28px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline}
-footer p{font-size:15px;color:var(--soft)}
+/* 7. Қосылу */
+#join{position:relative;z-index:5;margin-top:-36px;border-radius:36px 36px 0 0;overflow:hidden;background:var(--ink)}
+#join>img{position:absolute;inset:0;height:100%;opacity:.42}
+#join::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#0a121633,var(--ink))}
+.join{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:48px var(--g);padding:clamp(88px,11vw,170px) var(--g) 72px}
+.join>div{display:grid;gap:22px;align-content:start}
+.join>div p{font-size:clamp(18px,1.6vw,23px)}
+form{display:grid;gap:22px;background:#0e191ff2;border-radius:28px;padding:clamp(20px,2.8vw,44px)}
+label{display:grid;gap:8px;font-weight:500}
+input[type=text],textarea{width:100%;min-height:56px;border:1.5px solid #5d717b;border-radius:14px;background:none;color:inherit;padding:14px 16px;font:400 17px/1.4 Onest,sans-serif}
+textarea{min-height:96px;resize:vertical}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0 0 8px;font-weight:500}
+fieldset label{position:relative;flex:1 1 auto}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+fieldset span{display:grid;place-items:center;text-align:center;min-height:50px;padding:8px 16px;border:1.5px solid #5d717b;border-radius:14px;font-weight:400;font-size:16px;line-height:1.25}
+fieldset :checked+span{background:var(--ice);border-color:var(--ice);color:var(--ink)}
+fieldset :focus-visible+span{outline:3px solid var(--white);outline-offset:2px}
+#done{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:20px}#done[hidden]{display:none}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
+footer{position:relative;z-index:2;padding:24px var(--g) 36px;display:flex;flex-wrap:wrap;gap:8px 40px;font-size:15px;color:var(--soft)}
+footer p{max-width:70ch}
 
-@media(max-width:860px){
- .hero,.calc,.plan li,.two,.faq,.ask{grid-template-columns:minmax(0,1fr)}
- .two>div:first-child,.two>div:last-child{padding-inline:clamp(16px,3vw,32px)}
+@media(max-width:820px){
+ :root{--h:62px}
+ nav{display:none}
+ #hero .pin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ #hero .pic{order:0}
+ #hero .pic::after{background:linear-gradient(0deg,var(--ink),transparent 34%)}
+ #hero .txt{padding:0 var(--g) 28px;gap:16px}#hero .txt p{font-size:17px}
+ #hero .btn{flex:1 1 auto}
+ .bar{bottom:auto;top:calc(var(--h) + 10px);left:var(--g);right:var(--g);width:auto}
+ .cities{grid-template-columns:1fr}.cities figure{height:52svh;translate:none!important}
+ .flow{grid-template-columns:1fr;padding-inline:0}
+ .stage{z-index:2;top:var(--h);height:46svh;margin-inline:12px;border-radius:22px;box-shadow:0 0 0 12px var(--ink)}
+ .steps{padding-inline:var(--g)}.steps li{min-height:62svh;justify-content:flex-start;padding-top:36px;gap:12px}
+ .card{grid-template-columns:1fr;grid-template-rows:42% minmax(0,1fr);border-radius:26px}.card img{order:-1}
+ .card b{font-size:56px}.card h3{font-size:29px;margin-bottom:10px}
+ #goal .pin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}#goal .pic{border-radius:0 0 24px 24px;margin:0}
+ #goal .txt{padding-block:24px;gap:14px}
+ .mon{gap:10px 8px;font-size:14px}
+ .who{grid-template-columns:1fr;gap:40px}.who>div{translate:none}.who figure{height:44svh}
+ .join{grid-template-columns:1fr}
+ .btn{padding-inline:22px}
 }
-@media(max-width:600px){
- nav{width:100%;gap:0 12px;justify-content:space-between}nav a{font-size:14.5px}header .in{padding-block:12px}
- .btn{width:100%}.room{border-width:5px}.room b{font-size:13px;padding:4px 8px;bottom:8px}
- .bars div{grid-template-columns:1fr auto;gap:2px 12px}.bars span{grid-row:2;grid-column:1/-1;height:24px}
- .facts{gap:10px}.facts dd{font-size:21px}.facts dt{font-size:14px}
- .wk em{display:none}
- thead{display:none}tr{display:grid;padding-block:16px;border-bottom:1px solid var(--line)}
- tbody th,td{width:auto;border:0;padding:0 0 8px}
- form{grid-template-columns:minmax(0,1fr)}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:820px) and (max-height:700px){#hero .alt{display:none}}
+@media(max-height:560px){.pin{min-height:560px}}
+@media(prefers-reduced-motion:reduce){.card{transform:none}.cities figure,.who>div{translate:none!important}.lay,.steps li,#say span,.net i,.cost{transition:none}#hero,#goal{height:200svh}}
 </style>
 </head>
 <body>
-<div class="paint" id="top">
- <header><div class="in">
-  <a class="logo" href="#top">FLIP CAPITAL</a>
-  <nav aria-label="Негізгі мәзір"><a href="#calc">Есептегіш</a><a href="#plan">Кезеңдер</a><a href="#risk">Тәуекелдер</a><a href="#ask">Байланыс</a></nav>
- </div></header>
- <main class="in hero">
-  <div>
-   <h1>Ескі пәтерді аламыз, жаңартып сатамыз</h1>
-   <p>Бұл флиппинг деп аталады. FLIP CAPITAL жөндеуді қажет ететін пәтерді тиімді бағаға сатып алады, ретке келтіреді және көшіп кіруге дайын күйінде қайта сатады.</p>
-   <div class="cta"><a class="btn" href="#ask" data-role="sell">Пәтерімді сатамын</a><a class="btn line" href="#ask" data-role="invest">Инвестор боламын</a></div>
-  </div>
-  <div class="room" id="room">
-   <svg viewBox="0 0 900 640" aria-hidden="true">
-    <defs>
-     <pattern id="wp" width="60" height="60" patternUnits="userSpaceOnUse"><path fill="#d8c08c" d="M0 0h60v60H0z"/><g fill="#b98f55"><circle cx="15" cy="15" r="5"/><circle cx="15" cy="6" r="4"/><circle cx="15" cy="24" r="4"/><circle cx="6" cy="15" r="4"/><circle cx="24" cy="15" r="4"/><circle cx="45" cy="45" r="4"/></g><path d="M45 49v11M45 0v8" stroke="#8d8a55" stroke-width="2"/></pattern>
-     <pattern id="pq" width="80" height="40" patternUnits="userSpaceOnUse"><path fill="#8a5a33" d="M0 0h80v40H0z"/><path d="M0 0l40 40L80 0M0 40L40 0l40 40" stroke="#6b4223" stroke-width="3" fill="none"/></pattern>
-     <g id="city"><path fill="#bfe0ea" d="M330 120h240v230H330z"/><path fill="#8fb3bd" d="M330 250h60v100h-60zM400 210h70v140h-70zM485 235h85v115h-85z"/><path fill="#fff" opacity=".75" d="M412 225h14v14h-14zM440 225h14v14h-14zM412 255h14v14h-14zM440 255h14v14h-14zM412 285h14v14h-14zM440 285h14v14h-14zM500 252h14v14h-14zM530 252h14v14h-14zM500 284h14v14h-14zM530 284h14v14h-14zM344 266h14v14h-14zM366 296h14v14h-14z"/></g>
-    </defs>
-    <path fill="#c9bfa8" d="M0 0h900L780 60H120z"/>
-    <path fill="url(#wp)" d="M120 60h660v400H120z"/>
-    <path fill="#b99b63" d="M0 0l120 60v400L0 600z"/><path fill="#c4a76d" d="M900 0L780 60v400l120 140z"/>
-    <path fill="url(#pq)" d="M120 460h660l120 140v40H0v-40z"/>
-    <path fill="#5c3a20" d="M120 448h660v12H120z"/>
-    <!-- су ізі, жарық, жыртылған тұсқағаз -->
-    <path fill="#a98a50" opacity=".7" d="M600 60h180v90c-30 30-60-10-90 10s-70-30-90-100z"/>
-    <path d="M250 60l12 40-18 30 16 44" stroke="#5b4a2c" stroke-width="3" fill="none"/>
-    <path fill="#a9a59a" d="M700 180l46 10-6 90-30 16-24-50z"/><path fill="#efe2bd" d="M700 180l46 10-10 34-44-8z"/>
-    <use href="#city"/><path d="M330 120h240v230H330zM450 120v230M330 180h240" fill="none" stroke="#e9e2cc" stroke-width="16"/><path d="M322 112h256v246H322z" fill="none" stroke="#a59a78" stroke-width="3"/><path fill="#ded4b6" d="M308 350h284v16H308z"/>
-    <path fill="#a33d35" opacity=".92" d="M300 100h70c0 90-10 170-50 260h-20zM600 100h-70c0 90 10 170 50 260h20z"/><path fill="#6b4a2a" d="M285 92h330v12H285z"/>
-    <g fill="#cfc7ae" stroke="#8d8468" stroke-width="3"><rect x="350" y="378" width="24" height="70" rx="8"/><rect x="378" y="378" width="24" height="70" rx="8"/><rect x="406" y="378" width="24" height="70" rx="8"/><rect x="434" y="378" width="24" height="70" rx="8"/><rect x="462" y="378" width="24" height="70" rx="8"/><rect x="490" y="378" width="24" height="70" rx="8"/><rect x="518" y="378" width="24" height="70" rx="8"/></g>
-    <!-- қабырғадағы кілем мен диван -->
-    <path fill="#8e2430" d="M140 170h150v170H140z"/><path fill="none" stroke="#e5b64c" stroke-width="5" d="M152 182h126v146H152z"/><path fill="#1f4f63" d="M215 195l50 60-50 60-50-60z"/><path fill="#e5b64c" d="M215 222l27 33-27 33-27-33z"/><path d="M142 344v10M156 344v10M170 344v10M184 344v10M198 344v10M212 344v10M226 344v10M240 344v10M254 344v10M268 344v10M282 344v10" stroke="#e5d9b8" stroke-width="3"/>
-    <path fill="#6f6a3b" d="M110 385h210v80H110z"/><path fill="#858048" d="M96 440h238v60H96z"/><path fill="#5a562f" d="M84 415h32v90H84zM316 415h32v90h-32z"/><path fill="#3b2a18" d="M96 505h14v22H96zM322 505h14v22h-14z"/>
-    <!-- шкаф -->
-    <path fill="#6d4326" d="M625 210h125v285H625z"/><path fill="#82522f" d="M633 220h52v265h-52zM690 220h52v265h-52z"/><path fill="#d3a95c" d="M676 345h5v24h-5zM694 345h5v24h-5z"/><path fill="#4b2d18" d="M632 495h14v14h-14zM728 495h14v14h-14z"/>
-    <path d="M450 30v44" stroke="#3b2a18" stroke-width="3"/><circle cx="450" cy="86" r="15" fill="#ffe89a"/><path fill="#3b2a18" d="M443 66h14v10h-14z"/>
-    <path fill="#54331b" d="M480 540l80-10 30 22-90 12z"/>
-   </svg>
-   <svg class="new" viewBox="0 0 900 640" aria-hidden="true">
-    <path fill="#fbfdfc" d="M0 0h900L780 60H120z"/>
-    <path fill="#eef4f2" d="M120 60h660v400H120z"/>
-    <path fill="#d9e6e3" d="M0 0l120 60v400L0 600z"/><path fill="#0f7a82" d="M900 0L780 60v400l120 140z"/>
-    <path fill="#dcb88a" d="M120 460h660l120 140v40H0v-40z"/><path d="M210 460L130 640M320 460l-40 180M430 460l-8 180M540 460l28 180M650 460l66 180M760 460l100 180M150 500h108M310 540h118M560 505h108M426 590h140M690 560h120" stroke="#c49b69" stroke-width="2.5" fill="none"/>
-    <path fill="#fff" d="M120 448h660v12H120z"/>
-    <use href="#city"/><path d="M330 120h240v230H330zM450 120v230" fill="none" stroke="#24484c" stroke-width="10"/><path fill="#fff" d="M308 350h284v14H308z"/>
-    <path fill="#fff" d="M282 84h58v364h-58zM560 84h58v364h-58z"/><path d="M296 84v364M311 84v364M326 84v364M574 84v364M589 84v364M604 84v364" stroke="#d3e2df" stroke-width="3"/><path fill="#24484c" d="M270 78h360v7H270z"/>
-    <path fill="#fff" stroke="#c9d9d6" stroke-width="2" d="M365 388h170v48H365z"/><path d="M365 400h170M365 412h170M365 424h170" stroke="#c9d9d6" stroke-width="2"/>
-    <path fill="#fff" stroke="#24484c" stroke-width="5" d="M150 160h100v130H150z"/><path fill="#ffd02e" d="M170 255a30 30 0 0160 0z"/><path fill="#0f7a82" d="M162 255h76v22h-76z"/>
-    <path fill="#c5dcd8" d="M190 520h420l60 70H130z"/>
-    <path fill="#0c6870" d="M108 385h222v75H108z"/><path fill="#128089" d="M96 435h246v58H96z"/><path fill="#0a565d" d="M82 410h30v88H82zM326 410h30v88h-30z"/><path d="M219 435v58" stroke="#0a565d" stroke-width="3"/><path fill="#ffd02e" d="M124 392h54v48h-54z"/><path fill="#24484c" d="M96 498h8v24h-8zM334 498h8v24h-8z"/>
-    <ellipse cx="450" cy="510" rx="72" ry="15" fill="#fff" stroke="#b9cfcb" stroke-width="3"/><path d="M410 520l-10 42M490 520l10 42M450 525v44" stroke="#24484c" stroke-width="5"/><path fill="#ffd02e" d="M438 488h22v18h-22z"/>
-    <path fill="#c99a62" d="M640 390h120v95H640z"/><path d="M700 390v95" stroke="#a87c48" stroke-width="3"/><path fill="#24484c" d="M648 485h7v20h-7zM745 485h7v20h-7zM640 290h120v72H640zM694 362h12v28h-12z"/>
-    <path fill="#fff" d="M790 500h52l-8 62h-36z"/><path d="M816 502c0-50-4-90-2-130M816 480c-10-40-30-50-40-70M816 480c10-50 26-60 38-86" stroke="#2f7d4a" stroke-width="5" fill="none"/><path fill="#3f9b5f" d="M814 385c-26-30-14-62 2-82 16 24 22 54-2 82zM782 418c-32-6-40-32-40-52 26 6 42 22 40 52zM850 402c-4-32 12-50 32-60 6 28-6 50-32 60z"/>
-    <path fill="#24484c" d="M330 26h240v7H330zM360 33h12v26h-12zM444 33h12v26h-12zM528 33h12v26h-12z"/><path fill="#ffe27a" d="M360 59h12v5h-12zM444 59h12v5h-12zM528 59h12v5h-12z"/>
-   </svg>
-   <i></i><b>Жөндеуге дейін</b><b>Жөндеуден кейін</b>
-   <input type="range" id="split" min="4" max="96" value="50" aria-label="Жөндеуге дейінгі және кейінгі бөлмені салыстыру">
-  </div>
- </main>
-</div>
+<header id="top"><a class="logo" href="#hero">Flip Capital</a>
+ <nav aria-label="Негізгі мәзір"><a href="#how">Бизнес-идея</a><a href="#terms">Шарттар</a><a href="#goal">Мақсат</a></nav>
+ <a class="btn" href="#join">Қосылу</a></header>
 
-<section class="band" id="calc"><div class="in">
- <div class="head"><h2>Пайда сату бағасынан емес, есептен шығады</h2><p>Мәміленің барлық шығынын қойып көріңіз. Жөндеу қымбаттаса немесе нарық төмендесе не болатынын да тексеріңіз.</p></div>
- <div class="calc">
-  <div>
-   <div class="pre" role="group" aria-label="Дайын сценарийлер" id="pre"></div>
-   <div class="sl"><label for="buy">Сатып алу бағасы</label><output id="o-buy" for="buy"></output><input type="range" id="buy" min="5" max="80" step="0.5" value="22"></div>
-   <div class="sl"><label for="fix">Жөндеу</label><output id="o-fix" for="fix"></output><input type="range" id="fix" min="0" max="25" step="0.5" value="5"></div>
-   <div class="sl"><label for="etc">Салық, рәсімдеу, коммуналдық, жарнама</label><output id="o-etc" for="etc"></output><input type="range" id="etc" min="0" max="10" step="0.5" value="1.5"></div>
-   <div class="sl"><label for="sell">Сату бағасы</label><output id="o-sell" for="sell"></output><input type="range" id="sell" min="5" max="120" step="0.5" value="34"></div>
-   <div class="sl"><label for="mon">Мерзімі</label><output id="o-mon" for="mon"></output><input type="range" id="mon" min="2" max="18" step="1" value="4"></div>
-  </div>
-  <div class="res">
-   <div aria-live="polite"><p id="cap">Мәміледен қалатын пайда</p><div class="num sum" id="sum"></div></div>
-   <div class="bars" id="bars"></div>
-   <dl class="facts"><div><dt>салынған ақшаға шаққандағы табыс</dt><dd class="num" id="roi"></dd></div><div><dt>барлық салынатын қаражат</dt><dd class="num" id="cost"></dd></div><div><dt>айына орташа нәтиже</dt><dd class="num" id="per"></dd></div></dl>
-   <p class="note">Бастапқы сандар есептеуді көрсетуге арналған үлгі, нақты мәміле немесе табысқа уәде емес.</p>
-  </div>
+<main>
+<section class="track" id="hero"><div class="pin">
+ <div class="pic"><canvas id="c-h" width="720" height="732" role="img" aria-label="Қара сылақтағы пәтер жөнделген жарық қонақ бөлмеге айналады"></canvas>
+  <div class="bar" id="hbar" aria-hidden="true"><span>Черновой</span><span>Дайын</span><i></i></div></div>
+ <div class="txt"><h1>Пәтер флипингімен айналысатын 10 серіктес іздейміз</h1>
+  <p>Flip Capital — Алматы мен Астанадағы инвестициялық серіктестік. Капиталды біріктіріп, черновой пәтерді дайын баспанаға айналдырамыз.</p>
+  <div class="cta"><a class="btn" href="#join">Серіктес болу</a><a class="btn alt" href="#how">Қалай жұмыс істейді</a></div></div>
+</div></section>
+
+<section class="over" id="idea">
+ <p id="say">Флипинг — черновой пәтерді тиімді бағамен сатып алып, жөндеп, нарықтық бағамен қайта сату.</p>
+ <div class="cities" id="cities">
+  <figure><img src="img/almaty.webp" alt="Алматы, таулар мен кешкі қала" loading="lazy"><figcaption>Алматы</figcaption></figure>
+  <figure><img src="img/astana.webp" alt="Астана, Бәйтерек" loading="lazy"><figcaption>Астана</figcaption></figure>
  </div>
-</div></section>
-
-<section class="band paint" id="plan"><div class="in">
- <div class="head"><h2>Бір пәтердің жолы, апта бойынша</h2><p>Орташа көлемдегі жөндеуге арналған 16 апталық үлгі кесте. Күрделі нысандарда мерзім ұзарады.</p></div>
- <ol class="plan" id="steps"></ol>
-</div></section>
-
-<section class="two" aria-label="Кіммен жұмыс істейміз">
- <div class="y"><h2>Пәтеріңізді сатасыз ба?</h2><p>Жөндеу жасап, ондаған адамға көрсетіп әуре болмайсыз. Пәтерді сол күйінде қараймыз.</p>
-  <ul><li>Ескі жөндеу, тозған құбыр, жиһазы қалған пәтер де қаралады.</li><li>Баға қалай шыққанын түсіндіреміз: ұқсас пәтерлердің құны, жөндеу сметасы, біздің маржа.</li><li>Есеп айырысу тәртібі шартта жазылады.</li></ul>
-  <p>Бағамыз жөнделген пәтердің нарықтық құнынан төмен болады. Уақытыңыз көп болса, өзіңіз сатқан тиімдірек болуы мүмкін.</p>
-  <a class="btn" href="#ask" data-role="sell">Пәтерді бағалатамын</a></div>
- <div class="wash"><h2>Инвестор болғыңыз келе ме?</h2><p>Сіз белгілі бір пәтерге қаражат саласыз. Іздеу, жөндеу және сату біздің міндетімізде.</p>
-  <ul><li>Шешім қабылдамай тұрып нысанның есебін көресіз: баға, смета, сату болжамы.</li><li>Үлес, шығын және шығу шарттары ақша аударылғанға дейін келісіледі.</li><li>Жөндеу барысы фото және шығын құжаттарымен көрсетіледі.</li></ul>
-  <p>Табысқа кепілдік берілмейді: пәтер кеш немесе арзан сатылса, пайда азаяды.</p>
-  <a class="btn" href="#ask" data-role="invest">Мәміле шарттарын сұраймын</a></div>
 </section>
 
-<section class="band" id="risk"><div class="in">
- <div class="head"><h2>Мәмілені не бұзуы мүмкін</h2><p>Флиппингте ақша көбіне сатып алу кезінде жоғалады. Сондықтан тексеру алдымен жүреді.</p></div>
- <table><thead><tr><th>Тәуекел</th><th>Неге қауіпті</th><th>Не істейміз</th></tr></thead><tbody id="risks"></tbody></table>
-</div></section>
-
-<section class="band wash"><div class="in faq">
- <h2>Жиі қойылатын сұрақтар</h2>
- <div>
-  <details open><summary>Флиппинг жалға беруден несімен өзгеше?</summary><p>Жалға бергенде пәтер сізде қалады, табыс ай сайын біртіндеп түседі. Флиппингте пәтер жөнделіп, сатылады: пайда бір рет, мәміле аяқталғанда шығады.</p></details>
-  <details><summary>Қандай пәтерлер сәйкес келеді?</summary><p>Орналасқан жері жақсы, құжаты таза, бірақ жөндеуі ескірген пәтерлер. Ғимараттың өзі апатты болса немесе заңдастырылмайтын қайта жоспарлау болса, алмаймыз.</p></details>
-  <details><summary>Кепілдегі пәтерді сатуға бола ма?</summary><p>Көбіне болады, бірақ банктің келісімі және қарызды жабу тәртібі керек. Өтінімде кепіл бар екенін жазыңыз, мұны алдын ала тексереміз.</p></details>
-  <details><summary>Пәтер ұзақ сатылмаса ше?</summary><p>Бағаны нарыққа қарай түзетеміз немесе уақытша жалға беру нұсқасын қараймыз. Инвестормен мұндай жағдайдың тәртібі шартта алдын ала бекітіледі.</p></details>
-  <details><summary>Салық төлене ме?</summary><p>Иә. Мөлшері иеленушінің мәртебесіне, пәтердің иелікте болған мерзіміне және қолданыстағы заңға байланысты, сондықтан әр мәмілеге бөлек есептеледі.</p></details>
+<section id="how"><h2>Бір пәтер, алты қадам</h2>
+ <div class="flow">
+  <div class="stage" aria-hidden="true">
+   <div class="lay in"><svg viewBox="0 0 600 640" id="cap"></svg></div>
+   <div class="lay"><img src="img/crane.webp" alt=""></div>
+   <div class="lay"><canvas id="c-r" width="720" height="610"></canvas></div>
+   <div class="lay"><img src="img/keys.webp" alt=""></div>
+   <div class="lay" id="split"><div class="names"><span id="na">Шығындар</span><span id="nb">Таза пайда</span></div><div class="sum"><div class="cost"></div><div class="net"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="tiny">Үлес өлшемдері шартты түрде көрсетілген</p></div>
+   <div class="lay"><svg viewBox="0 0 600 640"><g fill="none" stroke="#33464f" stroke-width="2"><circle cx="300" cy="320" r="170"/></g><circle id="loop" cx="300" cy="320" r="170" fill="none" stroke="#eef0ee" stroke-width="6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 300 320)"/><g fill="#121d23" stroke="#eef0ee" stroke-width="4"><circle cx="300" cy="150" r="10"/><circle cx="447" cy="405" r="10"/><circle cx="153" cy="405" r="10"/></g><circle id="dot" r="14" fill="#eeb299" cx="300" cy="150"/><g fill="#eef0ee" font-family="Onest,sans-serif" font-size="27" font-weight="500" text-anchor="middle"><text x="300" y="112">Сатып алу</text><text x="490" y="456">Жөндеу</text><text x="110" y="456">Сату</text><text x="300" y="314">Бастапқы</text><text x="300" y="348">капитал</text></g></svg></div>
+  </div>
+  <ol class="steps" id="steps">
+   <li><span class="n">1</span><h3>Ортақ капитал қалыптастырамыз</h3><p>10 серіктестің қаражаты бір қорға жиналады. Жалғыз көтеру қиын мәмілеге бірге кіреміз.</p></li>
+   <li><span class="n">2</span><h3>Черновой пәтер сатып аламыз</h3><p>Құрылыс компанияларынан немесе нарықтан, тиімді бағамен.</p></li>
+   <li><span class="n">3</span><h3>Өз күшімізбен жөндейміз</h3><p>Жұмысты өзіміз жүргіземіз. Төмен қарай жылжытыңыз, бөлме еденінен төбесіне дейін өзгереді.</p></li>
+   <li><span class="n">4</span><h3>Нарықтық бағамен сатамыз</h3><p>Сатып алушы кілтті алып, бірден көшіп кіре алатын дайын пәтер.</p></li>
+   <li><span class="n">5</span><h3>Таза пайданы бөлісеміз</h3><p>Сатудан түскен қаражаттан алдымен барлық шығын өтеледі. Қалған таза пайда келісілген тәртіппен серіктестерге бөлінеді.</p></li>
+   <li><span class="n">6</span><h3>Капиталды қайта айналымға жібереміз</h3><p>Бастапқы капитал келесі жобаға салынады, айналым қайтадан басталады.</p></li>
+  </ol>
  </div>
+</section>
+
+<section id="terms"><h2>Серіктестік шарттары</h2><div class="deck" id="deck"></div></section>
+
+<section class="track" id="goal"><div class="pin">
+ <div class="pic"><canvas id="c-g" width="720" height="620" role="img" aria-label="Тұрғын үйдің терезелері бірінен соң бірі жанады"></canvas></div>
+ <div class="txt"><h2>Ай сайын бір пәтер</h2><p>Мақсатымыз — ай сайын пәтер сатып алып, жөндеп, сататын тұрақты бизнес қалыптастыру.</p><ul class="mon" id="mon"></ul></div>
 </div></section>
 
-<section class="band paint" id="ask"><div class="in ask">
- <div class="head"><h2>Пәтер немесе инвестиция туралы жазыңыз</h2><p>Пәтер сатсаңыз, ауданын, шаршысын және қабатын көрсетіңіз. Инвестор болсаңыз, шамамен қандай сома мен мерзім ойлап жүргеніңізді жазыңыз.</p><p id="tel" hidden></p></div>
- <form id="f">
-  <fieldset class="w"><legend>Не қызықтырады?</legend>
-   <label><input type="radio" name="role" id="sell-r" value="Пәтер сатамын" checked><span>Пәтер сатамын</span></label>
-   <label><input type="radio" name="role" id="invest-r" value="Инвестор боламын"><span>Инвестор боламын</span></label></fieldset>
-  <label for="name">Атыңыз<input id="name" autocomplete="name" required maxlength="80"></label>
-  <label for="phone">Телефон<input id="phone" type="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __" maxlength="24"></label>
-  <label for="about" class="w">Пәтер немесе сома туралы<textarea id="about" maxlength="600"></textarea></label>
-  <button class="btn w">Хабарламаны дайындау</button>
-  <div class="w" id="done" tabindex="-1" hidden><strong id="dt"></strong><div id="msg"></div><div class="cta"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp-та ашу</a><button type="button" class="btn" id="copy">Мәтінді көшіру</button></div></div>
- </form>
-</div></section>
+<section class="over" id="who"><h2>Сіз бізге керексіз, егер</h2>
+ <div class="who" id="whos">
+  <div style="--k:.4"><figure><img src="img/crane2.webp" alt="Салынып жатқан үй" loading="lazy"></figure><h3>құрылыстан хабарыңыз болса</h3></div>
+  <div style="--k:1.5"><figure><img src="img/sign.webp" alt="Келісім-шарт пен қалам" loading="lazy"></figure><h3>жауапкершілігіңіз жоғары болса</h3></div>
+  <div style="--k:2.6"><figure><img src="img/room.webp" alt="Келіссөз бөлмесі" loading="lazy"></figure><h3>ортақ бизнес құруға дайын болсаңыз</h3></div>
+ </div>
+</section>
 
-<footer><div class="in"><span class="logo">FLIP CAPITAL</span><p>Пәтер сатып алу, жөндеу және қайта сату. Беттегі ақпарат жария оферта емес.</p></div></footer>
+<section id="join"><img src="img/home.webp" alt="" loading="lazy">
+ <div class="join">
+  <div><h2>Бізге қосылыңыз</h2><p>Алғашқы командаға 10 серіктес қабылдаймыз. Толық ақпарат алу үшін Директке жазыңыз.</p><p>Сұрақтарға жауап берсеңіз, хабарлама мәтіні өзі дайындалады.</p></div>
+  <form id="f">
+   <label for="name">Атыңыз<input type="text" id="name" autocomplete="name" required maxlength="80"></label>
+   <fieldset><legend>Қай қаладасыз?</legend><label><input type="radio" name="city" id="ci1" value="Алматы" checked><span>Алматы</span></label><label><input type="radio" name="city" id="ci2" value="Астана"><span>Астана</span></label><label><input type="radio" name="city" id="ci3" value="Басқа қала"><span>Басқа</span></label></fieldset>
+   <fieldset><legend>Құрылыс тәжірибеңіз</legend><label><input type="radio" name="exp" id="ex1" value="осы салада жұмыс істеймін" required><span>Осы саладамын</span></label><label><input type="radio" name="exp" id="ex2" value="хабарым бар"><span>Хабарым бар</span></label><label><input type="radio" name="exp" id="ex3" value="тәжірибем жоқ"><span>Тәжірибем жоқ</span></label></fieldset>
+   <label for="about">Қосымша айтарыңыз<textarea id="about" maxlength="500"></textarea></label>
+   <button class="btn">Хабарламаны дайындау</button>
+   <div id="done" tabindex="-1" hidden><strong id="dt"></strong><div id="msg"></div><div class="cta"><button type="button" class="btn" id="copy">Мәтінді көшіру</button><a class="btn alt" id="dm" target="_blank" rel="noopener">Директті ашу</a></div></div>
+  </form>
+ </div>
+ <footer><strong>Flip Capital</strong><p>Инвестиция тәуекелмен байланысты, табысқа кепілдік берілмейді. Шарттар ресми келісім‑шартта бекітіледі.</p></footer>
+</section>
+</main>
 
 <script>
 {
-/* КОМПАНИЯ НӨМІРІ: тек цифрлармен жазыңыз, мысалы '77001234567'.
-   Бос тұрса, WhatsApp батырмасы көрінбейді, келуші мәтінді көшіре алады. */
-const WHATSAPP='';
+/* INSTAGRAM ЛОГИНІ: @ белгісінсіз жазыңыз, мысалы 'flipcapital.kz'.
+   Бос тұрса, «Директті ашу» батырмасы көрінбейді. */
+const INSTAGRAM='';
 
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// Дейін / кейін
-const split=$('split'),show=()=>$('room').style.setProperty('--x',split.value+'%');
-split.addEventListener('input',()=>{touched=true;show()});
-let touched=false;
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const t0=performance.now();
- const go=t=>{if(touched)return;const k=Math.min(1,Math.max(0,(t-t0-300)/1300)),e=1-(1-k)**3;$('room').style.setProperty('--x',(96-46*e)+'%');if(k<1)requestAnimationFrame(go)};
- requestAnimationFrame(go);
-}else show();
+// ---- Мазмұн
+$('say').innerHTML=$('say').textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+$('deck').innerHTML=[
+ ['Серіктестер саны 10 адам','Алғашқы командаға осынша серіктес қабылдаймыз.','table','#eef0ee'],
+ ['Бастапқы инвестиция болуы шарт','Әр серіктес ортақ капиталға өз үлесін қосады.','coins','#eeb299',,'100%'],
+ ['Құрылыс саласының мамандарына басымдық беріледі','Жөндеуді өзіміз жүргіземіз, сондықтан тәжірибеңіз командаға тікелей пайда.','helmet','#9fc2d4'],
+ ['Барлық қаржылық операциялар ашық жүргізіледі','Кіріс, сатып алу, жөндеу шығыны және таза пайда барлық серіктеске көрінеді.','tablet','#22343d','#eef0ee','32%'],
+ ['Ресми келісім‑шарт жасалады','Тараптар, инвестиция және пайданы бөлу тәртібі қағазға түседі.','contract','#eef0ee',,'30%']
+].map(([h,p,i,c,t,x='50%'],n)=>`<article class="card" style="--i:${n};--c:${c};${t?`--t:${t}`:''}"><div><b aria-hidden="true">${n+1}</b><div><h3>${h}</h3><p>${p}</p></div></div><img src="img/${i}.webp" alt="" style="object-position:${x} 50%"></article>`).join('');
+$('mon').innerHTML='Қаң Ақп Нау Сәу Мам Мау Шіл Там Қыр Қаз Қар Жел'.split(' ').map(m=>`<li>${m}</li>`).join('');
+$('cap').innerHTML=[...Array(10)].map((_,i)=>{const x=60+i*53.3,e=246+i*12;return `<path class="ln" d="M${x} 90C${x} 260 ${e} 220 ${e} 400V560" fill="none" stroke="#eef0ee" stroke-width="12.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle cx="${x}" cy="90" r="11" fill="#9fc2d4"/>`}).join('');
 
-// Есептегіш, млн ₸
-const ids=['buy','fix','etc','sell','mon'];
-const presets=[['Базалық үлгі',[22,5,1.5,34,4]],['Жөндеу қымбаттады',[22,8,1.5,34,6]],['Нарық төмендеді',[22,5,2,28,8]]];
-const n=(v,d=1)=>v.toLocaleString('ru-RU',{maximumFractionDigits:d}).replace('-','−');
-$('pre').innerHTML=presets.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
-const calc=()=>{
- const [b,f,e,s,m]=ids.map(i=>+$(i).value),c=b+f+e,p=s-c,max=Math.max(s,c);
- ids.forEach(i=>$('o-'+i).textContent=i==='mon'?m+' ай':n(+$(i).value)+' млн ₸');
- $('cap').textContent=p<0?'Мәміле шығынға батады':p===0?'Мәміле нөлге шығады':'Мәміледен қалатын пайда';
- $('sum').textContent=n(p)+' млн ₸';$('sum').classList.toggle('loss',p<0);
- $('roi').textContent=n(p/c*100)+'%';$('cost').textContent=n(c)+' млн ₸';$('per').textContent=n(p/m,2)+' млн ₸';
- const row=(t,l,w,v,col)=>`<div style="--l:${l/max*100}%;--w:${w/max*100}%;--c:${col}">${t}<span></span><b class="num">${n(v)}</b></div>`;
- $('bars').innerHTML=row('Сатып алу',0,b,b,'var(--key)')+row('Жөндеу',b,f,f,'var(--key)')+row('Басқа шығын',b+f,e,e,'var(--key)')+row('Сату бағасы',0,s,s,'var(--ink)')+row(p<0?'Шығын':'Пайда',Math.min(s,c),Math.abs(p),p,p<0?'var(--bad)':'var(--tape)');
- document.querySelectorAll('#pre button').forEach((x,i)=>x.setAttribute('aria-pressed',String(presets[i][1].join()===[b,f,e,s,m].join())));
+// ---- Кадрлар: скролл видеоны алға-артқа жүргізеді
+const film=(id,pre,n)=>{ // бір файлда 2×2 кадр
+ const c=$(id),x=c.getContext('2d'),w=c.width,h=c.height,im=[];let want=0,shown=-1;
+ const ok=k=>im[k>>2]?.complete&&im[k>>2].naturalWidth;
+ const draw=()=>{let k=want;while(k>=0&&!ok(k))k--;if(k<0){k=want;while(k<n&&!ok(k))k++;if(k>=n)return}
+  if(k!==shown){x.drawImage(im[k>>2],k%2*w,(k%4>>1)*h,w,h,0,0,w,h);shown=k}};
+ const load=()=>{for(let i=0;i<n/4;i++)if(!im[i]){im[i]=new Image();im[i].onload=draw;im[i].src=`f/${pre}${i+1}.webp`}};
+ return{load,to(p){want=Math.round(cl(p)*(n-1));draw()}};
 };
-$('pre').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;ids.forEach((id,i)=>{$(id).value=presets[x.dataset.i][1][i];$(id).dispatchEvent(new Event('input',{bubbles:true}))})});
-ids.forEach(i=>$(i).addEventListener('input',calc));calc();
+const fh=film('c-h','h',28),fr=film('c-r','r',32),fg=film('c-g','g',32);
+fh.load();
+const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){(e.target.id==='how'?fr:fg).load();near.unobserve(e.target)}}),{rootMargin:'1500px'});
+near.observe($('how'));near.observe($('goal'));
 
-// Кезеңдер: [атауы, сипаттамасы, басталу аптасы, аяқталу аптасы]
-$('steps').innerHTML=[
- ['Іздеу және есеп','Ұқсас пәтерлердің бағасын салыстырып, сатып алудың ең жоғары шегін белгілейміз.',1,3],
- ['Тексеру және сатып алу','Құжаттарды, ауыртпалықты, қарызды тексеріп, мәмілені рәсімдейміз.',3,5],
- ['Жөндеу','Алдымен құбыр мен электр, содан кейін қабырға, еден, ас үй және жуынатын бөлме.',5,11],
- ['Дайындау және сату','Жиһазбен безендіреміз, суретке түсіреміз, көрсетеміз, келісеміз.',11,15],
- ['Есеп айырысу','Нақты шығынды жоспармен салыстырып, пайданы шарт бойынша бөлеміз.',15,16]
-].map(([t,d,a,b])=>`<li><div><h3>${t}</h3><p>${d}</p></div><div class="wk"><span style="grid-column:${a}/${b+1}">${a}–${b}<em>-апта</em></span></div></li>`).join('');
+// ---- Скролл
+const words=all('#say span'),lays=all('.lay'),steps=all('#steps li'),cards=all('.card'),lines=all('.ln'),months=all('#mon li');
+const track=(el,vh)=>{const r=el.getBoundingClientRect();return -r.top/(r.height-vh)};
+let intro=calm?.42:0,busy=false;
+const run=()=>{busy=false;
+ const vh=innerHeight,sm=innerWidth<=820;
+ $('top').classList.toggle('on',scrollY>40);
+ // бас бөлік: келесі блок көтеріле бастағанша пәтер дайын болады
+ const hr=$('hero').getBoundingClientRect(),hp=cl(-hr.top/(hr.height-2*vh)),p=intro+(1-intro)*hp;
+ fh.to(p);$('hbar').style.setProperty('--p',p);
+ // анықтама
+ const sr=$('say').getBoundingClientRect(),sp=calm?1:cl((vh*.86-sr.top)/(vh*.42+sr.height*.6));
+ words.forEach((w,i)=>w.classList.toggle('lit',i<sp*words.length));
+ if(!calm){for(const id of['cities','whos']){const r=$(id).getBoundingClientRect();if(r.top<vh*1.3&&r.bottom>-200)$(id).style.setProperty('--m',cl((r.top+r.height/2-vh/2)/vh,-1,1)*(id==='cities'?70:80))}}
+ // қадамдар
+ const line=vh*(sm?.72:.6);let on=0;const q=steps.map((s,i)=>{const r=s.getBoundingClientRect();if(r.top<line)on=i;return cl((line-r.top)/r.height)});
+ steps.forEach((s,i)=>s.classList.toggle('in',i===on));lays.forEach((l,i)=>l.classList.toggle('in',i<=on));
+ lines.forEach((l,i)=>l.style.strokeDashoffset=calm?0:1-cl(q[0]*2.2-i*.07));
+ fr.to(calm?1:(q[2]-.12)/.7);
+ const full=q[4]>.5;$('split').classList.toggle('full',full);$('na').textContent=full?'10 серіктес':'Шығындар';$('nb').textContent='Таза пайда';
+ const lp=calm?1:cl(q[5]*1.5),a=lp*2*Math.PI-Math.PI/2;$('loop').style.strokeDashoffset=1-lp;$('dot').setAttribute('cx',300+170*Math.cos(a));$('dot').setAttribute('cy',320+170*Math.sin(a));
+ // карталар: жаңасы көтерілгенде алдыңғысы артқа шегінеді
+ if(!calm)cards.forEach((c,i)=>{const n=cards[i+1];if(!n)return;const h=c.offsetHeight;c.style.setProperty('--s',1-.05*cl(1-(n.getBoundingClientRect().top-c.getBoundingClientRect().top)/h))});
+ // мақсат
+ const gr=$('goal').getBoundingClientRect(),gp=cl(-gr.top/(gr.height-2.15*vh));fg.to(gp);months.forEach((m,i)=>m.classList.toggle('in',i<Math.round(gp*12)));
+};
+const ask=()=>{if(!busy){busy=true;requestAnimationFrame(run)}};
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
+run();
+if(!calm){const t0=performance.now(),go=t=>{const k=cl((t-t0-250)/1500);intro=.42*(1-(1-k)**3);ask();if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
+// якорь: жұмсақ жылжу
+all('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:calm?'auto':'smooth'})}));
 
-// Тәуекелдер
-$('risks').innerHTML=[
- ['Құжаттағы кедергі','Кепіл, тыйым салу, кәмелетке толмаған иесінің үлесі мәмілені тоқтатады.','Ауыртпалықты, иелерін және келісімдерін аванс бергенге дейін тексереміз.'],
- ['Заңсыз қайта жоспарлау','Қабырға рұқсатсыз бұзылса, сату қиындайды, қалпына келтіруге тура келуі мүмкін.','Нақты жоспарды техникалық құжатпен салыстырамыз.'],
- ['Жасырын ақау','Тозған құбыр, сым, ылғал сметаны күрт өсіреді.','Шебермен бірге қараймыз, сметаға күтпеген шығынға қор қосамыз.'],
- ['Артық жөндеу','Ауданға сай емес қымбат материал сату бағасын сонша көтермейді.','Жөндеу деңгейін сол үйдегі сатып алушыға қарай таңдаймыз.'],
- ['Баяу сату','Әр артық ай коммуналдық төлем мен байланған қаражат деген сөз.','Есепке төмен баға мен ұзақ мерзім сценарийін алдын ала енгіземіз.']
-].map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-
-// Өтінім
-document.querySelectorAll('[data-role]').forEach(a=>a.addEventListener('click',()=>{const r=$(a.dataset.role+'-r');r.checked=true;r.dispatchEvent(new Event('input',{bubbles:true}))}));
-if(WHATSAPP){$('tel').hidden=false;$('tel').textContent='WhatsApp: +'+WHATSAPP}
-$('phone').addEventListener('input',()=>$('phone').setCustomValidity(''));
-$('f').addEventListener('submit',e=>{
- e.preventDefault();
- const d=$('phone').value.replace(/\D/g,'');
- if(d.length<10){$('phone').setCustomValidity('Нөмірді толық жазыңыз, кемінде 10 цифр');$('phone').reportValidity();return}
- const about=$('about').value.trim();
- const text=`Сәлеметсіз бе, FLIP CAPITAL!\n${document.querySelector('[name=role]:checked').value}.\nАты: ${$('name').value.trim()}\nТелефон: ${$('phone').value.trim()}${about?'\n'+about:''}`;
- $('msg').textContent=text;
- $('dt').textContent=WHATSAPP?'Хабарлама дайын. WhatsApp-та ашып, жіберіңіз.':'Хабарлама дайын, бірақ әлі жіберілген жоқ. Мәтінді көшіріп, бізге жіберіңіз.';
- $('wa').hidden=!WHATSAPP;$('wa').style.display=WHATSAPP?'':'none';
- $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+// ---- Директке хабарлама
+const val=n=>document.querySelector(`[name=${n}]:checked`).value;
+$('f').addEventListener('submit',e=>{e.preventDefault();
+ const more=$('about').value.trim();
+ $('msg').textContent=`Сәлеметсіз бе! Flip Capital серіктестігіне қосылғым келеді.\nАтым: ${$('name').value.trim()}\nҚала: ${val('city')}\nҚұрылыс тәжірибесі: ${val('exp')}${more?'\n'+more:''}`;
+ $('dt').textContent=INSTAGRAM?'Мәтінді көшіріп, Директке қойыңыз':'Хабарлама дайын, бірақ әлі жіберілген жоқ. Көшіріп, Директке жазыңыз.';
+ $('dm').style.display=INSTAGRAM?'':'none';if(INSTAGRAM)$('dm').href='https://ig.me/m/'+INSTAGRAM;
  $('copy').textContent='Мәтінді көшіру';$('done').hidden=false;$('done').focus();
 });
-// Дерек өзгерсе, ескі хабарлама қалмасын
 $('f').addEventListener('input',()=>$('done').hidden=true);
-$('copy').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Көшірілді'}
- catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Мәтін белгіленді, көшіріп алыңыз'}
-});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Көшірілді'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Мәтін белгіленді, көшіріп алыңыз'}});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
