@@ -25,6 +25,7 @@ a{color:inherit}
 svg.i{width:52px;height:52px;flex:none;fill:var(--or)}
 :focus-visible{outline:3px solid var(--am);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 30px;border:0;background:var(--btn);color:#fff;font:700 18px/1.2 "Fira Sans Condensed",sans-serif;text-transform:uppercase;text-decoration:none;text-align:center;cursor:pointer;transition:background .2s}
+.btn[hidden]{display:none}
 .btn:hover{background:#b84400}
 
 /* Скроллмен жылжитын блоктар: --p 0 (төменде) … 1 (орнында) */
@@ -201,7 +202,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 
 <section class="touch cut" id="contact">
  <div class="info mv" style="--dx:-80px;--dy:0px"><h2>Бізге <em>қосылыңыз</em></h2><p>Құрылыстан хабарыңыз болса, жауапкершілігіңіз жоғары болса және ортақ бизнес құруға дайын болсаңыз, бізге жазыңыз.</p>
-  <ul><li><svg class="i"><use href="#i-msg"/></svg><span id="ig">Толық ақпарат: Instagram Директ</span></li><li><svg class="i"><use href="#i-pin"/></svg>Алматы, Астана</li><li><svg class="i"><use href="#i-team"/></svg>Алғашқы командада 10 орын</li></ul></div>
+  <ul><li><svg class="i"><use href="#i-msg"/></svg><span id="ig">Толық ақпарат: Instagram Директ</span></li><li><svg class="i"><use href="#i-pin"/></svg>Алматы, Астана</li><li><svg class="i"><use href="#i-team"/></svg>Алғашқы командада 10 орын</li></ul><a class="btn" id="dm2" target="_blank" rel="noopener" hidden>Директке жазу</a></div>
  <div class="ph"><img data-y=".12" src="img/hat.webp" alt="Құрылыс каскасы"></div>
  <form id="f" class="mv" style="--dx:80px;--dy:0px"><h2><em>Өтінім қалдыру</em></h2>
   <label for="name">Атыңыз<input id="name" autocomplete="name" required maxlength="80"></label>
@@ -217,8 +218,8 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 
 <script>
 {
-/* INSTAGRAM ЛОГИНІ: @ белгісінсіз, мысалы 'flipcapital.kz'. Бос тұрса, «Директті ашу» батырмасы көрінбейді. */
-const INSTAGRAM='';
+/* INSTAGRAM ЛОГИНІ: @ белгісінсіз, мысалы 'flipcapital.kz'. Бос тұрса, Директ батырмалары көрінбейді. */
+const INSTAGRAM='flipcapital.kz';
 
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -251,6 +252,7 @@ $('menu').addEventListener('click',()=>$('menu').setAttribute('aria-expanded',$(
 $('nav').addEventListener('click',()=>{$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded',false)});
 
 // ---- Өтінім
+if(INSTAGRAM){$('dm2').href='https://ig.me/m/'+INSTAGRAM;$('dm2').hidden=false}
 if(INSTAGRAM)$('ig').innerHTML=`<a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener">Instagram: @${INSTAGRAM}</a>`;
 $('phone').addEventListener('input',()=>$('phone').setCustomValidity(''));
 $('f').addEventListener('submit',e=>{e.preventDefault();
