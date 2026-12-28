@@ -34,8 +34,14 @@ svg.i{width:52px;height:52px;flex:none;fill:var(--or)}
 .go{display:grid;gap:10px}
 .btn:hover{background:#b84400}
 
-/* Скроллмен жылжитын блоктар: --p 0 (төменде) … 1 (орнында) */
-.mv{--p:1;opacity:calc(.15 + .85*var(--p));translate:calc((1 - var(--p))*var(--dx,0px)) calc((1 - var(--p))*var(--dy,110px));will-change:translate}
+/* Жылжитын блоктар: .lo экранның астында, .hi үстінде тұр, класс алынса орнына келеді.
+   ЖЫЛДАМДЫҚ: --t (кіші сан тезірек, үлкен сан баяуырақ) */
+:root{--t:1s}
+.mv{transition:translate var(--t) cubic-bezier(.22,.7,.25,1) calc(var(--n,0)*.14s),scale var(--t) cubic-bezier(.22,.7,.25,1) calc(var(--n,0)*.14s),opacity calc(var(--t)*.8) ease-out calc(var(--n,0)*.14s)}
+.mv.lo{opacity:0;translate:var(--dx,0px) var(--dy,130px);scale:.95}
+.mv.hi{opacity:0;translate:var(--dx,0px) calc(var(--dy,130px)*-.6);scale:.95}
+.mv.now{transition:none}
+@media(max-width:640px){.three .mv,.path .mv,.why li.mv{--dx:-120px;--dy:40px}.three .mv:nth-child(even),.path .mv:nth-child(even),.why li.mv:nth-child(even){--dx:120px}}
 
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid #a8480c;padding-inline:var(--g);display:flex;align-items:center;gap:30px;min-height:72px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:25px;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
@@ -145,7 +151,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
  .band{padding-block:64px 48px}
  .sum i,.sum li{height:52px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.path img{transition:none}}
+@media(prefers-reduced-motion:reduce){.mv.lo,.mv.hi{translate:none;scale:none}html{scroll-behavior:auto}.path img{transition:none}}
 </style>
 </head>
 <body>
@@ -172,7 +178,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 
 <main>
 <section class="hero" id="home"><img class="bgp" data-y=".16" src="img/site.webp" alt="">
- <div><h1>Пәтерді жаңартамыз, <em>пайданы бөлісеміз</em></h1><p>Алматы мен Астанадағы жылжымайтын мүлік флипингі. Алғашқы командаға 10 серіктес іздейміз.</p><a class="btn" href="#about">Толығырақ</a></div>
+ <div class="mv" style="--dx:-90px;--dy:0px"><h1>Пәтерді жаңартамыз, <em>пайданы бөлісеміз</em></h1><p>Алматы мен Астанадағы жылжымайтын мүлік флипингі. Алғашқы командаға 10 серіктес іздейміз.</p><a class="btn" href="#about">Толығырақ</a></div>
  <img class="team" data-y=".07" src="img/team.webp" alt="Планшетке қарап тұрған екі құрылыс маманы">
 </section>
 
@@ -184,7 +190,7 @@ footer{padding:26px var(--g) 34px;display:flex;flex-wrap:wrap;gap:6px 36px;font-
 
 <section class="about" id="about"><div class="clip"><img class="bgp" data-y=".14" src="img/build.webp" alt=""></div>
  <div class="mv" style="--dx:-90px;--dy:0px"><h2><em>Біз</em> туралы</h2><h3>Инвестициялық серіктестік</h3><p>Флипинг деген черновой пәтерді тиімді бағамен алып, жөндеп, нарықтық бағамен қайта сату. Flip Capital мұны ортақ капиталмен жасайды. Мақсатымыз — ай сайын пәтер сатып алып, жөндеп, сататын тұрақты бизнес қалыптастыру.</p><a class="btn" href="#terms">Шарттарды көру</a></div>
- <img class="man mv" style="--dy:120px" src="img/man.webp" alt="Каска мен жилет киген құрылыс инженері">
+ <img class="man mv" style="--dx:110px;--dy:0px;transform-origin:50% 100%" src="img/man.webp" alt="Каска мен жилет киген құрылыс инженері">
 </section>
 
 <section class="band cut" id="path"><div class="ttl mv"><h2>Пәтердің <em>жолы</em></h2></div>
@@ -234,15 +240,16 @@ const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],c
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelector('#sum ul').innerHTML='<li></li>'.repeat(10);
 
-// ---- Скролл: блоктар төмен түскенде көтеріледі, жоғары қайтқанда кері түседі
-const mv=all('.mv').map(e=>({e,d:+(e.dataset.d||0),top:0})),par=all('[data-y]'),cut=all('.cut'),bars=all('#sum li'),links=all('#nav a'),secs=links.map(a=>document.querySelector(a.hash));
+// ---- Скролл: блок экранға кіргенде орнына жылжиды, шыққанда кері кетеді; төмен де, жоғары да жұмыс істейді
+const mv=all('.mv').map(e=>({e,d:+(e.dataset.d||0),top:0,h:0})),par=all('[data-y]'),cut=all('.cut'),bars=all('#sum li'),links=all('#nav a'),secs=links.map(a=>document.querySelector(a.hash));
 const top=e=>{let y=0;while(e){y+=e.offsetTop;e=e.offsetParent}return y}; // translate есепке алынбайды
-const measure=()=>{mv.forEach(m=>m.top=top(m.e));run()};
+const measure=()=>{const sm=innerWidth<=640;mv.forEach(m=>{m.top=top(m.e);m.h=m.e.offsetHeight;m.e.style.setProperty('--n',sm?0:m.d)});run()};
 let busy=false;
 function run(){busy=false;
- const vh=innerHeight,y=scrollY,sm=innerWidth<=640,end=document.documentElement.scrollHeight-vh-y<4;
+ const vh=innerHeight,y=scrollY,end=document.documentElement.scrollHeight-vh-y<4;
+ // орнына тұру шегі кіру мен шығуда сәл бөлек, сондықтан блок дірілдемейді
+ mv.forEach(m=>{const a=m.top-y,z=a+m.h,c=m.e.classList,lo=!end&&a>vh*(c.contains('lo')?.86:.97),hi=!lo&&z<(c.contains('hi')?vh*.2:vh*.1)&&!m.e.contains(document.activeElement);c.toggle('lo',lo);c.toggle('hi',hi)});
  if(!calm){
-  mv.forEach(m=>{const t=cl((y+vh-m.top-(sm?0:m.d*vh*.05))/(vh*.34));m.e.style.setProperty('--p',end?1:1-(1-t)**2)});
   par.forEach(e=>{const r=e.parentElement.getBoundingClientRect(),t=e.classList.contains('team');if(r.bottom<-100||r.top>vh+100)return;
    // фон баяу, адамдар тезірек жылжиды
    const v=t?Math.max(72-r.top,0)*e.dataset.y:cl(-(r.top+r.height/2-vh/2)*e.dataset.y,-r.height*.11,r.height*.11);e.style.setProperty('--y',v.toFixed(1)+'px')});
@@ -254,7 +261,8 @@ function run(){busy=false;
 }
 const ask=()=>{if(!busy){busy=true;requestAnimationFrame(run)}};
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);addEventListener('load',measure);
-const ro=new ResizeObserver(measure);ro.observe(document.body);measure();
+const ro=new ResizeObserver(measure);ro.observe(document.body);
+mv.forEach(m=>m.e.classList.add('now','lo'));document.body.offsetWidth;mv.forEach(m=>m.e.classList.remove('now'));requestAnimationFrame(measure);
 
 // ---- Мәзір
 $('menu').addEventListener('click',()=>$('menu').setAttribute('aria-expanded',$('nav').classList.toggle('open')));
