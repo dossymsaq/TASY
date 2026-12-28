@@ -14,7 +14,7 @@ let applySettings; // admin.js сақтаған соң шақырады
   const wa = (text) => `https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(text)}`;
   const photo = (s) => `<img src="img/${s.img}.webp" alt="" style="object-position:${s.pos}">`;
 
-  $('#cards').innerHTML = S.map((s) => `<article>${photo(s)}<div><h3>${s.name}</h3><a class="btn" href="#order" data-pick="${s.id}" aria-label="${s.name}: тапсырыс беру">Тапсырыс беру</a></div></article>`).join('');
+  $('#cards').innerHTML = S.map((s) => `<article>${photo(s)}<div><h3>${s.name}</h3><a class="btn" data-ask="${s.id}" target="_blank" rel="noopener" aria-label="${s.name}: тапсырыс беру">Тапсырыс беру</a></div></article>`).join('');
   $('#mini').innerHTML = [...S, ...S].map((s) => `<span>${photo(s)}<i>${s.name}<b>Тапсырыс</b></i></span>`).join('');
   $('#inc').innerHTML = S.map((s) => `<article><h3>${s.name}</h3><p>${s.about}</p><ul>${s.list.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul></article>`).join('');
   $('#rates').innerHTML = S.map((s) => `<a href="#order" data-pick="${s.id}"><span>${s.name}</span><b><span data-price="${s.id}"></span><small> / ${s.unit}</small></b></a>`).join('');
@@ -28,6 +28,7 @@ let applySettings; // admin.js сақтаған соң шақырады
     $$('[data-num]').forEach((e) => { e.textContent = num; });
     $$('[data-tel]').forEach((e) => { e.href = 'tel:+' + CONFIG.phone; });
     $$('[data-wa]').forEach((e) => { e.href = wa(t('Сәлеметсіз бе! Тазалауға тапсырыс бергім келеді.')); e.target = '_blank'; e.rel = 'noopener'; });
+    S.forEach((s) => { $(`[data-ask=${s.id}]`).href = wa(`${t('Сәлеметсіз бе! Тазалауға тапсырыс бергім келеді.')}\n${t('Қызмет')}: ${t(s.name)}`); });
     $('#rev').href = wa(t('Сәлеметсіз бе! A-CLASS cleaning туралы пікірім:') + ' ');
     S.forEach((s) => { $(`[data-price=${s.id}]`).textContent = money(s.price); });
   }
@@ -122,7 +123,7 @@ let applySettings; // admin.js сақтаған соң шақырады
       e[key] ??= e.getAttribute(k);
       e.setAttribute(k, t(e[key]));
     });
-    $$('.cards [data-pick]').forEach((e) => { e.setAttribute('aria-label', `${t(S.find((s) => s.id === e.dataset.pick).name)}: ${t('Тапсырыс беру')}`); });
+    $$('[data-ask]').forEach((e) => { e.setAttribute('aria-label', `${t(S.find((s) => s.id === e.dataset.ask).name)}: ${t('Тапсырыс беру')}`); });
   }
   function setLang(l) {
     lang = l;

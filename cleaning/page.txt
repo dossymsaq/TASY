@@ -186,7 +186,7 @@
     <div class="abtns"><button class="btn" id="a-save">Сақтау</button><button type="button" class="sq" id="a-close">Жабу</button></div>
   </form>
 </dialog>
-<script id="settings" type="application/json">{"phone":"77000000000","prices":{"deep":900,"regular":500,"window":3000,"repair":1200}}</script>
+<script id="settings" type="application/json">{"phone":"77080403585","prices":{"deep":900,"regular":500,"window":1000,"repair":1500}}</script>
 <script src="config.js"></script>
 <script src="ru.js"></script>
 <script src="app.js"></script>
