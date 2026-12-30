@@ -1,12 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { Icon } from './icons';
 
 // Цвета совпадают с сайтом (web/styles.css). brand — заливка, link — оранжевый текст
 const light = { bg: '#f5f5f5', card: '#ffffff', text: '#1b1b1b', muted: '#6b6b6b', line: '#e9e9e9', brand: '#e8590c', link: '#c2410c', tint: '#fdebe1', ok: '#12805c', warn: '#9a6200', bad: '#d92d20', input: '#f5f5f5' };
 const dark = { ...light, bg: '#131313', card: '#1e1e1e', text: '#f1f1f1', muted: '#a3a3a3', line: '#333333', link: '#ff9259', tint: '#3b2418', ok: '#4cc38a', warn: '#e0ac3f', bad: '#ff6b5e', input: '#131313' };
 // На Android у своего шрифта каждая толщина — отдельное семейство
-export const FONT = { regular: 'Onest-Regular', bold: 'Onest-SemiBold' };
+export const FONT = { regular: 'Onest-Regular', bold: 'Onest-SemiBold', display: 'Fira-BlackItalic' };
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);
 
 export function Card({ children, style }) {
@@ -18,7 +18,42 @@ export function T({ children, muted, bold, size, color, style, ...p }) {
   return <Text {...p} style={[{ color: color || (muted ? t.muted : t.text), fontSize: size || 15, fontFamily: bold ? FONT.bold : FONT.regular }, style]}>{children}</Text>;
 }
 export function H({ children, style }) {
-  return <T bold size={20} style={[{ marginBottom: 4 }, style]}>{children}</T>;
+  return <D size={26} style={[{ marginBottom: 2 }, style]}>{children}</D>;
+}
+// Крупный наклонный шрифт заголовков, как на сайте. Отступ справа нужен, чтобы Android не срезал наклон последней буквы
+export function D({ children, size = 30, color, style, ...p }) {
+  const t = useTheme();
+  return <Text maxFontSizeMultiplier={1.3} {...p} style={[{ color: color || t.text, fontFamily: FONT.display, fontSize: size, lineHeight: Math.round(size * 1.14), textTransform: 'uppercase', paddingRight: size * 0.12 }, style]}>{children}</Text>;
+}
+const RIDER = require('../assets/rider.png'), ROAD = require('../assets/road.jpg');
+// Плакат на экране входа. Светлый в обеих темах, потому что держится на фотографии
+export function Poster() {
+  // Размеры подобраны для ширины 390, на узком экране всё уменьшается вместе
+  const k = Math.min(1.1, useWindowDimensions().width / 390);
+  const line = (size, color, top) => ({ size: size * k, color, maxFontSizeMultiplier: 1, style: { marginTop: top * k } });
+  const dash = (w, c, top) => <View style={{ position: 'absolute', left: 0, top: top * k, width: w, height: 3, backgroundColor: c }} />;
+  return (
+    <View style={{ height: 366 * k, backgroundColor: '#fdfdfd', overflow: 'hidden' }}>
+      <Image source={ROAD} accessible={false} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} />
+      <Image source={RIDER} accessible={false} resizeMode="contain" style={{ position: 'absolute', right: 4, bottom: 30, width: 190 * k, height: 213 * k }} />
+      <View style={{ position: 'absolute', left: 16, top: 14 }}><Logo color="#1b1b1b" /></View>
+      <View accessible accessibilityRole="header" accessibilityLabel="Қала ішінде жеткізу 750 теңге" style={{ position: 'absolute', left: 0, top: 58 * k, paddingLeft: 18, transform: [{ rotate: '-4deg' }] }}>
+        {dash(12, '#e8590c', 70)}{dash(8, '#1b1b1b', 86)}{dash(12, '#e8590c', 102)}
+        <D {...line(50, '#1b1b1b', 0)}>Қала ішінде</D>
+        <D {...line(66, '#e8590c', -14)}>жеткізу</D>
+        <D {...line(50, '#1b1b1b', -14)}>750 теңге</D>
+      </View>
+    </View>
+  );
+}
+// Оранжевая полоса с курьером над формой заказа
+export function Banner({ children }) {
+  return (
+    <View style={{ backgroundColor: '#e8590c', borderRadius: 16, height: 104, overflow: 'hidden', justifyContent: 'center', paddingLeft: 16, paddingRight: 120 }}>
+      <D size={28} color="#fff" maxFontSizeMultiplier={1} style={{ lineHeight: 30 }}>{children}</D>
+      <Image source={RIDER} accessible={false} resizeMode="contain" style={{ position: 'absolute', right: 8, top: 6, width: 106, height: 119 }} />
+    </View>
+  );
 }
 export function Button({ title, onPress, kind = 'brand', small, disabled, style }) {
   const t = useTheme();
@@ -73,11 +108,11 @@ export function Line({ icon, children, muted }) {
 export function Stat({ v, l }) {
   return <Card style={{ flexBasis: '45%', flexGrow: 1 }}><T bold size={24}>{v}</T><T muted size={13}>{l}</T></Card>;
 }
-export function Logo({ size = 18, align = 'flex-start' }) {
+export function Logo({ color }) {
   const t = useTheme();
   return (
-    <View style={{ alignSelf: align, backgroundColor: t.brand, borderRadius: size * 0.45, paddingHorizontal: size * 0.5, paddingVertical: 2 }}>
-      <T bold size={size} color="#fff">TASY</T>
+    <View accessible accessibilityLabel="TASY" style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+      <D size={32} color={t.brand} maxFontSizeMultiplier={1}>TASY</D><T bold size={14} color={color} maxFontSizeMultiplier={1}>жеткізу</T>
     </View>
   );
 }

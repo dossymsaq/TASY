@@ -7,8 +7,9 @@ import { Nav } from './src/nav';
 import { useFonts } from 'expo-font';
 import { Onest_400Regular } from '@expo-google-fonts/onest/400Regular';
 import { Onest_600SemiBold } from '@expo-google-fonts/onest/600SemiBold';
+import { FiraSansExtraCondensed_900Black_Italic } from '@expo-google-fonts/fira-sans-extra-condensed/900Black_Italic';
 import { Icon } from './src/icons';
-import { Button, FONT, Logo, T, useTheme } from './src/ui';
+import { Button, D, FONT, Logo, T, useTheme } from './src/ui';
 import Auth from './src/screens/Auth';
 import Profile from './src/screens/Profile';
 import { NewOrder, SellerOrders, Shared } from './src/screens/Seller';
@@ -90,7 +91,7 @@ function Main() {
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 60, backgroundColor: th.card, gap: 12 }}>
         {top ? <>
           <Pressable onPress={nav.pop} hitSlop={8} accessibilityRole="button" accessibilityLabel="Артқа" style={[round, { borderWidth: 1, borderColor: th.line }]}><Icon name="back" color={th.text} /></Pressable>
-          <T bold size={18} numberOfLines={1} style={{ flex: 1 }}>{title}</T>
+          <D size={26} numberOfLines={1} style={{ flex: 1 }}>{title}</D>
         </> : <>
           <View style={{ flex: 1 }}><Logo /></View>
           <Pressable onPress={() => (tabs.some((x) => x[0] === 'profile') ? setTab('profile') : nav.push('profile', { title: 'Профиль' }))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Профиль" style={[round, { backgroundColor: th.tint }]}>
@@ -99,7 +100,7 @@ function Main() {
         </>}
       </View>
       <View style={{ flex: 1, backgroundColor: th.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden' }}>
-        {!top ? <T bold size={24} accessibilityRole="header" style={{ paddingHorizontal: 16, paddingTop: 16 }}>{title}</T> : null}
+        {!top ? <D size={36} accessibilityRole="header" style={{ paddingHorizontal: 16, paddingTop: 14 }}>{title}</D> : null}
         <View style={{ flex: 1 }}>
           <Screen key={top ? stack.length + top.name : current[0]} {...(top?.params || {})} />
         </View>
@@ -124,7 +125,7 @@ function Main() {
 export default function App() {
   const th = useTheme();
   // Если шрифт не загрузился, приложение откроется с системным
-  const [fonts, fontError] = useFonts({ [FONT.regular]: Onest_400Regular, [FONT.bold]: Onest_600SemiBold });
+  const [fonts, fontError] = useFonts({ [FONT.regular]: Onest_400Regular, [FONT.bold]: Onest_600SemiBold, [FONT.display]: FiraSansExtraCondensed_900Black_Italic });
   return (
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: th.card }} edges={['top', 'bottom']}>

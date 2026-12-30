@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "dependencies": {
+    "@expo-google-fonts/fira-sans-extra-condensed": "^0.4.1",
     "@expo-google-fonts/onest": "^0.4.2",
     "expo": "~58.0.26",
     "expo-font": "~58.0.12",

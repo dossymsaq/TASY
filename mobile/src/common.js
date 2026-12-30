@@ -52,7 +52,7 @@ export function OrderCard({ o, children, showConfirm }) {
       {showConfirm && !['delivered', 'cancelled'].includes(o.status) ? (
         <View style={{ backgroundColor: t.tint, borderRadius: 12, padding: 10, alignItems: 'center' }}>
           <T size={13} color={t.link}>Алу коды — курьерге айтыңыз</T>
-          <T bold size={30} style={{ letterSpacing: 6 }}>{o.confirm_code}</T>
+          <T bold size={34} style={{ letterSpacing: 8 }}>{o.confirm_code}</T>
         </View>
       ) : null}
       <T size={14} color={t.link} onPress={() => setOpen(!open)}>{open ? '▾ Тарихты жасыру' : '▸ Тарих'}</T>

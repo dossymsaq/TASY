@@ -3,7 +3,7 @@ import { Linking, Share, View } from 'react-native';
 import { API_URL, api, money } from '../api';
 import { Empty, OrderCard, Scroll, alertError, confirm, useLoad } from '../common';
 import { useNav } from '../nav';
-import { Button, Card, Chips, Err, H, Input, Stat, T, s } from '../ui';
+import { Banner, Button, Card, Chips, Err, H, Input, Stat, T, s } from '../ui';
 
 const trackLink = (o) => `${API_URL}/t/${o.code}`;
 const shareText = (o, user, cfg) => `Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}${cfg.online_pay ? '. Төлеу және бақылау' : ', курьерге қолма-қол төлейсіз. Бақылау'}: ${trackLink(o)}`;
@@ -26,6 +26,7 @@ export function NewOrder() {
   };
   return (
     <Scroll>
+      <Banner>Қала ішінде жеткізу {cfg.price_seller} теңге</Banner>
       <Card style={{ gap: 12 }}>
         <T muted size={14}>Қала ішінде жеткізу — {money(cfg.price_seller)}{cfg.online_pay ? '' : ', курьерге қолма-қол төлейсіз'}. Салмағы {cfg.max_weight_kg} кг-ға дейін, тек {cfg.city} ішінде.{'\n'}Сатып алушы да {money(cfg.price_buyer)} төлейді.</T>
         <Input label="Сатып алушының аты" value={f.buyer_name} onChangeText={set('buyer_name')} />

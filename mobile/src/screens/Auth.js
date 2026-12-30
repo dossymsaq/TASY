@@ -1,9 +1,10 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { api, saveToken } from '../api';
-import { Button, Card, Chips, Err, H, Input, Logo, T, s } from '../ui';
+import { Button, Card, Chips, Err, H, Input, Poster, T, s, useTheme } from '../ui';
 
 export default function Auth({ cfg, onLogin }) {
+  const th = useTheme();
   const [mode, setMode] = React.useState('login');
   const [f, setF] = React.useState({ phone: '', password: '', name: '', shop_name: '', pickup_address: '' });
   const [err, setErr] = React.useState('');
@@ -22,11 +23,9 @@ export default function Auth({ cfg, onLogin }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={[s.list, { paddingTop: 32 }]} keyboardShouldPersistTaps="handled">
-        <View style={{ alignItems: 'center', marginBottom: 8 }}>
-          <Logo size={34} align="center" />
-          <T muted style={{ textAlign: 'center', marginTop: 10 }}>Қала ішінде жеткізу{'\n'}750 теңге</T>
-        </View>
+      <ScrollView style={{ backgroundColor: th.bg }} keyboardShouldPersistTaps="handled">
+        <Poster />
+        <View style={[s.list, { backgroundColor: th.bg, marginTop: -22, borderTopLeftRadius: 22, borderTopRightRadius: 22 }]}>
         <Chips value={mode} onChange={(m) => { setMode(m); setErr(''); }} options={[['login', 'Кіру'], ['seller', 'Сатушымын'], ['client', 'Сатып алушымын']]} />
         <Card style={{ gap: 12 }}>
           <H>{mode === 'login' ? 'Кіру' : mode === 'seller' ? 'Сатушыны тіркеу' : 'Сатып алушыны тіркеу'}</H>
@@ -41,6 +40,7 @@ export default function Auth({ cfg, onLogin }) {
           <Button title={mode === 'login' ? 'Кіру' : 'Тіркелу'} onPress={submit} />
           {mode === 'login' && cfg?.demo ? <T muted size={12}>Демо: сатушы 77000000004/seller123 · сатып алушы 77000000005/client123 · курьер 77000000003/courier123 · әкімші 77000000001/admin123 · қолдау 77000000002/support123</T> : null}
         </Card>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
