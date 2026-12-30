@@ -90,7 +90,7 @@
     </div>
   </section>
 
-  <section id="lead" style="scroll-margin-top:60px">
+  <section id="lead">
     <div class="card join">
       <h2>Дүкеніңізді қосқыңыз келе ме?</h2>
       <p class="muted">Нөміріңізді қалдырыңыз. Хабарласып, алғашқы тапсырысты рәсімдеуге көмектесеміз.</p>
@@ -148,6 +148,9 @@
   let due = 0;
   const queue = () => { due ||= requestAnimationFrame(() => { due = 0; look(); }); };
   items.forEach((el) => el.classList.add('slide'));
+  document.querySelector('.pitch a[href="#lead"]').addEventListener('click', (e) => {
+    e.preventDefault(); document.getElementById('lead').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  });
   mode();
   addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
   narrow.addEventListener('change', place); calm.addEventListener('change', mode);

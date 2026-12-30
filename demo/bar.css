@@ -18,3 +18,5 @@ html body.shell #rail { bottom: 60px; }
   #demoBar i { display: none; }
   body { padding-bottom: 88px; } html body.shell #rail { bottom: 0; } .toast { bottom: 104px; }
 }
+html { scroll-padding-bottom: 76px; }
+@media (max-width: 900px) { html { scroll-padding-bottom: 104px; } }
