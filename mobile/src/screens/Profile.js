@@ -1,5 +1,6 @@
 import React from 'react';
 import { API_URL, api, phone } from '../api';
+import { APP } from '../variant';
 import { Scroll } from '../common';
 import { useNav } from '../nav';
 import { Button, Card, Err, H, Input, T, useTheme } from '../ui';
@@ -31,7 +32,7 @@ export default function Profile() {
         <Button title="Сақтау" onPress={save} />
         <Button kind="ghost" title="Шығу" onPress={logout} />
       </Card>
-      <T muted size={12} style={{ textAlign: 'center' }}>Сервер: {API_URL}</T>
+      <T muted size={12} style={{ textAlign: 'center' }}>{APP.name}{__DEV__ ? ' · ' + API_URL : ''}</T>
     </Scroll>
   );
 }

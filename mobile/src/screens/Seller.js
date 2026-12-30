@@ -1,14 +1,13 @@
 import React from 'react';
-import { Linking, Share, View } from 'react-native';
-import { API_URL, api, money } from '../api';
-import { Empty, OrderCard, Scroll, alertError, confirm, useLoad } from '../common';
+import { View } from 'react-native';
+import { api, money, trackLink } from '../api';
+import { Empty, OrderCard, Scroll, alertError, confirm, openLink, shareText as share, useLoad } from '../common';
 import { useNav } from '../nav';
 import { Banner, Button, Card, Chips, Err, H, Input, Stat, T, s } from '../ui';
 
-const trackLink = (o) => `${API_URL}/t/${o.code}`;
 const shareText = (o, user, cfg) => `Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}${cfg.online_pay ? '. Төлеу және бақылау' : ', курьерге қолма-қол төлейсіз. Бақылау'}: ${trackLink(o)}`;
-export const shareOrder = (o, user, cfg) => Share.share({ message: shareText(o, user, cfg) });
-const whatsapp = (o, user, cfg) => Linking.openURL(`https://wa.me/${o.buyer_phone}?text=${encodeURIComponent(shareText(o, user, cfg))}`);
+export const shareOrder = (o, user, cfg) => share(shareText(o, user, cfg));
+const whatsapp = (o, user, cfg) => openLink(`https://wa.me/${o.buyer_phone}?text=${encodeURIComponent(shareText(o, user, cfg))}`);
 
 export function NewOrder() {
   const { cfg, user, push } = useNav();
@@ -69,6 +68,8 @@ export function SellerOrders() {
     const [o, st] = await Promise.all([api('GET', '/seller/orders'), api('GET', '/seller/stats')]);
     return { ...o, st };
   });
+  const [only, setOnly] = React.useState('active');
+  const list = data?.orders.filter((o) => ['delivered', 'cancelled'].includes(o.status) === (only === 'done'));
   const act = (fn) => async () => { try { await fn(); load(); } catch (e) { alertError(e); } };
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
@@ -76,8 +77,9 @@ export function SellerOrders() {
         {[[data.st.total || 0, 'барлығы'], [data.st.active || 0, 'орындалуда'], [data.st.delivered || 0, 'жеткізілді'], [money(data.st.spent), 'төленді']].map(([v, l]) =>
           <Stat key={l} v={v} l={l} />)}
       </View> : null}
-      {data && !data.orders.length ? <Empty>Әзірге тапсырыс жоқ</Empty> : null}
-      {data?.orders.map((o) => (
+      <Chips value={only} onChange={setOnly} options={[['active', 'Орындалуда'], ['done', 'Аяқталған']]} />
+      {list && !list.length ? <Empty>{only === 'done' ? 'Аяқталған тапсырыс жоқ' : 'Қазір орындалып жатқан тапсырыс жоқ'}</Empty> : null}
+      {list?.map((o) => (
         <OrderCard key={o.id} o={o}>
           {cfg.online_pay && !o.seller_paid && o.status === 'new' ? <Button small title={`${money(cfg.price_seller)} төлеу`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
           {o.status !== 'cancelled' ? <Button small kind="ghost" title="Сатып алушыға сілтеме" onPress={() => shareOrder(o, user, cfg)} /> : null}

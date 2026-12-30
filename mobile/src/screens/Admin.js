@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { api, date, money, phone } from '../api';
 import { Empty, OrderCard, Scroll, alertError, confirm, useLoad } from '../common';
+import { Icon } from '../icons';
 import { useNav } from '../nav';
 import { Button, Card, Chips, Err, H, Input, Stat, T, s, useTheme } from '../ui';
 
@@ -65,6 +66,24 @@ export function Orders() {
             try { await api('POST', `/admin/orders/${o.id}/cancel`, {}); load(); } catch (e) { alertError(e); }
           }} /> : null}
         </OrderCard>
+      ))}
+    </Scroll>
+  );
+}
+
+// Редкие разделы, чтобы нижняя панель не была тесной
+export function More() {
+  const th = useTheme();
+  const { push } = useNav();
+  return (
+    <Scroll>
+      {[['couriers', 'couriers', 'Курьерлер', 'Кім жұмыста, қанша жеткізді'], ['users', 'users', 'Пайдаланушылар', 'Қызметкер қосу, бұғаттау'], ['profile', 'user', 'Профиль', 'Атыңыз, шығу']].map(([name, icon, title, text]) => (
+        <Pressable key={name} accessibilityRole="button" onPress={() => push(name, { title })}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: th.tint, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={24} color={th.link} /></View>
+            <View style={{ flex: 1 }}><T bold size={17}>{title}</T><T muted size={14}>{text}</T></View>
+          </Card>
+        </Pressable>
       ))}
     </Scroll>
   );

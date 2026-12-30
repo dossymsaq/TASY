@@ -15,6 +15,10 @@ const ICONS = {
   search: <><Circle cx={11} cy={11} r={6.5}/><Path d="M16 16l4.500 4.500"/></>,
   store: <><Path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9.500 20v-5.500h5V20"/></>,
   pin: <><Path d="M12 21c4.500-4.500 7-8 7-11a7 7 0 0 0-14 0c0 3 2.500 6.500 7 11z"/><Circle cx={12} cy={10} r={2.5}/></>,
+  more: <><Circle cx={5} cy={12} r={1.3}/><Circle cx={12} cy={12} r={1.3}/><Circle cx={19} cy={12} r={1.3}/></>,
+  crm: <><Path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></>,
+
+  home: <Path d="M4 11.5L12 4.5l8 7M6 10v9.5h12V10"/>,
   back: <Path d="M14.5 5.5L8 12l6.5 6.5"/>,
 };
 export function Icon({ name, size = 20, color }) {

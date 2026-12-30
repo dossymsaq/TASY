@@ -1,0 +1,8 @@
+{
+  "build": {
+    "seller": { "distribution": "store", "env": { "EXPO_PUBLIC_APP": "seller" } },
+    "client": { "distribution": "store", "env": { "EXPO_PUBLIC_APP": "client" } },
+    "courier": { "distribution": "store", "env": { "EXPO_PUBLIC_APP": "courier" } },
+    "admin": { "distribution": "store", "env": { "EXPO_PUBLIC_APP": "admin" } }
+  }
+}

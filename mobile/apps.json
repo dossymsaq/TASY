@@ -1,0 +1,6 @@
+{
+  "seller": { "name": "TASY Сатушы", "label": "сатушы", "about": "Тапсырыс беру және бақылау", "color": "#e8590c", "roles": ["seller"], "poster": ["Қала ішінде", "жеткізу", "750 теңге"] },
+  "client": { "name": "TASY Бақылау", "label": "бақылау", "about": "Сәлемдеме қайда екенін көру", "color": "#ffffff", "roles": ["client"], "poster": ["Сәлемдемені", "бақылау", "код арқылы"] },
+  "courier": { "name": "TASY Курьер", "label": "курьер", "about": "Тапсырыс алу және жеткізу", "color": "#1b1b1b", "roles": ["courier"], "poster": ["Алып кету,", "жеткізу,", "тапсыру"] },
+  "admin": { "name": "TASY Әкімші", "label": "әкімші", "about": "Тапсырыс, курьер және CRM", "color": "#8a2f06", "roles": ["admin", "support"], "poster": ["Тапсырыс,", "курьер,", "клиент"] }
+}

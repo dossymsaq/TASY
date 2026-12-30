@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { Icon } from './icons';
+import { APP } from './variant';
 
 // Цвета совпадают с сайтом (web/styles.css). brand — заливка, link — оранжевый текст
 const light = { bg: '#f5f5f5', card: '#ffffff', text: '#1b1b1b', muted: '#6b6b6b', line: '#e9e9e9', brand: '#e8590c', link: '#c2410c', tint: '#fdebe1', ok: '#12805c', warn: '#9a6200', bad: '#d92d20', input: '#f5f5f5' };
@@ -37,11 +38,11 @@ export function Poster() {
       <Image source={ROAD} accessible={false} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} />
       <Image source={RIDER} accessible={false} resizeMode="contain" style={{ position: 'absolute', right: 4, bottom: 30, width: 190 * k, height: 213 * k }} />
       <View style={{ position: 'absolute', left: 16, top: 14 }}><Logo color="#1b1b1b" /></View>
-      <View accessible accessibilityRole="header" accessibilityLabel="Қала ішінде жеткізу 750 теңге" style={{ position: 'absolute', left: 0, top: 58 * k, paddingLeft: 18, transform: [{ rotate: '-4deg' }] }}>
+      <View accessible accessibilityRole="header" accessibilityLabel={APP.poster.join(' ')} style={{ position: 'absolute', left: 0, top: 58 * k, paddingLeft: 18, transform: [{ rotate: '-4deg' }] }}>
         {dash(12, '#e8590c', 70)}{dash(8, '#1b1b1b', 86)}{dash(12, '#e8590c', 102)}
-        <D {...line(50, '#1b1b1b', 0)}>Қала ішінде</D>
-        <D {...line(66, '#e8590c', -14)}>жеткізу</D>
-        <D {...line(50, '#1b1b1b', -14)}>750 теңге</D>
+        <D {...line(50, '#1b1b1b', 0)}>{APP.poster[0]}</D>
+        <D {...line(66, '#e8590c', -14)}>{APP.poster[1]}</D>
+        <D {...line(50, '#1b1b1b', -14)}>{APP.poster[2]}</D>
       </View>
     </View>
   );
@@ -111,8 +112,8 @@ export function Stat({ v, l }) {
 export function Logo({ color }) {
   const t = useTheme();
   return (
-    <View accessible accessibilityLabel="TASY" style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-      <D size={32} color={t.brand} maxFontSizeMultiplier={1}>TASY</D><T bold size={14} color={color} maxFontSizeMultiplier={1}>жеткізу</T>
+    <View accessible accessibilityLabel={APP.name} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+      <D size={32} color={t.brand} maxFontSizeMultiplier={1}>TASY</D><T bold size={14} color={color} maxFontSizeMultiplier={1}>{APP.label}</T>
     </View>
   );
 }
@@ -128,3 +129,21 @@ export const s = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   list: { padding: 16, gap: 12, paddingBottom: 32 },
 });
+
+// Путь заказа в четыре шага
+const STEP = { new: 0, ready: 0, assigned: 1, picked_up: 2, delivered: 3 };
+export function Steps({ status }) {
+  const t = useTheme();
+  const at = STEP[status];
+  if (at === undefined) return null;
+  return (
+    <View accessible accessibilityLabel={`Қадам ${at + 1} / 4`} style={{ flexDirection: 'row', marginVertical: 6 }}>
+      {['Тапсырыс', 'Курьер', 'Жолда', 'Жетті'].map((label, i) => (
+        <View key={label} style={{ flex: 1, gap: 5 }}>
+          <View style={{ height: 6, marginRight: i < 3 ? 4 : 0, borderRadius: 3, backgroundColor: i <= at ? t.brand : t.line }} />
+          <T size={12} bold={i === at} color={i === at ? t.link : t.muted}>{label}</T>
+        </View>
+      ))}
+    </View>
+  );
+}

@@ -1,24 +1,28 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { KEY as APP_KEY } from './variant';
 
 // Адрес сервера. Задайте EXPO_PUBLIC_API_URL, например: EXPO_PUBLIC_API_URL=https://api.example.kz
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000').replace(/\/$/, '');
+// Веб-версия без этой настройки обращается к тому же серверу, с которого открыта
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'web' && !__DEV__ ? globalThis.location.origin : 'http://localhost:3000')).replace(/\/$/, '');
+export const trackLink = (o) => `${globalThis.TASY_SITE || API_URL}/t/${o.code}`;
 
 let token = null;
-const KEY = 'jt_token';
+const KEY = 'tasy_token_' + APP_KEY;
 
-export async function loadToken() {
-  try { token = Platform.OS === 'web' ? globalThis.localStorage?.getItem(KEY) : await SecureStore.getItemAsync(KEY); }
-  catch { token = null; }
-  return token;
-}
-export async function saveToken(t) {
-  token = t;
+const read = async (k) => { try { return Platform.OS === 'web' ? globalThis.localStorage.getItem(k) : await SecureStore.getItemAsync(k); } catch { return null; } };
+const write = async (k, v) => {
   try {
-    if (Platform.OS === 'web') t ? globalThis.localStorage?.setItem(KEY, t) : globalThis.localStorage?.removeItem(KEY);
-    else t ? await SecureStore.setItemAsync(KEY, t) : await SecureStore.deleteItemAsync(KEY);
+    if (Platform.OS === 'web') v ? globalThis.localStorage.setItem(k, v) : globalThis.localStorage.removeItem(k);
+    else v ? await SecureStore.setItemAsync(k, v) : await SecureStore.deleteItemAsync(k);
   } catch {}
-}
+};
+// Последние отслеживаемые коды хранятся только на этом телефоне
+const CODES = 'tasy_codes';
+export const loadCodes = async () => { try { return JSON.parse(await read(CODES)) || []; } catch { return []; } };
+export const saveCodes = (list) => write(CODES, JSON.stringify(list));
+export const loadToken = async () => (token = await read(KEY));
+export async function saveToken(t) { token = t; await write(KEY, t); }
 
 export async function api(method, path, body) {
   let res;

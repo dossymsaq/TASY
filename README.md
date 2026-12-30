@@ -9,7 +9,7 @@
 ```
 server/   API + дерекқор (Node.js 22, Express, SQLite), сайтты да осы береді
 web/      сайт: басты бет, барлық рөлдің кабинеті, /t/КОД бақылау беті (PWA)
-mobile/   iOS/Android қосымшасы (Expo / React Native)
+mobile/   төрт бөлек iOS/Android қосымшасы бір кодтан: сатушы, бақылау (клиент), курьер, әкімші (Expo / React Native)
 demo/     сілтемемен көрсетуге арналған демо: сайт пен сервер коды браузер ішінде жұмыс істейді (npm install && npm run build)
 ```
 
@@ -52,13 +52,24 @@ npm run admin -- +77011234567 "Атыңыз"
 
 Интернетке шығару: [docs/server-ornatu.md](docs/server-ornatu.md).
 
-Мобильді қосымша:
+Мобильді қосымшалар. Қайсысы екенін `EXPO_PUBLIC_APP` айтады, аттары мен түстері `mobile/apps.json` ішінде:
+
+| Мәні | Қосымша | Кім кіреді |
+|---|---|---|
+| `seller` | TASY Сатушы | сатушы, тіркелуі бар |
+| `client` | TASY Бақылау | сатып алушы; код арқылы бақылауға тіркелудің қажеті жоқ |
+| `courier` | TASY Курьер | курьер, аккаунтын әкімші ашады |
+| `admin` | TASY Әкімші | әкімші мен қолдау: шолу, тапсырыс, CRM, сұрақтар, қызметкерлер |
 
 ```bash
 cd mobile && npm install
-EXPO_PUBLIC_API_URL=http://<компьютердің IP-мекенжайы>:3000 npx expo start   # Expo Go ішінде ашу
-npx eas-cli@latest build -p android                              # Google Play / App Store үшін жинақ
+EXPO_PUBLIC_APP=courier EXPO_PUBLIC_API_URL=http://<компьютердің IP-мекенжайы>:3000 npx expo start   # Expo Go ішінде ашу
+npx eas-cli@latest build -p android --profile courier                                              # Google Play / App Store үшін жинақ
 ```
+
+Дүкенге жинамас бұрын `mobile/eas.json` ішіндегі әр профильдің `env` бөліміне `EXPO_PUBLIC_API_URL` (сервердің https мекенжайы) қосылуы керек.
+
+Қосымшалардың браузерде ашылатын демосы: `cd demo && npm install && npm run build && npm run apps` (`demo/dist-apps/`).
 
 ## Жұмысқа қоспас бұрын не керек
 
