@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const express = require('express');
 const path = require('node:path');
 const cfg = require('./config');
@@ -63,6 +64,14 @@ function once(req, run) {
 
 // ---------- вход ----------
 const HOUR = 3600e3;
+// Без похожих символов (0/O, 1/I), чтобы код можно было продиктовать
+const INVITE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newInviteCode = () => Array.from(crypto.randomBytes(10), (b) => INVITE_ABC[b % 32]).join('');
+const normInvite = (v) => String(v ?? '').toUpperCase().replace(/[\s-]/g, '').slice(0, 20);
+const findInvite = (code) => db.prepare('SELECT * FROM invites WHERE code = ? AND used_by IS NULL AND revoked = 0 AND expires_at > ?').get(code, Date.now())
+  || fail(403, 'Код приглашения не подходит: он неверный, уже использован или истёк');
+
+api.get('/auth/options', (req, res) => res.json({ invite_required: !cfg.OPEN_REGISTRATION }));
 api.post('/auth/register', async (req, res) => {
   const b = req.body || {};
   const phone = normPhone(b.phone);
@@ -72,10 +81,19 @@ api.post('/auth/register', async (req, res) => {
   if (password.length < 8 || password.length > 200) fail(400, 'Пароль: от 8 символов');
   if (limiter.blocked(`reg:${req.ip}`, 20)) fail(429, 'Слишком много регистраций. Попробуйте через час');
   limiter.hit(`reg:${req.ip}`, HOUR);
+  // Сначала приглашение: без него нельзя узнать, чей телефон уже есть в банке
+  const code = normInvite(b.invite);
+  if (!cfg.OPEN_REGISTRATION) findInvite(code);
   const passwordHash = await hashPassword(password);
   const id = tx(() => {
+    const invite = cfg.OPEN_REGISTRATION ? null : findInvite(code); // повторно: код могли занять, пока считался хеш
     if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Этот телефон уже зарегистрирован. Войдите с паролем');
-    return createClient({ firstName, lastName, phone, passwordHash });
+    const userId = createClient({ firstName, lastName, phone, passwordHash });
+    if (invite) {
+      db.prepare('UPDATE invites SET used_by = ? WHERE id = ?').run(userId, invite.id);
+      audit({ user: { id: userId } }, 'Регистрация по приглашению', userId, invite.note);
+    }
+    return userId;
   });
   startSession(res, id);
   res.status(201).json({ ok: true });
@@ -230,8 +248,27 @@ api.get('/admin', admin, (req, res) => {
   const clients = db.prepare(`SELECT u.id, u.first_name, u.last_name, u.phone, u.active, a.balance
     FROM users u JOIN accounts a ON a.user_id = u.id AND a.kind = 'main' AND a.currency = 'KZT' ORDER BY u.id DESC LIMIT 500`).all();
   const held = db.prepare("SELECT currency, SUM(balance) AS total FROM accounts WHERE kind <> 'system' GROUP BY currency ORDER BY currency = 'KZT' DESC, currency").all();
+  const invites = db.prepare('SELECT id, code, note, expires_at FROM invites WHERE used_by IS NULL AND revoked = 0 AND expires_at > ? ORDER BY id DESC').all(Date.now());
   const log = db.prepare(`SELECT l.action, l.detail, l.created_at, u.first_name, u.last_name FROM audit l LEFT JOIN users u ON u.id = l.target_id ORDER BY l.id DESC LIMIT 30`).all();
-  res.json({ clients: clients.map((c) => ({ ...c, active: !!c.active })), held, log, reconcile: reconcile() });
+  res.json({ clients: clients.map((c) => ({ ...c, active: !!c.active })), held, log, reconcile: reconcile(), invites });
+});
+api.post('/admin/invites', admin, (req, res) => {
+  const note = optional(req.body?.note, 'Для кого', 60);
+  const code = newInviteCode();
+  tx(() => {
+    if (db.prepare('SELECT COUNT(*) AS n FROM invites WHERE used_by IS NULL AND revoked = 0 AND expires_at > ?').get(Date.now()).n >= 100) fail(400, 'Слишком много действующих приглашений. Отзовите лишние');
+    db.prepare('INSERT INTO invites (code, note, expires_at) VALUES (?,?,?)').run(code, note, Date.now() + cfg.INVITE_DAYS * 24 * HOUR);
+    audit(req, 'Приглашение создано', null, note);
+  });
+  res.status(201).json({ code });
+});
+api.post('/admin/invites/:id/revoke', admin, (req, res) => {
+  tx(() => {
+    const invite = db.prepare('SELECT * FROM invites WHERE id = ? AND used_by IS NULL AND revoked = 0').get(Number(req.params.id) || 0) || fail(404, 'Приглашение уже использовано или отозвано');
+    db.prepare('UPDATE invites SET revoked = 1 WHERE id = ?').run(invite.id);
+    audit(req, 'Приглашение отозвано', null, invite.note);
+  });
+  res.json({ ok: true });
 });
 api.post('/admin/clients/:id/active', admin, (req, res) => {
   const c = getClient(req.params.id);

@@ -7,6 +7,7 @@ const path = require('node:path');
 
 process.env.BANK_DB_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sandyq-')), 'test.sqlite');
 process.env.BANK_ADMIN_PASSWORD = 'admin-secret';
+process.env.BANK_OPEN_REGISTRATION = '1'; // приглашения проверяет invites.test.js
 const { app, seed } = require('../index');
 const { db } = require('../db');
 const { reconcile } = require('../ledger');

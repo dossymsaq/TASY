@@ -89,14 +89,18 @@ function wireLang(redraw) {
 }
 
 // ---------- вход ----------
-function gate(mode = 'login') {
+let inviteOnly = true;
+const inviteFromLink = () => location.hash.match(/^#\/invite\/([\w-]+)$/)?.[1] || '';
+const codeFmt = (c) => `${c.slice(0, 5)}-${c.slice(5)}`;
+function gate(mode = inviteFromLink() ? 'register' : 'login') {
   const reg = mode === 'register';
   render(app, html`<div class="gate">
     <section class="front"><span class="brand"><img src="/icon.svg" alt="">Sandyq</span>
       <div><h1>${t('Ваши деньги в своём сундуке')}</h1><p>${t('Sandyq — учебный банк. Счета, переводы, обмен и копилки работают по-настоящему, а деньги в нём виртуальные.')}</p></div>
       <div class="band"></div></section>
     <section class="form"><div class="stack">${langSwitch()}<h2>${reg ? t('Открыть счёт') : t('Вход в банк')}</h2>
-      <form>${reg && html`<label>${t('Имя')}<input name="first_name" autocomplete="given-name" required maxlength="50"></label>
+      <form>${reg && inviteOnly && html`<label>${t('Код приглашения')}<input name="invite" required maxlength="20" autocomplete="off" autocapitalize="characters" value="${inviteFromLink()}"><span class="hint">${t('Его выдаёт администратор банка. Код одноразовый')}</span></label>`}
+        ${reg && html`<label>${t('Имя')}<input name="first_name" autocomplete="given-name" required maxlength="50"></label>
         <label>${t('Фамилия')}<input name="last_name" autocomplete="family-name" required maxlength="50"></label>`}
         <label>${t('Телефон')}<input name="phone" type="tel" autocomplete="username" placeholder="+7 701 000 00 00" required></label>
         <label>${t('Пароль')}<input name="password" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="${reg ? 8 : 1}">
@@ -296,7 +300,30 @@ async function admin(alive) {
     <section class="panel"><h2>${t('Клиенты')}</h2><div class="scroll"><table><thead><tr><th>${t('Имя')}</th><th>${t('Телефон')}</th><th class="r">${t('Счёт в тенге')}</th><th></th></tr></thead><tbody>${d.clients.map((c) => html`<tr>
       <td>${c.first_name} ${c.last_name}${!c.active && html`<br><span class="error small">${t('Заблокирован')}</span>`}</td><td class="nowrap">${phoneFmt(c.phone)}</td><td class="r nowrap">${money(c.balance)}</td>
       <td class="r nowrap"><button class="btn tight" data-topup="${c.id}">${t('Пополнить')}</button> <button class="btn tight line" data-active="${c.id}">${c.active ? t('Заблокировать') : t('Разблокировать')}</button></td></tr>`)}</tbody></table></div></section>
-    <section class="panel"><h2>${t('Журнал действий')}</h2>${d.log.length ? html`<ul class="ops">${d.log.map((l) => html`<li><b>${t(l.action)}: ${l.first_name} ${l.last_name}</b><span class="sum">${l.detail}</span><span class="soft">${day(l.created_at)}, ${time(l.created_at)}</span></li>`)}</ul>` : html`<p class="soft">${t('Пополнения и блокировки появятся здесь.')}</p>`}</section></div>`);
+    <section class="panel stack"><div class="head"><h2>${t('Приглашения')}</h2><button class="btn tight" id="invite">${t('Пригласить')}</button></div>
+      ${!inviteOnly && html`<p class="soft">${t('Сейчас регистрация открыта для всех, код не нужен.')}</p>`}
+      ${d.invites.length ? html`<ul class="ops">${d.invites.map((i) => html`<li><b>${i.note || t('Без имени')}</b><span class="sum">${codeFmt(i.code)}</span>
+        <span class="soft">${t('Действует до: {a}', { a: dayMonth(lang, new Date(i.expires_at)) })}</span><span class="actions"><button class="link small" data-share="${i.code}">${t('Ссылка')}</button><button class="link small" data-revoke="${i.id}">${t('Отозвать')}</button></span></li>`)}</ul>` : html`<p class="soft">${t('Действующих приглашений нет.')}</p>`}</section>
+    <section class="panel"><h2>${t('Журнал действий')}</h2>${d.log.length ? html`<ul class="ops">${d.log.map((l) => html`<li><b>${t(l.action)}${l.first_name && `: ${l.first_name} ${l.last_name}`}</b><span class="sum">${l.detail}</span><span class="soft">${day(l.created_at)}, ${time(l.created_at)}</span></li>`)}</ul>` : html`<p class="soft">${t('Пополнения и блокировки появятся здесь.')}</p>`}</section></div>`);
+  const share = (code) => openDialog(html`<form><h2 id="dialog-title">${t('Приглашение готово')}</h2><p>${t('Отправьте эту ссылку человеку лично. По ней можно открыть один счёт.')}</p>
+    <label>${t('Ссылка')}<input name="link" readonly value="${`${location.origin}/#/invite/${codeFmt(code)}`}"></label><p>${t('Код: {a}', { a: codeFmt(code) })}</p>
+    <p class="error" role="alert"></p><div class="actions"><button class="btn" type="submit">${t('Скопировать ссылку')}</button><button class="btn line" type="button" data-close>${t('Закрыть')}</button></div></form>`, () => {
+    const form = $('form', dialog);
+    onSubmit(form, async ({ link }) => {
+      try { await navigator.clipboard.writeText(link); } catch { form.link.select(); throw new Error(t('Скопируйте выделенную ссылку вручную')); }
+      dialog.close(); toast(t('Ссылка скопирована'));
+    });
+  });
+  $('#invite').onclick = () => openDialog(html`<form><h2 id="dialog-title">${t('Новое приглашение')}</h2><label>${t('Для кого')}<input name="note" maxlength="60" placeholder="${t('Необязательно')}"><span class="hint">${t('Видите только вы. Приглашение действует 7 дней')}</span></label>
+    <p class="error" role="alert"></p><div class="actions"><button class="btn" type="submit">${t('Создать приглашение')}</button><button class="btn line" type="button" data-close>${t('Отмена')}</button></div></form>`, () => onSubmit($('form', dialog), async (body) => {
+    const { code } = await api('POST', '/admin/invites', body); dialog.close(); await route(); share(code);
+  }));
+  app.querySelectorAll('[data-share]').forEach((b) => { b.onclick = () => share(b.dataset.share); });
+  app.querySelectorAll('[data-revoke]').forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try { await api('POST', `/admin/invites/${b.dataset.revoke}/revoke`, {}); toast(t('Приглашение отозвано')); await route(); }
+    catch (x) { b.disabled = false; toast(x.message); }
+  }; });
   const find = (id) => d.clients.find((c) => c.id === Number(id));
   app.querySelectorAll('[data-topup]').forEach((b) => { b.onclick = () => {
     const c = find(b.dataset.topup);
@@ -314,5 +341,5 @@ async function admin(alive) {
   }; });
 }
 
-window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); if (me) route().then(() => window.scrollTo(0, 0)); });
-route();
+window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); if (me) route().then(() => window.scrollTo(0, 0)); else if (inviteFromLink()) gate(); });
+api('GET', '/auth/options').then((o) => { inviteOnly = o.invite_required; }).catch(() => {}).then(route);

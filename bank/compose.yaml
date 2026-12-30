@@ -11,6 +11,7 @@ services:
     environment:
       TRUST_PROXY: 1
       BANK_ADMIN_PASSWORD: ${BANK_ADMIN_PASSWORD:?Задайте BANK_ADMIN_PASSWORD в файле .env}
+      BANK_OPEN_REGISTRATION: ${BANK_OPEN_REGISTRATION:-0}
     volumes: [data:/data]
     logging: *logs
 

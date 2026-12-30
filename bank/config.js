@@ -8,6 +8,10 @@ module.exports = {
   // Сколько прокси стоит перед приложением (nginx = 1): нужно, чтобы видеть настоящий IP
   TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
 
+  // По умолчанию счёт открывают только по приглашению администратора
+  OPEN_REGISTRATION: process.env.BANK_OPEN_REGISTRATION === '1',
+  INVITE_DAYS: 7,
+
   SESSION_HOURS: 12,
   WELCOME_BONUS: 100_000_00, // тиын
   DAILY_LIMIT: 1_000_000_00, // тиын, переводы людям и платежи за 24 часа
