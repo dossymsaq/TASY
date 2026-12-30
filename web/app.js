@@ -173,7 +173,7 @@ VIEWS.seller = {
   new: async () => {
     const c = S.cfg;
     return `<div class="card" style="max-width:760px">
-      <p class="muted small">Қала ішінде жеткізу — <b>${money(c.price_seller)}</b>. Салмағы ${c.max_weight_kg} кг-ға дейін, тек ${c.city} ішінде.</p>
+      <p class="muted small">Қала ішінде жеткізу — <b>${money(c.price_seller)}</b>. Салмағы ${c.max_weight_kg} кг-ға дейін, тек ${c.city} ішінде.<br>Сатып алушы да ${money(c.price_buyer)} төлейді.</p>
       <form data-form="createOrder" class="fields">
         <div><label>Сатып алушының аты</label><input name="buyer_name" required></div>
         <div><label>Сатып алушының телефоны</label><input name="buyer_phone" type="tel" placeholder="+7 7XX XXX XX XX" required></div>

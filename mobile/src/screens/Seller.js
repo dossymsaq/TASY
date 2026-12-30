@@ -29,7 +29,7 @@ export function NewOrder() {
   return (
     <Scroll>
       <Card style={{ gap: 12 }}>
-        <T muted size={14}>Қала ішінде жеткізу — {money(cfg.price_seller)}. Салмағы {cfg.max_weight_kg} кг-ға дейін, тек {cfg.city} ішінде.</T>
+        <T muted size={14}>Қала ішінде жеткізу — {money(cfg.price_seller)}. Салмағы {cfg.max_weight_kg} кг-ға дейін, тек {cfg.city} ішінде.{'\n'}Сатып алушы да {money(cfg.price_buyer)} төлейді.</T>
         <Input label="Сатып алушының аты" value={f.buyer_name} onChangeText={set('buyer_name')} />
         <Input label="Сатып алушының телефоны" value={f.buyer_phone} onChangeText={set('buyer_phone')} keyboardType="phone-pad" placeholder="+7 7XX XXX XX XX" />
         <Input label="Жеткізу мекенжайы" value={f.address} onChangeText={set('address')} placeholder="Көше, үй, кіреберіс, пәтер" />
