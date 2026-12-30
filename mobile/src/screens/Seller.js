@@ -6,11 +6,9 @@ import { useNav } from '../nav';
 import { Button, Card, Chips, Err, H, Input, Stat, T, s } from '../ui';
 
 const trackLink = (o) => `${API_URL}/t/${o.code}`;
-export async function shareOrder(o, user, cfg) {
-  const text = `Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}. Төлеу және бақылау: ${trackLink(o)}`;
-  await Share.share({ message: text });
-}
-const whatsapp = (o, user, cfg) => Linking.openURL(`https://wa.me/${o.buyer_phone}?text=${encodeURIComponent(`Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}. Төлеу және бақылау: ${trackLink(o)}`)}`);
+const shareText = (o, user, cfg) => `Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}${cfg.online_pay ? '. Төлеу және бақылау' : ', курьерге қолма-қол төлейсіз. Бақылау'}: ${trackLink(o)}`;
+export const shareOrder = (o, user, cfg) => Share.share({ message: shareText(o, user, cfg) });
+const whatsapp = (o, user, cfg) => Linking.openURL(`https://wa.me/${o.buyer_phone}?text=${encodeURIComponent(shareText(o, user, cfg))}`);
 
 export function NewOrder() {
   const { cfg, user, push } = useNav();
@@ -29,7 +27,7 @@ export function NewOrder() {
   return (
     <Scroll>
       <Card style={{ gap: 12 }}>
-        <T muted size={14}>Қала ішінде жеткізу — {money(cfg.price_seller)}. Салмағы {cfg.max_weight_kg} кг-ға дейін, тек {cfg.city} ішінде.{'\n'}Сатып алушы да {money(cfg.price_buyer)} төлейді.</T>
+        <T muted size={14}>Қала ішінде жеткізу — {money(cfg.price_seller)}{cfg.online_pay ? '' : ', курьерге қолма-қол төлейсіз'}. Салмағы {cfg.max_weight_kg} кг-ға дейін, тек {cfg.city} ішінде.{'\n'}Сатып алушы да {money(cfg.price_buyer)} төлейді.</T>
         <Input label="Сатып алушының аты" value={f.buyer_name} onChangeText={set('buyer_name')} />
         <Input label="Сатып алушының телефоны" value={f.buyer_phone} onChangeText={set('buyer_phone')} keyboardType="phone-pad" placeholder="+7 7XX XXX XX XX" />
         <Input label="Жеткізу мекенжайы" value={f.address} onChangeText={set('address')} placeholder="Көше, үй, кіреберіс, пәтер" />
@@ -52,7 +50,9 @@ export function Shared({ order }) {
     <Scroll>
       <Card style={{ gap: 10 }}>
         <H>Сілтемені сатып алушыға жіберіңіз</H>
-        <T muted>Сатып алушы осы сілтеме арқылы жеткізу ақысын ({money(cfg.price_buyer)}) төлейді, тапсырыс күйі мен алу кодын көреді.</T>
+        <T muted>{cfg.online_pay
+          ? `Сатып алушы осы сілтеме арқылы жеткізу ақысын (${money(cfg.price_buyer)}) төлейді, тапсырыс күйі мен алу кодын көреді.`
+          : `Сатып алушы осы сілтемеден тапсырыс күйі мен алу кодын көреді. Жеткізу ақысын (${money(cfg.price_buyer)}) курьерге қолма-қол төлейді.`}</T>
         <T selectable bold>{trackLink(order)}</T>
         <Button title="WhatsApp" onPress={() => whatsapp(order, user, cfg)} />
         <Button kind="ghost" title="Бөлісу…" onPress={() => shareOrder(order, user, cfg)} />
@@ -78,10 +78,10 @@ export function SellerOrders() {
       {data && !data.orders.length ? <Empty>Әзірге тапсырыс жоқ</Empty> : null}
       {data?.orders.map((o) => (
         <OrderCard key={o.id} o={o}>
-          {!o.seller_paid && o.status === 'new' ? <Button small title={`${money(cfg.price_seller)} төлеу`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
+          {cfg.online_pay && !o.seller_paid && o.status === 'new' ? <Button small title={`${money(cfg.price_seller)} төлеу`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
           {o.status !== 'cancelled' ? <Button small kind="ghost" title="Сатып алушыға сілтеме" onPress={() => shareOrder(o, user, cfg)} /> : null}
           {['new', 'ready'].includes(o.status) ? <Button small kind="ghost" title="Бас тарту" onPress={act(async () => {
-            if (await confirm('Тапсырыстан бас тартасыз ба?', 'Төлем қайтарылады')) await api('POST', `/seller/orders/${o.id}/cancel`);
+            if (await confirm('Тапсырыстан бас тартасыз ба?', o.seller_paid ? 'Төлем қайтарылады' : '')) await api('POST', `/seller/orders/${o.id}/cancel`);
           })} /> : null}
         </OrderCard>
       ))}

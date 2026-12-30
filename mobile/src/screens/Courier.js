@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, Switch, View } from 'react-native';
 import { api, money } from '../api';
-import { Empty, OrderCard, Scroll, alertError, useLoad } from '../common';
+import { Empty, OrderCard, Scroll, alertError, confirm, useLoad } from '../common';
 import { useNav } from '../nav';
 import { Button, Card, Err, H, Input, Stat, T, s, useTheme } from '../ui';
 
@@ -19,9 +19,13 @@ export function Available() {
 }
 
 export function Mine() {
-  const { push } = useNav();
+  const { push, cfg } = useNav();
   const { data, error, refreshing, load } = useCourier();
-  const pickup = (o) => async () => { try { await api('POST', `/courier/orders/${o.id}/pickup`); load(); } catch (e) { alertError(e); } };
+  const pickup = (o) => async () => {
+    const cash = !o.seller_paid;
+    if (cash && !(await confirm(`Сатушыдан ${money(cfg.price_seller)} қолма-қол алдыңыз ба?`, ''))) return;
+    try { await api('POST', `/courier/orders/${o.id}/pickup`, { cash_received: cash }); load(); } catch (e) { alertError(e); }
+  };
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
       {data && !data.mine.length ? <Empty>Орындалып жатқан жеткізу жоқ</Empty> : null}

@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tasy-'));
 process.env.DEMO = '1';
+process.env.PAYMENT_MODE = 'mock';
 process.env.DB_FILE = path.join(tmp, 'test.sqlite');
 const app = require('../index');
 

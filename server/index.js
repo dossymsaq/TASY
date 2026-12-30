@@ -72,6 +72,7 @@ async function pay(order, payer, method, actorId) {
   const amount = payer === 'seller' ? cfg.PRICE_SELLER : cfg.PRICE_BUYER;
   let ref = null;
   if (method === 'online') {
+    if (!payments.ONLINE) fail(400, 'Онлайн төлем әзірге жоқ. Курьерге қолма-қол төлеңіз.');
     const r = await payments.charge({ orderCode: order.code, payer, amount });
     if (!r.ok) fail(402, 'Төлем өтпеді');
     ref = r.provider_ref;
@@ -89,10 +90,11 @@ async function pay(order, payer, method, actorId) {
 async function cancelOrder(order, reason, actorId) {
   if (['delivered', 'cancelled'].includes(order.status)) fail(400, 'Бұл тапсырыстан бас тартуға болмайды');
   const paid = db.prepare("SELECT * FROM payments WHERE order_id = ? AND status = 'paid'").all(order.id);
+  const cash = paid.filter((p) => p.method === 'cash').reduce((sum, p) => sum + p.amount, 0);
   for (const p of paid) if (p.method === 'online') await payments.refund(p);
   tx(() => {
     db.prepare("UPDATE payments SET status = 'refunded' WHERE order_id = ? AND status = 'paid'").run(order.id);
-    setStatus(order, 'cancelled', (reason || 'Тапсырыстан бас тартылды') + (paid.length ? ', төлем қайтарылды' : ''), actorId);
+    setStatus(order, 'cancelled', (reason || 'Тапсырыстан бас тартылды') + (paid.some((p) => p.method === 'online') ? ', төлем қайтарылды' : '') + (cash ? `, қолма-қол алынған ${cash} ₸ қайтарылуы керек` : ''), actorId);
   });
 }
 
@@ -121,7 +123,7 @@ api.use(crm.router);
 api.get('/config', (req, res) => res.json({
   city: cfg.CITY, price_seller: cfg.PRICE_SELLER, price_buyer: cfg.PRICE_BUYER,
   price_total: cfg.PRICE_SELLER + cfg.PRICE_BUYER, max_weight_kg: cfg.MAX_WEIGHT_KG,
-  districts: cfg.DISTRICTS, statuses: cfg.STATUSES, payment_mode: payments.MODE, demo: cfg.DEMO,
+  districts: cfg.DISTRICTS, statuses: cfg.STATUSES, payment_mode: payments.MODE, online_pay: payments.ONLINE, demo: cfg.DEMO,
 }));
 
 api.post('/auth/register', (req, res) => {
@@ -188,7 +190,7 @@ api.get('/track/:code', (req, res) => {
   const o = fullOrder(byCode(req.params.code), { hideConfirm: false });
   // Покупатель видит код подтверждения — его он называет курьеру при получении
   delete o.seller.phone;
-  res.json({ order: o, price_buyer: cfg.PRICE_BUYER });
+  res.json({ order: o, price_buyer: cfg.PRICE_BUYER, online_pay: payments.ONLINE });
 });
 api.post('/track/:code/pay', async (req, res) => {
   const o = byCode(req.params.code);
@@ -228,9 +230,11 @@ api.post('/seller/orders', auth('seller'), async (req, res) => {
     const r = db.prepare(`INSERT INTO orders (code,seller_id,pickup_address,buyer_name,buyer_phone,address,district,item_desc,weight_kg,comment,confirm_code)
       VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(code, req.user.id, data.pickup, data.buyer_name, data.buyer_phone, data.address, b.district, data.item, weight, data.comment, confirm);
     logEvent(r.lastInsertRowid, 'new', 'Тапсырыс жасалды', req.user.id);
+    // Без онлайн-оплаты продавец платит курьеру при заборе, поэтому заказ сразу доступен курьерам
+    if (!payments.ONLINE) db.prepare("UPDATE orders SET status = 'ready' WHERE id = ?").run(r.lastInsertRowid);
     return r.lastInsertRowid;
   });
-  if (b.pay_now) await pay(getOrder(id), 'seller', 'online', req.user.id);
+  if (b.pay_now && payments.ONLINE) await pay(getOrder(id), 'seller', 'online', req.user.id);
   res.status(201).json({ order: fullOrder(getOrder(id)) });
 });
 function ownOrder(req) {
@@ -275,8 +279,12 @@ api.post('/courier/orders/:id/take', auth('courier'), (req, res) => {
   logEvent(Number(req.params.id), 'assigned', `Курьер: ${req.user.name}`, req.user.id);
   res.json({ ok: true });
 });
-api.post('/courier/orders/:id/pickup', auth('courier'), (req, res) => {
+api.post('/courier/orders/:id/pickup', auth('courier'), async (req, res) => {
   const o = courierOrder(req, ['assigned']);
+  if (!o.seller_paid) {
+    if (!req.body?.cash_received) fail(400, `Сатушы төлемеген — ${cfg.PRICE_SELLER} ₸ қолма-қол алыңыз`);
+    await pay(o, 'seller', 'cash', req.user.id);
+  }
   setStatus(o, 'picked_up', 'Курьер сәлемдемені сатушыдан алды', req.user.id);
   res.json({ ok: true });
 });
@@ -319,7 +327,7 @@ api.get('/admin/orders', auth('admin', 'support'), (req, res) => {
 });
 api.post('/admin/orders/:id/assign', auth('admin'), (req, res) => {
   const o = getOrder(req.params.id);
-  if (!['ready', 'assigned'].includes(o.status)) fail(400, 'Курьерді тек төленген тапсырысқа тағайындауға болады');
+  if (!['ready', 'assigned'].includes(o.status)) fail(400, 'Бұл тапсырысқа курьер тағайындауға болмайды');
   const c = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'courier' AND active = 1").get(req.body?.courier_id);
   if (!c) fail(400, 'Курьер табылмады');
   setStatus(o, 'assigned', `Курьер тағайындалды: ${c.name}`, req.user.id, { courier_id: c.id });

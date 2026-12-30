@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 process.env.DEMO = '1';
+process.env.PAYMENT_MODE = 'mock';
 process.env.DB_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tasy-crm-')), 'test.sqlite');
 const app = require('../index');
 const { db } = require('../db');

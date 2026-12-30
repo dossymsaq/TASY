@@ -23,7 +23,7 @@ const root = document.getElementById('root');
 
 async function load() {
   try {
-    const { order: o, price_buyer } = await api('GET', '/track/' + encodeURIComponent(code));
+    const { order: o, price_buyer, online_pay } = await api('GET', '/track/' + encodeURIComponent(code));
     const shop = o.seller.shop_name || o.seller.name;
     const active = !['delivered', 'cancelled'].includes(o.status);
     root.innerHTML = `
@@ -40,8 +40,8 @@ async function load() {
           <div class="card"><span class="paid">✓ Жеткізу ақысы төленді</span> — ${money(price_buyer)}</div>` : `
           <div class="card stack">
             <h3 style="margin:0">Жеткізу ақысы: ${money(price_buyer)}</h3>
-            <p class="muted small" style="margin:0">Қазір онлайн немесе сәлемдемені алғанда курьерге қолма-қол төлей аласыз.</p>
-            <button class="btn sun block" id="pay">${money(price_buyer)} төлеу</button>
+            <p class="muted small" style="margin:0">${online_pay ? 'Қазір онлайн немесе сәлемдемені алғанда курьерге қолма-қол төлей аласыз.' : 'Сәлемдемені алғанда курьерге қолма-қол төлейсіз.'}</p>
+            ${online_pay ? `<button class="btn sun block" id="pay">${money(price_buyer)} төлеу</button>` : ''}
           </div>`}
 
         ${active ? `

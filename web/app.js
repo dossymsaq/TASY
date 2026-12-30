@@ -17,7 +17,7 @@ const TABS = {
 
 // ---------- helpers ----------
 const formData = (f) => Object.fromEntries(new FormData(f));
-const shareText = (o) => `Сәлеметсіз бе! «${S.user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(S.cfg.price_buyer)}. Төлеу және бақылау: ${location.origin}/t/${o.code}`;
+const shareText = (o) => `Сәлеметсіз бе! «${S.user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(S.cfg.price_buyer)}${S.cfg.online_pay ? '. Төлеу және бақылау' : ', курьерге қолма-қол төлейсіз. Бақылау'}: ${location.origin}/t/${o.code}`;
 function openDialog(html) { $dlgBody.innerHTML = html; if (!$dlg.open) $dlg.showModal(); }
 $dlg.addEventListener('click', (e) => { if (e.target === $dlg || e.target.closest('[data-close]')) $dlg.close(); });
 
@@ -173,7 +173,7 @@ VIEWS.seller = {
   new: async () => {
     const c = S.cfg;
     return `<div class="card" style="max-width:760px">
-      <p class="muted small">Қала ішінде жеткізу — <b>${money(c.price_seller)}</b>. Салмағы ${c.max_weight_kg} кг-ға дейін, тек ${c.city} ішінде.<br>Сатып алушы да ${money(c.price_buyer)} төлейді.</p>
+      <p class="muted small">Қала ішінде жеткізу — <b>${money(c.price_seller)}</b>${c.online_pay ? '' : ', курьерге қолма-қол төлейсіз'}. Салмағы ${c.max_weight_kg} кг-ға дейін, тек ${c.city} ішінде.<br>Сатып алушы да ${money(c.price_buyer)} төлейді.</p>
       <form data-form="createOrder" class="fields">
         <div><label>Сатып алушының аты</label><input name="buyer_name" required></div>
         <div><label>Сатып алушының телефоны</label><input name="buyer_phone" type="tel" placeholder="+7 7XX XXX XX XX" required></div>
@@ -196,27 +196,27 @@ VIEWS.seller = {
       <div class="card stat"><div class="v">${money(st.spent)}</div><div class="l">жеткізуге төленді</div></div>
     </div>
     ${list(orders, (o) => orderCard(o, [
-      !o.seller_paid && o.status === 'new' ? `<button class="btn sun sm" data-act="sellerPay" data-id="${o.id}">${money(S.cfg.price_seller)} төлеу</button>` : '',
+      S.cfg.online_pay && !o.seller_paid && o.status === 'new' ? `<button class="btn sun sm" data-act="sellerPay" data-id="${o.id}">${money(S.cfg.price_seller)} төлеу</button>` : '',
       o.status !== 'cancelled' ? `<button class="btn ghost sm" data-act="share" data-code="${o.code}">Сатып алушыға сілтеме</button>` : '',
-      ['new', 'ready'].includes(o.status) ? `<button class="btn ghost sm" data-act="sellerCancel" data-id="${o.id}">Бас тарту</button>` : '',
+      ['new', 'ready'].includes(o.status) ? `<button class="btn ghost sm" data-act="sellerCancel" data-id="${o.id}" data-paid="${o.seller_paid ? 1 : 0}">Бас тарту</button>` : '',
     ].join('')), 'Әзірге тапсырыс жоқ. Алғашқысын «Жаңа тапсырыс» бөлімінде жасаңыз')}`;
   },
 };
 VIEWS.seller.support = VIEWS.common.support;
 forms.createOrder = async (f) => {
   const { order } = await api('POST', '/seller/orders', { ...f, pay_now: true });
-  toast('Тапсырыс жасалды және төленді');
+  toast(S.cfg.online_pay ? 'Тапсырыс жасалды және төленді' : 'Тапсырыс жасалды');
   await go('orders');
   showShare(order);
 };
 actions.sellerPay = async (d) => { await api('POST', `/seller/orders/${d.id}/pay`); toast('Төленді'); reload(); };
-actions.sellerCancel = async (d) => { if (!confirm('Тапсырыстан бас тартасыз ба? Төлем қайтарылады.')) return; await api('POST', `/seller/orders/${d.id}/cancel`); reload(); };
+actions.sellerCancel = async (d) => { if (!confirm('Тапсырыстан бас тартасыз ба?' + (d.paid === '1' ? ' Төлем қайтарылады.' : ''))) return; await api('POST', `/seller/orders/${d.id}/cancel`); reload(); };
 actions.share = async (d) => { const { orders } = await api('GET', '/seller/orders'); showShare(orders.find((o) => o.code === d.code)); };
 function showShare(o) {
   const link = `${location.origin}/t/${o.code}`;
   const text = shareText(o);
   openDialog(`<div class="row between"><h3 style="margin:0">Сілтемені сатып алушыға жіберіңіз</h3><button class="btn ghost sm" data-close>✕</button></div>
-    <p class="muted small">Сатып алушы осы сілтеме арқылы жеткізу ақысын (${money(S.cfg.price_buyer)}) төлейді, тапсырыс күйі мен алу кодын көреді.</p>
+    <p class="muted small">${S.cfg.online_pay ? `Сатып алушы осы сілтеме арқылы жеткізу ақысын (${money(S.cfg.price_buyer)}) төлейді, тапсырыс күйі мен алу кодын көреді.` : `Сатып алушы осы сілтемеден тапсырыс күйі мен алу кодын көреді. Жеткізу ақысын (${money(S.cfg.price_buyer)}) курьерге қолма-қол төлейді.`}</p>
     <input value="${esc(link)}" readonly onclick="this.select()">
     <div class="row" style="margin-top:12px">
       <a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(o.buyer_phone)}?text=${encodeURIComponent(text)}">WhatsApp</a>
@@ -232,7 +232,7 @@ VIEWS.client = {
     const { orders } = await api('GET', '/client/orders');
     return list(orders, (o) => orderCard(o, `
       ${!['delivered', 'cancelled'].includes(o.status) ? `<span class="badge">Алу коды: <b>${esc(o.confirm_code)}</b></span>` : ''}
-      ${!o.buyer_paid && o.status !== 'cancelled' ? `<a class="btn sun sm" href="/t/${esc(o.code)}">${money(S.cfg.price_buyer)} төлеу</a>` : ''}`),
+      ${S.cfg.online_pay && !o.buyer_paid && o.status !== 'cancelled' ? `<a class="btn sun sm" href="/t/${esc(o.code)}">${money(S.cfg.price_buyer)} төлеу</a>` : ''}`),
     'Нөміріңізге әзірге сәлемдеме жоқ');
   },
   support: VIEWS.common.support,
@@ -249,7 +249,7 @@ VIEWS.courier = {
   mine: async () => {
     const { mine } = await courierLoad();
     return list(mine, (o) => orderCard(o, `
-      ${o.status === 'assigned' ? `<a class="btn ghost sm" href="tel:+${esc(o.seller_phone)}">Сатушыға қоңырау шалу</a><button class="btn sm" data-act="pickup" data-id="${o.id}">Сатушыдан алдым</button>` : ''}
+      ${o.status === 'assigned' ? `<a class="btn ghost sm" href="tel:+${esc(o.seller_phone)}">Сатушыға қоңырау шалу</a><button class="btn sm" data-act="pickup" data-id="${o.id}" data-paid="${o.seller_paid ? 1 : 0}">Сатушыдан алдым</button>` : ''}
       ${o.status === 'picked_up' ? `<button class="btn sun sm" data-act="deliverDlg" data-id="${o.id}" data-paid="${o.buyer_paid ? 1 : 0}">Тапсыру</button>` : ''}
       <a class="btn ghost sm" target="_blank" rel="noopener" href="https://2gis.kz/astana/search/${encodeURIComponent(o.address)}">2ГИС бағыты</a>`), 'Орындалып жатқан жеткізу жоқ');
   },
@@ -260,7 +260,11 @@ VIEWS.courier = {
   support: VIEWS.common.support,
 };
 actions.take = async (d) => { await api('POST', `/courier/orders/${d.id}/take`); toast('Тапсырыс сізде'); go('mine'); };
-actions.pickup = async (d) => { await api('POST', `/courier/orders/${d.id}/pickup`); reload(); };
+actions.pickup = async (d) => {
+  const cash = d.paid !== '1';
+  if (cash && !confirm(`Сатушыдан ${money(S.cfg.price_seller)} қолма-қол алдыңыз ба?`)) return;
+  await api('POST', `/courier/orders/${d.id}/pickup`, { cash_received: cash }); reload();
+};
 actions.deliverDlg = (d) => openDialog(`<div class="row between"><h3 style="margin:0">Сәлемдемені тапсыру</h3><button class="btn ghost sm" data-close>✕</button></div>
   <form data-form="deliver" data-id="${d.id}" class="stack">
     <div><label>Сатып алушының алу коды</label><input name="confirm_code" inputmode="numeric" maxlength="4" required autofocus></div>

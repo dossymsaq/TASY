@@ -13,7 +13,7 @@ export function ClientOrders() {
       {data && !data.orders.length ? <Empty>Нөміріңізге әзірге сәлемдеме жоқ. Сатушы жеткізуді рәсімдегенде, ол осы жерде көрінеді.</Empty> : null}
       {data?.orders.map((o) => (
         <OrderCard key={o.id} o={o} showConfirm>
-          {!o.buyer_paid && o.status !== 'cancelled' ? <Button small title={`Жеткізуге ${money(cfg.price_buyer)} төлеу`} onPress={pay(o)} /> : null}
+          {cfg.online_pay && !o.buyer_paid && o.status !== 'cancelled' ? <Button small title={`Жеткізуге ${money(cfg.price_buyer)} төлеу`} onPress={pay(o)} /> : null}
         </OrderCard>
       ))}
     </Scroll>
