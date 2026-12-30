@@ -11,14 +11,14 @@ const TABS = {
   seller: [['new', 'Новый заказ'], ['orders', 'Мои заказы'], ['support', 'Поддержка'], ['profile', 'Профиль']],
   client: [['orders', 'Мои посылки'], ['support', 'Поддержка'], ['profile', 'Профиль']],
   courier: [['available', 'Доступные'], ['mine', 'Мои доставки'], ['done', 'История'], ['support', 'Поддержка'], ['profile', 'Профиль']],
-  admin: [['dash', 'Обзор'], ['orders', 'Заказы'], ['couriers', 'Курьеры'], ['users', 'Пользователи'], ['tickets', 'Обращения'], ['profile', 'Профиль']],
-  support: [['tickets', 'Обращения'], ['orders', 'Поиск заказа'], ['profile', 'Профиль']],
+  admin: [['dash', 'Обзор'], ['crm', 'CRM'], ['orders', 'Заказы'], ['couriers', 'Курьеры'], ['users', 'Пользователи'], ['tickets', 'Обращения'], ['profile', 'Профиль']],
+  support: [['tickets', 'Обращения'], ['crm', 'CRM'], ['orders', 'Поиск заказа'], ['profile', 'Профиль']],
 };
 
 // ---------- helpers ----------
 const formData = (f) => Object.fromEntries(new FormData(f));
 const shareText = (o) => `Здравствуйте! Ваш заказ из «${S.user.shop_name}» будет доставлен курьером Жеткіз 750. Оплата доставки ${money(S.cfg.price_buyer)} и отслеживание: ${location.origin}/t/${o.code}`;
-function openDialog(html) { $dlgBody.innerHTML = html; $dlg.showModal(); }
+function openDialog(html) { $dlgBody.innerHTML = html; if (!$dlg.open) $dlg.showModal(); }
 $dlg.addEventListener('click', (e) => { if (e.target === $dlg || e.target.closest('[data-close]')) $dlg.close(); });
 
 function orderCard(o, extra = '') {
@@ -62,6 +62,7 @@ document.addEventListener('submit', async (e) => {
 
 // ---------- auth ----------
 function authView(mode = location.hash === '#register-seller' ? 'seller' : 'login') {
+  document.body.classList.remove('staff', 'dark', 'menu');
   $tabs.innerHTML = '';
   document.getElementById('who').textContent = '';
   const tab = (m, t) => `<button class="${mode === m ? 'on' : ''}" data-act="authMode" data-m="${m}">${t}</button>`;
@@ -94,7 +95,9 @@ forms.register = async (f) => { const r = await api('POST', '/auth/register', f)
 actions.logout = async () => { try { await api('POST', '/auth/logout'); } catch {} store.token = null; S.user = null; authView('login'); };
 
 // ---------- layout ----------
+const isStaff = () => ['admin', 'support'].includes(S.user?.role);
 function renderTabs() {
+  if (isStaff()) return staffShell();
   $tabs.innerHTML = TABS[S.user.role].map(([k, t]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${t}</button>`).join('');
   document.getElementById('who').textContent = `${S.user.name} · ${ROLE_NAMES[S.user.role]}`;
 }
@@ -103,7 +106,7 @@ async function go(tab) {
   S.tab = tab; renderTabs();
   const view = VIEWS[S.user.role][tab] || VIEWS.common[tab];
   $view.innerHTML = '<p class="muted">Загрузка…</p>';
-  try { $view.innerHTML = await view(); }
+  try { const html = await view(); $view.innerHTML = (isStaff() && tab !== 'crm' ? staffTitle(tab) : '') + html; }
   catch (e) { if (e.status === 401) { store.token = null; return authView('login'); } $view.innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
 }
 const reload = () => go(S.tab);
@@ -362,5 +365,5 @@ async function start() {
   try { S.user = (await api('GET', '/me')).user; }
   catch { store.token = null; return authView(); }
   go(TABS[S.user.role][0][0]);
+  if (isStaff()) staffCounts();
 }
-start();

@@ -108,3 +108,17 @@ dialog .card { border: 0; box-shadow: none; }
 section { padding: 28px 0; }
 footer { padding: 32px 0; color: var(--muted); font-size: 14px; }
 .big-code { font-size: 44px; font-weight: 800; letter-spacing: 8px; text-align: center; font-family: ui-monospace, Menlo, monospace; }
+
+/* CRM */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: start; }
+.board .col { background: var(--line); border-radius: var(--radius); padding: 10px; min-height: 160px; }
+.board .col.over { outline: 2px solid var(--brand); outline-offset: -2px; }
+.board .col h3 { font-size: 15px; margin: 2px 4px 10px; display: flex; justify-content: space-between; }
+.lead { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.lead:hover, .lead:focus-visible { border-color: var(--brand); outline: none; }
+.lead b { font-size: 15px; }
+.late { color: var(--bad); font-weight: 600; }
+.task { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.task:last-child { border-bottom: 0; }
+.link { border: 0; background: none; padding: 0; font: inherit; color: var(--brand-d); cursor: pointer; text-align: left; }
+.crm-card h4 { margin: 20px 0 8px; }

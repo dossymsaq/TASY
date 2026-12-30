@@ -9,8 +9,11 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/staff.css">
 </head>
 <body>
+<aside id="rail" aria-label="Разделы"></aside><div id="railShade" data-act="menu"></div>
+<header id="staffTop"></header>
 <header class="top"><div class="wrap">
   <a class="logo" href="/">Жеткіз <b>750</b></a>
   <span class="spacer"></span>
@@ -23,6 +26,9 @@
 <dialog id="dlg"><div class="card" id="dlgBody"></div></dialog>
 <script src="/common.js"></script>
 <script src="/app.js"></script>
+<script src="/staff.js"></script>
+<script src="/crm.js"></script>
+<script>start();</script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
 </body>
 </html>

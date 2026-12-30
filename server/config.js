@@ -15,4 +15,9 @@ module.exports = {
     delivered: 'Доставлен',
     cancelled: 'Отменён',
   },
+  // CRM
+  UTC_OFFSET_HOURS: 5, // Астана
+  CRM_SLEEP_DAYS: 14,  // активный клиент без заказов столько дней считается «спящим»
+  CRM_STAGES: { new: 'Новый', talks: 'Переговоры', connected: 'Подключён', active: 'Активен', lost: 'Отказ' },
+  CRM_SOURCES: { whatsapp: 'WhatsApp', instagram: 'Instagram', tiktok: 'TikTok', site: 'Заявка с сайта', call: 'Звонок', signup: 'Сам зарегистрировался', other: 'Другое' },
 };

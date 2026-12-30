@@ -57,6 +57,22 @@
     </div>
   </section>
 
+  <section id="lead" style="scroll-margin-top:60px">
+    <div class="card">
+      <h2>Хотите подключить магазин?</h2>
+      <p class="muted">Оставьте номер, мы свяжемся с вами и поможем оформить первую доставку.</p>
+      <form id="leadForm" class="fields">
+        <div><label for="leadName">Ваше имя</label><input id="leadName" name="name" maxlength="100" autocomplete="name" required></div>
+        <div><label for="leadPhone">Телефон</label><input id="leadPhone" name="phone" type="tel" placeholder="+7 7XX XXX XX XX" autocomplete="tel" required></div>
+        <div><label for="leadShop">Магазин или Instagram</label><input id="leadShop" name="shop_name" maxlength="100"></div>
+        <div><label for="leadComment">Что доставляете?</label><input id="leadComment" name="comment" maxlength="1000"></div>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <div class="full err" role="alert"></div>
+        <div><button class="btn sun">Оставить заявку</button></div>
+      </form>
+    </div>
+  </section>
+
   <section id="track">
     <div class="card">
       <h2>Отследить посылку</h2>
@@ -68,6 +84,20 @@
   </section>
 </main>
 <footer><div class="wrap">© Жеткіз 750 · Астана · Курьерская доставка до 2 кг</div></footer>
+<script src="/common.js"></script>
+<script>
+  document.getElementById('leadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('button');
+    err.textContent = ''; btn.disabled = true;
+    try {
+      // Ссылка в профиле соцсети: /?utm_source=instagram#lead
+      const source = new URLSearchParams(location.search).get('utm_source') || undefined;
+      await J.api('POST', '/leads', { ...Object.fromEntries(new FormData(f)), source });
+      f.outerHTML = '<p class="paid" role="status">Заявка принята. Мы скоро с вами свяжемся.</p>';
+    } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
+  });
+</script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
 </body>
 </html>

@@ -78,6 +78,7 @@ async function pay(order, payer, method, actorId) {
     db.prepare('INSERT INTO payments (order_id,payer,amount,method,status,provider_ref) VALUES (?,?,?,?,?,?)').run(order.id, payer, amount, method, 'paid', ref);
     db.prepare(`UPDATE orders SET ${field} = 1, updated_at = datetime('now') WHERE id = ?`).run(order.id);
     const who = payer === 'seller' ? 'Продавец' : 'Покупатель';
+    if (payer === 'seller') crm.sellerPaid(order.seller_id);
     if (payer === 'seller' && order.status === 'new') setStatus(order, 'ready', `${who} оплатил ${amount} ₸`, actorId);
     else logEvent(order.id, order.status, `${who} оплатил ${amount} ₸${method === 'cash' ? ' (наличными курьеру)' : ''}`, actorId);
   });
@@ -111,7 +112,9 @@ function newSession(userId) {
   return token;
 }
 
+const crm = require('./crm')({ auth, fail, str, normPhone });
 const api = express.Router();
+api.use(crm.router);
 
 api.get('/config', (req, res) => res.json({
   city: cfg.CITY, price_seller: cfg.PRICE_SELLER, price_buyer: cfg.PRICE_BUYER,
@@ -131,6 +134,7 @@ api.post('/auth/register', (req, res) => {
   const r = db.prepare('INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)')
     .run(role, name, phone, shop, pickup, hashPassword(String(b.password)));
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(r.lastInsertRowid);
+  if (role === 'seller') tx(() => crm.linkSeller(user));
   res.status(201).json({ token: newSession(user.id), user: publicUser(user) });
 });
 
@@ -331,7 +335,9 @@ api.post('/admin/users', auth('admin'), (req, res) => {
   if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Телефон уже зарегистрирован');
   const r = db.prepare('INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)')
     .run(b.role, str(b.name, 'Имя', 100), phone, b.shop_name || null, b.pickup_address || null, hashPassword(String(b.password)));
-  res.status(201).json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(r.lastInsertRowid)) });
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(r.lastInsertRowid);
+  if (user.role === 'seller') tx(() => crm.linkSeller(user));
+  res.status(201).json({ user: publicUser(user) });
 });
 api.patch('/admin/users/:id', auth('admin'), (req, res) => {
   const u = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
