@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jetkiz-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tasy-'));
 process.env.DB_FILE = path.join(tmp, 'test.sqlite');
 const app = require('../index');
 
@@ -27,7 +27,7 @@ test('полный цикл доставки: 750 ₸ продавец + 750 ₸
   const admin = await login('77000000001', 'admin123');
   const client = await login('77000000005', 'client123');
 
-  const order0 = { buyer_name: 'Асель', buyer_phone: '+77000000005', address: 'ул. Кенесары, 40, кв 12', district: 'Есиль', item_desc: 'Букет', weight_kg: 2.5 };
+  const order0 = { buyer_name: 'Асель', buyer_phone: '+77000000005', address: 'ул. Кенесары, 40, кв 12', district: 'Есіл', item_desc: 'Букет', weight_kg: 2.5 };
   let r = await call('POST', '/seller/orders', order0, seller);
   assert.equal(r.status, 400, 'вес больше 2 кг запрещён');
 
@@ -67,7 +67,7 @@ test('оплата наличными курьеру и отмена с возв
   const seller = await login('77000000004', 'seller123');
   const courier = await login('77000000003', 'courier123');
   const admin = await login('77000000001', 'admin123');
-  const base0 = { buyer_name: 'Ержан', buyer_phone: '77011112233', address: 'ул. Сыганак, 10', district: 'Нура', item_desc: 'Книга', weight_kg: 0.5, pay_now: true };
+  const base0 = { buyer_name: 'Ержан', buyer_phone: '77011112233', address: 'ул. Сыганак, 10', district: 'Нұра', item_desc: 'Книга', weight_kg: 0.5, pay_now: true };
 
   const a = (await call('POST', '/seller/orders', base0, seller)).data.order;
   assert.equal(a.status, 'ready');

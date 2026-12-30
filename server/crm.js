@@ -55,16 +55,16 @@ function linkSeller(user) {
   if (!c) {
     const r = db.prepare("INSERT INTO crm_contacts (user_id,name,phone,shop_name,source,stage,created_at) VALUES (?,?,?,?,'signup','connected',?)")
       .run(user.id, user.name, user.phone, user.shop_name, user.created_at);
-    log(r.lastInsertRowid, 'system', 'Открыл кабинет продавца');
+    log(r.lastInsertRowid, 'system', 'Сатушы кабинетін ашты');
   } else if (!c.user_id) {
     db.prepare('UPDATE crm_contacts SET user_id = ? WHERE id = ?').run(user.id, c.id);
-    moveStage(c, 'connected', 'Открыл кабинет продавца');
+    moveStage(c, 'connected', 'Сатушы кабинетін ашты');
   }
 }
 // Продавец оплатил доставку — он активный клиент
 function sellerPaid(sellerId) {
   const c = db.prepare('SELECT * FROM crm_contacts WHERE user_id = ?').get(sellerId);
-  if (c && c.stage !== 'active') moveStage(c, 'active', 'Оплатил доставку');
+  if (c && c.stage !== 'active') moveStage(c, 'active', 'Жеткізу ақысын төледі');
 }
 // Продавцы, зарегистрированные до появления CRM
 tx(() => {
@@ -95,47 +95,47 @@ module.exports = ({ auth, fail, str, normPhone }) => {
   const r = express.Router();
   const staff = auth('admin', 'support');
 
-  const getContact = (id) => db.prepare(`${SELECT} WHERE c.id = ?`).get(id) || fail(404, 'Клиент не найден');
+  const getContact = (id) => db.prepare(`${SELECT} WHERE c.id = ?`).get(id) || fail(404, 'Клиент табылмады');
   const opt = (v, name, max = 100) => (String(v ?? '').trim() ? str(v, name, max) : null);
   // Принимает @ник, ник или ссылку на профиль
   function handle(v, name) {
     let s = String(v ?? '').trim();
     if (!s) return null;
     s = s.replace(/^(https?:\/\/)?(www\.|vm\.|m\.)?(instagram|tiktok)\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
-    if (!/^[\w.]{1,40}$/.test(s)) fail(400, `Укажите ник ${name} или ссылку на профиль`);
+    if (!/^[\w.]{1,40}$/.test(s)) fail(400, `${name} никін немесе профиль сілтемесін жазыңыз`);
     return s;
   }
-  const checkSource = (s) => (Object.hasOwn(cfg.CRM_SOURCES, s ?? '') ? s : fail(400, 'Выберите источник'));
+  const checkSource = (s) => (Object.hasOwn(cfg.CRM_SOURCES, s ?? '') ? s : fail(400, 'Қайдан келгенін таңдаңыз'));
   function freePhone(phone, exceptId = 0) {
     const d = phone && db.prepare('SELECT id, name FROM crm_contacts WHERE phone = ? AND id != ?').get(phone, exceptId);
-    if (d) fail(409, `Этот телефон уже есть в CRM: ${d.name}`);
+    if (d) fail(409, `Бұл телефон CRM-де бар: ${d.name}`);
   }
   function addTask(contactId, title, due) {
-    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(due || '') || Number.isNaN(Date.parse(due + 'Z'))) fail(400, 'Укажите дату и время задачи');
-    db.prepare('INSERT INTO crm_tasks (contact_id,title,due_at) VALUES (?,?,?)').run(contactId, str(title, 'Задача', 200), due);
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(due || '') || Number.isNaN(Date.parse(due + 'Z'))) fail(400, 'Тапсырманың күні мен уақытын көрсетіңіз');
+    db.prepare('INSERT INTO crm_tasks (contact_id,title,due_at) VALUES (?,?,?)').run(contactId, str(title, 'Тапсырма', 200), due);
   }
 
   // ---------- заявка с сайта (без входа) ----------
   r.post('/leads', (req, res) => {
     const b = req.body || {};
     if (b.website) return res.status(201).json({ ok: true }); // скрытое поле заполняют только боты
-    const name = str(b.name, 'Имя', 100);
+    const name = str(b.name, 'Аты', 100);
     const phone = normPhone(b.phone);
-    const shop = opt(b.shop_name, 'Магазин');
-    const comment = opt(b.comment, 'Комментарий', 1000);
+    const shop = opt(b.shop_name, 'Дүкен');
+    const comment = opt(b.comment, 'Түсініктеме', 1000);
     const source = ['instagram', 'tiktok', 'whatsapp'].includes(b.source) ? b.source : 'site';
     tx(() => {
       let c = db.prepare('SELECT * FROM crm_contacts WHERE phone = ?').get(phone);
       const text = comment ? `: ${comment}` : '';
       if (c) {
-        if (c.stage === 'lost') moveStage(c, 'new', 'Вернулся: новая заявка с сайта');
-        log(c.id, 'system', `Повторная заявка с сайта${text}`);
+        if (c.stage === 'lost') moveStage(c, 'new', 'Қайта оралды: сайттан жаңа өтінім');
+        log(c.id, 'system', `Сайттан қайталанған өтінім${text}`);
       } else {
         const id = db.prepare('INSERT INTO crm_contacts (name,phone,shop_name,source) VALUES (?,?,?,?)').run(name, phone, shop, source).lastInsertRowid;
         c = { id };
-        log(id, 'system', `Заявка с сайта${text}`);
+        log(id, 'system', `Сайттан өтінім${text}`);
       }
-      const title = 'Ответить на заявку с сайта';
+      const title = 'Сайттағы өтінімге жауап беру';
       if (!db.prepare('SELECT 1 FROM crm_tasks WHERE contact_id = ? AND title = ? AND done_at IS NULL').get(c.id, title)) addTask(c.id, title, localNow());
     });
     res.status(201).json({ ok: true });
@@ -176,7 +176,7 @@ module.exports = ({ auth, fail, str, normPhone }) => {
   }
   r.get('/crm/overview', staff, (req, res) => {
     const month = String(req.query.month || localNow().slice(0, 7));
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail(400, 'Неверный месяц');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail(400, 'Ай қате көрсетілген');
     const [y, m] = [Number(month.slice(0, 4)), Number(month.slice(5)) - 1];
     const start = monthStart(y, m);
     const now = Date.now() + 1000; // включая текущую секунду
@@ -205,10 +205,10 @@ module.exports = ({ auth, fail, str, normPhone }) => {
   });
   r.post('/crm/tasks/:id/done', staff, (req, res) => {
     const t = db.prepare('SELECT * FROM crm_tasks WHERE id = ?').get(req.params.id);
-    if (!t) fail(404, 'Задача не найдена');
+    if (!t) fail(404, 'Тапсырма табылмады');
     if (!t.done_at) tx(() => {
       db.prepare("UPDATE crm_tasks SET done_at = datetime('now') WHERE id = ?").run(t.id);
-      log(t.contact_id, 'system', `Задача выполнена: ${t.title}`, req.user.id);
+      log(t.contact_id, 'system', `Тапсырма орындалды: ${t.title}`, req.user.id);
     });
     res.json({ ok: true });
   });
@@ -218,15 +218,15 @@ module.exports = ({ auth, fail, str, normPhone }) => {
     const phone = String(b.phone || '').trim() ? normPhone(b.phone) : null;
     const instagram = handle(b.instagram, 'Instagram');
     const tiktok = handle(b.tiktok, 'TikTok');
-    if (!phone && !instagram && !tiktok) fail(400, 'Укажите телефон, Instagram или TikTok');
+    if (!phone && !instagram && !tiktok) fail(400, 'Телефон, Instagram немесе TikTok көрсетіңіз');
     freePhone(phone);
-    const name = str(b.name, 'Имя', 100);
-    const shop = opt(b.shop_name, 'Магазин');
+    const name = str(b.name, 'Аты', 100);
+    const shop = opt(b.shop_name, 'Дүкен');
     const source = checkSource(b.source);
-    const note = opt(b.note, 'Заметка', 2000);
+    const note = opt(b.note, 'Жазба', 2000);
     const id = tx(() => {
       const cid = db.prepare('INSERT INTO crm_contacts (name,phone,shop_name,instagram,tiktok,source) VALUES (?,?,?,?,?,?)').run(name, phone, shop, instagram, tiktok, source).lastInsertRowid;
-      log(cid, 'system', 'Лид добавлен', req.user.id);
+      log(cid, 'system', 'Клиент қосылды', req.user.id);
       if (note) log(cid, 'note', note, req.user.id);
       return cid;
     });
@@ -247,38 +247,38 @@ module.exports = ({ auth, fail, str, normPhone }) => {
     const has = (k) => b[k] !== undefined;
     const next = {
       // Имя, телефон и магазин зарегистрированного продавца берутся из его кабинета
-      name: !c.user_id && has('name') ? str(b.name, 'Имя', 100) : c.name,
+      name: !c.user_id && has('name') ? str(b.name, 'Аты', 100) : c.name,
       phone: !c.user_id && has('phone') ? (String(b.phone).trim() ? normPhone(b.phone) : null) : c.phone,
-      shop_name: !c.user_id && has('shop_name') ? opt(b.shop_name, 'Магазин') : c.shop_name,
+      shop_name: !c.user_id && has('shop_name') ? opt(b.shop_name, 'Дүкен') : c.shop_name,
       instagram: has('instagram') ? handle(b.instagram, 'Instagram') : c.instagram,
       tiktok: has('tiktok') ? handle(b.tiktok, 'TikTok') : c.tiktok,
       source: has('source') ? checkSource(b.source) : c.source,
     };
-    if (!next.phone && !next.instagram && !next.tiktok) fail(400, 'Укажите телефон, Instagram или TikTok');
+    if (!next.phone && !next.instagram && !next.tiktok) fail(400, 'Телефон, Instagram немесе TikTok көрсетіңіз');
     freePhone(next.phone, c.id);
     let reason = null;
     if (has('stage')) {
-      if (!Object.hasOwn(cfg.CRM_STAGES, b.stage)) fail(400, 'Неизвестный этап');
-      if (b.stage === 'lost' && c.stage !== 'lost') reason = str(b.lost_reason, 'Причина отказа', 200);
+      if (!Object.hasOwn(cfg.CRM_STAGES, b.stage)) fail(400, 'Белгісіз кезең');
+      if (b.stage === 'lost' && c.stage !== 'lost') reason = str(b.lost_reason, 'Бас тарту себебі', 200);
     }
     tx(() => {
       db.prepare("UPDATE crm_contacts SET name=?, phone=?, shop_name=?, instagram=?, tiktok=?, source=?, updated_at=datetime('now') WHERE id=?")
         .run(next.name, next.phone, next.shop_name, next.instagram, next.tiktok, next.source, c.id);
-      if (has('stage') && b.stage !== c.stage) moveStage(c, b.stage, `Этап: ${cfg.CRM_STAGES[c.stage]} → ${cfg.CRM_STAGES[b.stage]}${reason ? `. Причина: ${reason}` : ''}`, req.user.id, reason);
+      if (has('stage') && b.stage !== c.stage) moveStage(c, b.stage, `Кезең: ${cfg.CRM_STAGES[c.stage]} → ${cfg.CRM_STAGES[b.stage]}${reason ? `. Себебі: ${reason}` : ''}`, req.user.id, reason);
     });
     res.json({ contact: present(getContact(c.id)) });
   });
 
   r.delete('/crm/contacts/:id', auth('admin'), (req, res) => {
     const c = getContact(req.params.id);
-    if (c.user_id) fail(400, 'У клиента есть кабинет — перенесите его в «Отказ»');
+    if (c.user_id) fail(400, 'Клиенттің кабинеті бар — оны «Бас тартты» кезеңіне ауыстырыңыз');
     db.prepare('DELETE FROM crm_contacts WHERE id = ?').run(c.id);
     res.json({ ok: true });
   });
   r.post('/crm/contacts/:id/notes', staff, (req, res) => {
     const c = getContact(req.params.id);
     const kind = ['note', 'call', 'chat'].includes(req.body?.kind) ? req.body.kind : 'note';
-    log(c.id, kind, str(req.body?.body, 'Заметка', 2000), req.user.id);
+    log(c.id, kind, str(req.body?.body, 'Жазба', 2000), req.user.id);
     res.status(201).json({ ok: true });
   });
   r.post('/crm/contacts/:id/tasks', staff, (req, res) => {

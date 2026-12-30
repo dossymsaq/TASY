@@ -12,8 +12,8 @@ export function Available() {
   const take = (o) => async () => { try { await api('POST', `/courier/orders/${o.id}/take`); load(); } catch (e) { alertError(e); load(); } };
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      {data && !data.available.length ? <Empty>Свободных заказов нет. Потяните вниз, чтобы обновить.</Empty> : null}
-      {data?.available.map((o) => <OrderCard key={o.id} o={o}><Button small title="Взять заказ" onPress={take(o)} /></OrderCard>)}
+      {data && !data.available.length ? <Empty>Бос тапсырыс жоқ. Жаңарту үшін төмен тартыңыз.</Empty> : null}
+      {data?.available.map((o) => <OrderCard key={o.id} o={o}><Button small title="Тапсырысты алу" onPress={take(o)} /></OrderCard>)}
     </Scroll>
   );
 }
@@ -24,15 +24,15 @@ export function Mine() {
   const pickup = (o) => async () => { try { await api('POST', `/courier/orders/${o.id}/pickup`); load(); } catch (e) { alertError(e); } };
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      {data && !data.mine.length ? <Empty>Активных доставок нет</Empty> : null}
+      {data && !data.mine.length ? <Empty>Орындалып жатқан жеткізу жоқ</Empty> : null}
       {data?.mine.map((o) => (
         <OrderCard key={o.id} o={o}>
           {o.status === 'assigned' ? <>
-            <Button small kind="ghost" title="Позвонить продавцу" onPress={() => Linking.openURL('tel:+' + o.seller_phone)} />
-            <Button small title="Забрал у продавца" onPress={pickup(o)} />
+            <Button small kind="ghost" title="Сатушыға қоңырау шалу" onPress={() => Linking.openURL('tel:+' + o.seller_phone)} />
+            <Button small title="Сатушыдан алдым" onPress={pickup(o)} />
           </> : null}
-          {o.status === 'picked_up' ? <Button small title="Вручить" onPress={() => push('deliver', { order: o, title: 'Вручение', onDone: load })} /> : null}
-          <Button small kind="ghost" title="Маршрут 2ГИС" onPress={() => Linking.openURL(`https://2gis.kz/astana/search/${encodeURIComponent(o.address)}`)} />
+          {o.status === 'picked_up' ? <Button small title="Тапсыру" onPress={() => push('deliver', { order: o, title: 'Тапсыру', onDone: load })} /> : null}
+          <Button small kind="ghost" title="2ГИС бағыты" onPress={() => Linking.openURL(`https://2gis.kz/astana/search/${encodeURIComponent(o.address)}`)} />
         </OrderCard>
       ))}
     </Scroll>
@@ -53,14 +53,14 @@ export function Deliver({ order, onDone }) {
   return (
     <Scroll>
       <Card style={{ gap: 12 }}>
-        <H>Заказ {order.code}</H>
+        <H>Тапсырыс {order.code}</H>
         <T>{order.buyer_name} · {order.address}</T>
-        <Input label="Код получения от покупателя" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={4} autoFocus style={{ fontSize: 28, letterSpacing: 8, textAlign: 'center' }} />
-        {order.buyer_paid ? <T bold color={th.ok}>Покупатель оплатил онлайн</T> : (
-          <View style={s.between}><T style={{ flex: 1 }}>Получил {money(cfg.price_buyer)} наличными</T><Switch trackColor={{ true: th.brand, false: '#a3a3a3' }} value={cash} onValueChange={setCash} /></View>
+        <Input label="Сатып алушының алу коды" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={4} autoFocus style={{ fontSize: 28, letterSpacing: 8, textAlign: 'center' }} />
+        {order.buyer_paid ? <T bold color={th.ok}>Сатып алушы онлайн төледі</T> : (
+          <View style={s.between}><T style={{ flex: 1 }}>{money(cfg.price_buyer)} қолма-қол алдым</T><Switch trackColor={{ true: th.brand, false: '#a3a3a3' }} value={cash} onValueChange={setCash} /></View>
         )}
         <Err>{err}</Err>
-        <Button title="Подтвердить вручение" onPress={submit} />
+        <Button title="Тапсырғанымды растау" onPress={submit} />
       </Card>
     </Scroll>
   );
@@ -70,7 +70,7 @@ export function Done() {
   const { data, error, refreshing, load } = useCourier();
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      {data ? <Stat v={data.done.length} l="последних доставок" /> : null}
+      {data ? <Stat v={data.done.length} l="соңғы жеткізу" /> : null}
       {data?.done.map((o) => <OrderCard key={o.id} o={o} />)}
     </Scroll>
   );

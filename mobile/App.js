@@ -19,15 +19,15 @@ import { TicketChat, Tickets } from './src/screens/Support';
 
 // Вкладки для каждой роли: [ключ, иконка, подпись, экран]
 const TABS = {
-  seller: [['new', 'plus', 'Заказ', NewOrder], ['orders', 'orders', 'Мои заказы', SellerOrders], ['support', 'chat', 'Поддержка', Tickets], ['profile', 'user', 'Профиль', Profile]],
-  client: [['orders', 'orders', 'Посылки', ClientOrders], ['support', 'chat', 'Поддержка', Tickets], ['profile', 'user', 'Профиль', Profile]],
-  courier: [['available', 'box', 'Доступные', Available], ['mine', 'couriers', 'Мои', Mine], ['done', 'clock', 'История', Done], ['support', 'chat', 'Помощь', Tickets], ['profile', 'user', 'Профиль', Profile]],
-  admin: [['dash', 'dash', 'Обзор', Dashboard], ['orders', 'orders', 'Заказы', Orders], ['couriers', 'couriers', 'Курьеры', Couriers], ['users', 'users', 'Люди', Users], ['tickets', 'chat', 'Обращения', Tickets]],
-  support: [['tickets', 'chat', 'Обращения', Tickets], ['orders', 'orders', 'Заказы', Orders], ['profile', 'user', 'Профиль', Profile]],
+  seller: [['new', 'plus', 'Тапсырыс', NewOrder], ['orders', 'orders', 'Тапсырыстарым', SellerOrders], ['support', 'chat', 'Қолдау', Tickets], ['profile', 'user', 'Профиль', Profile]],
+  client: [['orders', 'orders', 'Сәлемдеме', ClientOrders], ['support', 'chat', 'Қолдау', Tickets], ['profile', 'user', 'Профиль', Profile]],
+  courier: [['available', 'box', 'Бос', Available], ['mine', 'couriers', 'Менде', Mine], ['done', 'clock', 'Тарих', Done], ['support', 'chat', 'Көмек', Tickets], ['profile', 'user', 'Профиль', Profile]],
+  admin: [['dash', 'dash', 'Шолу', Dashboard], ['orders', 'orders', 'Тапсырыстар', Orders], ['couriers', 'couriers', 'Курьерлер', Couriers], ['users', 'users', 'Адамдар', Users], ['tickets', 'chat', 'Сұрақтар', Tickets]],
+  support: [['tickets', 'chat', 'Сұрақтар', Tickets], ['orders', 'orders', 'Тапсырыстар', Orders], ['profile', 'user', 'Профиль', Profile]],
 };
 const round = { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' };
 // Полные заголовки экранов там, где подпись вкладки сокращена
-const TITLES = { new: 'Новый заказ', available: 'Доступные заказы', mine: 'Мои доставки', users: 'Пользователи' };
+const TITLES = { new: 'Жаңа тапсырыс', available: 'Бос тапсырыстар', mine: 'Жеткізулерім', users: 'Пайдаланушылар' };
 const STACK = { ticket: TicketChat, shared: Shared, deliver: Deliver, assign: Assign, profile: Profile };
 
 function Main() {
@@ -74,7 +74,7 @@ function Main() {
   if (boot) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={th.brand} /></View>;
   if (bootErr) return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
-      <T bold size={18}>{bootErr}</T><T muted>Проверьте интернет и попробуйте снова</T><Button title="Повторить" onPress={start} />
+      <T bold size={18}>{bootErr}</T><T muted>Интернетті тексеріп, қайталап көріңіз</T><Button title="Қайталау" onPress={start} />
     </View>
   );
   if (!user) return <Nav.Provider value={nav}><Auth onLogin={setUser} /></Nav.Provider>;
@@ -89,7 +89,7 @@ function Main() {
     <Nav.Provider value={nav}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 60, backgroundColor: th.card, gap: 12 }}>
         {top ? <>
-          <Pressable onPress={nav.pop} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад" style={[round, { borderWidth: 1, borderColor: th.line }]}><Icon name="back" color={th.text} /></Pressable>
+          <Pressable onPress={nav.pop} hitSlop={8} accessibilityRole="button" accessibilityLabel="Артқа" style={[round, { borderWidth: 1, borderColor: th.line }]}><Icon name="back" color={th.text} /></Pressable>
           <T bold size={18} numberOfLines={1} style={{ flex: 1 }}>{title}</T>
         </> : <>
           <View style={{ flex: 1 }}><Logo /></View>

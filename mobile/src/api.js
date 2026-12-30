@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-// Адрес сервера. Задайте EXPO_PUBLIC_API_URL, например: EXPO_PUBLIC_API_URL=https://api.jetkiz750.kz
+// Адрес сервера. Задайте EXPO_PUBLIC_API_URL, например: EXPO_PUBLIC_API_URL=https://api.example.kz
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 let token = null;
@@ -28,9 +28,9 @@ export async function api(method, path, body) {
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
-  } catch { throw new Error('Нет связи с сервером'); }
+  } catch { throw new Error('Сервермен байланыс жоқ'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data.error || 'Ошибка'); e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error(data.error || 'Қате'); e.status = res.status; throw e; }
   return data;
 }
 

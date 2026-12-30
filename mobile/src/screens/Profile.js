@@ -4,7 +4,7 @@ import { Scroll } from '../common';
 import { useNav } from '../nav';
 import { Button, Card, Err, H, Input, T, useTheme } from '../ui';
 
-const ROLES = { seller: 'Продавец', client: 'Покупатель', courier: 'Курьер', admin: 'Администратор', support: 'Поддержка' };
+const ROLES = { seller: 'Сатушы', client: 'Сатып алушы', courier: 'Курьер', admin: 'Әкімші', support: 'Қолдау' };
 
 export default function Profile() {
   const th = useTheme();
@@ -21,15 +21,15 @@ export default function Profile() {
       <Card style={{ gap: 12 }}>
         <H>{ROLES[user.role]}</H>
         <T muted>{phone(user.phone)}</T>
-        <Input label="Имя" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
+        <Input label="Аты" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
         {user.role === 'seller' ? <>
-          <Input label="Магазин" value={f.shop_name} onChangeText={(v) => setF({ ...f, shop_name: v })} />
-          <Input label="Адрес забора по умолчанию" value={f.pickup_address} onChangeText={(v) => setF({ ...f, pickup_address: v })} />
+          <Input label="Дүкен" value={f.shop_name} onChangeText={(v) => setF({ ...f, shop_name: v })} />
+          <Input label="Әдеттегі алып кету мекенжайы" value={f.pickup_address} onChangeText={(v) => setF({ ...f, pickup_address: v })} />
         </> : null}
         <Err>{err}</Err>
-        {ok ? <T color={th.ok}>Сохранено</T> : null}
-        <Button title="Сохранить" onPress={save} />
-        <Button kind="ghost" title="Выйти" onPress={logout} />
+        {ok ? <T color={th.ok}>Сақталды</T> : null}
+        <Button title="Сақтау" onPress={save} />
+        <Button kind="ghost" title="Шығу" onPress={logout} />
       </Card>
       <T muted size={12} style={{ textAlign: 'center' }}>Сервер: {API_URL}</T>
     </Scroll>

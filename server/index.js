@@ -23,13 +23,13 @@ function normPhone(p) {
   let d = String(p || '').replace(/\D/g, '');
   if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
   if (d.length === 10) d = '7' + d;
-  if (!/^7\d{10}$/.test(d)) fail(400, 'Введите телефон в формате +7 7XX XXX XX XX');
+  if (!/^7\d{10}$/.test(d)) fail(400, 'Телефонды +7 7XX XXX XX XX түрінде жазыңыз');
   return d;
 }
 const str = (v, name, max = 300) => {
   const s = String(v ?? '').trim();
-  if (!s) fail(400, `Заполните поле «${name}»`);
-  if (s.length > max) fail(400, `Поле «${name}» слишком длинное`);
+  if (!s) fail(400, `«${name}» өрісін толтырыңыз`);
+  if (s.length > max) fail(400, `«${name}» өрісі тым ұзын`);
   return s;
 };
 const randCode = (len) => {
@@ -51,7 +51,7 @@ function setStatus(order, status, note, actorId, extra = {}) {
 }
 function getOrder(id) {
   const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
-  if (!o) fail(404, 'Заказ не найден');
+  if (!o) fail(404, 'Тапсырыс табылмады');
   return o;
 }
 function fullOrder(o, { hideConfirm = true } = {}) {
@@ -65,32 +65,32 @@ function fullOrder(o, { hideConfirm = true } = {}) {
 
 async function pay(order, payer, method, actorId) {
   const field = payer === 'seller' ? 'seller_paid' : 'buyer_paid';
-  if (order[field]) fail(400, 'Уже оплачено');
-  if (order.status === 'cancelled') fail(400, 'Заказ отменён');
+  if (order[field]) fail(400, 'Төленіп қойған');
+  if (order.status === 'cancelled') fail(400, 'Тапсырыстан бас тартылды');
   const amount = payer === 'seller' ? cfg.PRICE_SELLER : cfg.PRICE_BUYER;
   let ref = null;
   if (method === 'online') {
     const r = await payments.charge({ orderCode: order.code, payer, amount });
-    if (!r.ok) fail(402, 'Платёж не прошёл');
+    if (!r.ok) fail(402, 'Төлем өтпеді');
     ref = r.provider_ref;
   }
   tx(() => {
     db.prepare('INSERT INTO payments (order_id,payer,amount,method,status,provider_ref) VALUES (?,?,?,?,?,?)').run(order.id, payer, amount, method, 'paid', ref);
     db.prepare(`UPDATE orders SET ${field} = 1, updated_at = datetime('now') WHERE id = ?`).run(order.id);
-    const who = payer === 'seller' ? 'Продавец' : 'Покупатель';
+    const who = payer === 'seller' ? 'Сатушы' : 'Сатып алушы';
     if (payer === 'seller') crm.sellerPaid(order.seller_id);
-    if (payer === 'seller' && order.status === 'new') setStatus(order, 'ready', `${who} оплатил ${amount} ₸`, actorId);
-    else logEvent(order.id, order.status, `${who} оплатил ${amount} ₸${method === 'cash' ? ' (наличными курьеру)' : ''}`, actorId);
+    if (payer === 'seller' && order.status === 'new') setStatus(order, 'ready', `${who} ${amount} ₸ төледі`, actorId);
+    else logEvent(order.id, order.status, `${who} ${amount} ₸ төледі${method === 'cash' ? ' (курьерге қолма-қол)' : ''}`, actorId);
   });
 }
 
 async function cancelOrder(order, reason, actorId) {
-  if (['delivered', 'cancelled'].includes(order.status)) fail(400, 'Заказ нельзя отменить');
+  if (['delivered', 'cancelled'].includes(order.status)) fail(400, 'Бұл тапсырыстан бас тартуға болмайды');
   const paid = db.prepare("SELECT * FROM payments WHERE order_id = ? AND status = 'paid'").all(order.id);
   for (const p of paid) if (p.method === 'online') await payments.refund(p);
   tx(() => {
     db.prepare("UPDATE payments SET status = 'refunded' WHERE order_id = ? AND status = 'paid'").run(order.id);
-    setStatus(order, 'cancelled', (reason || 'Заказ отменён') + (paid.length ? ', оплата возвращена' : ''), actorId);
+    setStatus(order, 'cancelled', (reason || 'Тапсырыстан бас тартылды') + (paid.length ? ', төлем қайтарылды' : ''), actorId);
   });
 }
 
@@ -99,9 +99,9 @@ function auth(...roles) {
   return (req, res, next) => {
     const token = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     const row = token && db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?').get(token);
-    if (!row) return res.status(401).json({ error: 'Требуется вход' });
-    if (!row.active) return res.status(403).json({ error: 'Аккаунт заблокирован' });
-    if (roles.length && !roles.includes(row.role)) return res.status(403).json({ error: 'Нет доступа' });
+    if (!row) return res.status(401).json({ error: 'Алдымен кіріңіз' });
+    if (!row.active) return res.status(403).json({ error: 'Аккаунт бұғатталған' });
+    if (roles.length && !roles.includes(row.role)) return res.status(403).json({ error: 'Рұқсат жоқ' });
     req.user = row; req.token = token;
     next();
   };
@@ -126,11 +126,11 @@ api.post('/auth/register', (req, res) => {
   const b = req.body || {};
   const role = b.role === 'seller' ? 'seller' : 'client';
   const phone = normPhone(b.phone);
-  const name = str(b.name, 'Имя', 100);
-  if (String(b.password || '').length < 6) fail(400, 'Пароль — минимум 6 символов');
-  const shop = role === 'seller' ? str(b.shop_name, 'Название магазина', 100) : null;
-  const pickup = role === 'seller' ? str(b.pickup_address, 'Адрес забора товара') : null;
-  if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Этот телефон уже зарегистрирован');
+  const name = str(b.name, 'Аты', 100);
+  if (String(b.password || '').length < 6) fail(400, 'Құпиясөз кемінде 6 таңбадан тұруы керек');
+  const shop = role === 'seller' ? str(b.shop_name, 'Дүкен атауы', 100) : null;
+  const pickup = role === 'seller' ? str(b.pickup_address, 'Тауарды алып кететін мекенжай') : null;
+  if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Бұл телефон тіркеліп қойған');
   const r = db.prepare('INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)')
     .run(role, name, phone, shop, pickup, hashPassword(String(b.password)));
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(r.lastInsertRowid);
@@ -141,8 +141,8 @@ api.post('/auth/register', (req, res) => {
 api.post('/auth/login', (req, res) => {
   const phone = normPhone(req.body?.phone);
   const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
-  if (!user || !checkPassword(String(req.body?.password || ''), user.password_hash)) fail(401, 'Неверный телефон или пароль');
-  if (!user.active) fail(403, 'Аккаунт заблокирован');
+  if (!user || !checkPassword(String(req.body?.password || ''), user.password_hash)) fail(401, 'Телефон немесе құпиясөз қате');
+  if (!user.active) fail(403, 'Аккаунт бұғатталған');
   res.json({ token: newSession(user.id), user: publicUser(user) });
 });
 
@@ -156,9 +156,9 @@ api.get('/me', auth(), (req, res) => res.json({ user: publicUser(req.user) }));
 api.patch('/me', auth(), (req, res) => {
   const b = req.body || {};
   const u = req.user;
-  const name = b.name !== undefined ? str(b.name, 'Имя', 100) : u.name;
-  const shop = u.role === 'seller' && b.shop_name !== undefined ? str(b.shop_name, 'Название магазина', 100) : u.shop_name;
-  const pickup = u.role === 'seller' && b.pickup_address !== undefined ? str(b.pickup_address, 'Адрес забора') : u.pickup_address;
+  const name = b.name !== undefined ? str(b.name, 'Аты', 100) : u.name;
+  const shop = u.role === 'seller' && b.shop_name !== undefined ? str(b.shop_name, 'Дүкен атауы', 100) : u.shop_name;
+  const pickup = u.role === 'seller' && b.pickup_address !== undefined ? str(b.pickup_address, 'Алып кететін мекенжай') : u.pickup_address;
   db.prepare('UPDATE users SET name=?, shop_name=?, pickup_address=? WHERE id=?').run(name, shop, pickup, u.id);
   res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
 });
@@ -166,7 +166,7 @@ api.patch('/me', auth(), (req, res) => {
 // ---------- публичное отслеживание (ссылка для покупателя) ----------
 function byCode(code) {
   const o = db.prepare('SELECT * FROM orders WHERE code = ?').get(String(code || '').toUpperCase());
-  if (!o) fail(404, 'Заказ не найден. Проверьте код.');
+  if (!o) fail(404, 'Тапсырыс табылмады. Кодты тексеріңіз.');
   return o;
 }
 api.get('/track/:code', (req, res) => {
@@ -196,15 +196,15 @@ api.get('/seller/stats', auth('seller'), (req, res) => {
 api.post('/seller/orders', auth('seller'), async (req, res) => {
   const b = req.body || {};
   const weight = Number(b.weight_kg);
-  if (!(weight > 0)) fail(400, 'Укажите вес посылки');
-  if (weight > cfg.MAX_WEIGHT_KG) fail(400, `Мы доставляем посылки до ${cfg.MAX_WEIGHT_KG} кг`);
-  if (!cfg.DISTRICTS.includes(b.district)) fail(400, `Выберите район ${cfg.CITY}`);
+  if (!(weight > 0)) fail(400, 'Сәлемдеме салмағын көрсетіңіз');
+  if (weight > cfg.MAX_WEIGHT_KG) fail(400, `Салмағы ${cfg.MAX_WEIGHT_KG} кг-ға дейінгі сәлемдемелерді жеткіземіз`);
+  if (!cfg.DISTRICTS.includes(b.district)) fail(400, `${cfg.CITY} ауданын таңдаңыз`);
   const data = {
-    pickup: str(b.pickup_address || req.user.pickup_address, 'Адрес забора'),
-    buyer_name: str(b.buyer_name, 'Имя покупателя', 100),
+    pickup: str(b.pickup_address || req.user.pickup_address, 'Алып кететін мекенжай'),
+    buyer_name: str(b.buyer_name, 'Сатып алушының аты', 100),
     buyer_phone: normPhone(b.buyer_phone),
-    address: str(b.address, 'Адрес доставки'),
-    item: str(b.item_desc, 'Что везём', 200),
+    address: str(b.address, 'Жеткізу мекенжайы'),
+    item: str(b.item_desc, 'Не жеткіземіз', 200),
     comment: String(b.comment || '').trim().slice(0, 500) || null,
   };
   let code; do { code = randCode(8); } while (db.prepare('SELECT 1 FROM orders WHERE code = ?').get(code));
@@ -212,7 +212,7 @@ api.post('/seller/orders', auth('seller'), async (req, res) => {
   const id = tx(() => {
     const r = db.prepare(`INSERT INTO orders (code,seller_id,pickup_address,buyer_name,buyer_phone,address,district,item_desc,weight_kg,comment,confirm_code)
       VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(code, req.user.id, data.pickup, data.buyer_name, data.buyer_phone, data.address, b.district, data.item, weight, data.comment, confirm);
-    logEvent(r.lastInsertRowid, 'new', 'Заказ создан', req.user.id);
+    logEvent(r.lastInsertRowid, 'new', 'Тапсырыс жасалды', req.user.id);
     return r.lastInsertRowid;
   });
   if (b.pay_now) await pay(getOrder(id), 'seller', 'online', req.user.id);
@@ -220,7 +220,7 @@ api.post('/seller/orders', auth('seller'), async (req, res) => {
 });
 function ownOrder(req) {
   const o = getOrder(req.params.id);
-  if (o.seller_id !== req.user.id) fail(404, 'Заказ не найден');
+  if (o.seller_id !== req.user.id) fail(404, 'Тапсырыс табылмады');
   return o;
 }
 api.post('/seller/orders/:id/pay', auth('seller'), async (req, res) => {
@@ -229,8 +229,8 @@ api.post('/seller/orders/:id/pay', auth('seller'), async (req, res) => {
 });
 api.post('/seller/orders/:id/cancel', auth('seller'), async (req, res) => {
   const o = ownOrder(req);
-  if (!['new', 'ready'].includes(o.status)) fail(400, 'Курьер уже назначен — отмена через поддержку');
-  await cancelOrder(o, 'Отменён продавцом', req.user.id);
+  if (!['new', 'ready'].includes(o.status)) fail(400, 'Курьер тағайындалған — бас тарту үшін қолдау қызметіне жазыңыз');
+  await cancelOrder(o, 'Сатушы бас тартты', req.user.id);
   res.json({ order: fullOrder(getOrder(o.id)) });
 });
 
@@ -250,29 +250,29 @@ api.get('/courier/orders', auth('courier'), (req, res) => {
 });
 function courierOrder(req, statuses) {
   const o = getOrder(req.params.id);
-  if (o.courier_id !== req.user.id) fail(403, 'Это не ваш заказ');
-  if (!statuses.includes(o.status)) fail(400, 'Неверный статус заказа');
+  if (o.courier_id !== req.user.id) fail(403, 'Бұл сіздің тапсырысыңыз емес');
+  if (!statuses.includes(o.status)) fail(400, 'Тапсырыс күйі сәйкес емес');
   return o;
 }
 api.post('/courier/orders/:id/take', auth('courier'), (req, res) => {
   const r = db.prepare("UPDATE orders SET courier_id = ?, status = 'assigned', updated_at = datetime('now') WHERE id = ? AND status = 'ready' AND courier_id IS NULL").run(req.user.id, req.params.id);
-  if (!r.changes) fail(409, 'Заказ уже взят другим курьером');
+  if (!r.changes) fail(409, 'Тапсырысты басқа курьер алып қойған');
   logEvent(Number(req.params.id), 'assigned', `Курьер: ${req.user.name}`, req.user.id);
   res.json({ ok: true });
 });
 api.post('/courier/orders/:id/pickup', auth('courier'), (req, res) => {
   const o = courierOrder(req, ['assigned']);
-  setStatus(o, 'picked_up', 'Курьер забрал посылку у продавца', req.user.id);
+  setStatus(o, 'picked_up', 'Курьер сәлемдемені сатушыдан алды', req.user.id);
   res.json({ ok: true });
 });
 api.post('/courier/orders/:id/deliver', auth('courier'), async (req, res) => {
   const o = courierOrder(req, ['picked_up']);
-  if (String(req.body?.confirm_code || '').trim() !== o.confirm_code) fail(400, 'Неверный код подтверждения от покупателя');
+  if (String(req.body?.confirm_code || '').trim() !== o.confirm_code) fail(400, 'Сатып алушының коды қате');
   if (!o.buyer_paid) {
-    if (!req.body?.cash_received) fail(400, `Покупатель не оплатил онлайн — получите ${cfg.PRICE_BUYER} ₸ наличными`);
+    if (!req.body?.cash_received) fail(400, `Сатып алушы онлайн төлемеген — ${cfg.PRICE_BUYER} ₸ қолма-қол алыңыз`);
     await pay(o, 'buyer', 'cash', req.user.id);
   }
-  setStatus(getOrder(o.id), 'delivered', 'Посылка вручена покупателю', req.user.id);
+  setStatus(getOrder(o.id), 'delivered', 'Сәлемдеме сатып алушыға берілді', req.user.id);
   res.json({ ok: true });
 });
 
@@ -304,14 +304,14 @@ api.get('/admin/orders', auth('admin', 'support'), (req, res) => {
 });
 api.post('/admin/orders/:id/assign', auth('admin'), (req, res) => {
   const o = getOrder(req.params.id);
-  if (!['ready', 'assigned'].includes(o.status)) fail(400, 'Назначить курьера можно только оплаченному заказу');
+  if (!['ready', 'assigned'].includes(o.status)) fail(400, 'Курьерді тек төленген тапсырысқа тағайындауға болады');
   const c = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'courier' AND active = 1").get(req.body?.courier_id);
-  if (!c) fail(400, 'Курьер не найден');
-  setStatus(o, 'assigned', `Назначен курьер: ${c.name}`, req.user.id, { courier_id: c.id });
+  if (!c) fail(400, 'Курьер табылмады');
+  setStatus(o, 'assigned', `Курьер тағайындалды: ${c.name}`, req.user.id, { courier_id: c.id });
   res.json({ ok: true });
 });
 api.post('/admin/orders/:id/cancel', auth('admin'), async (req, res) => {
-  await cancelOrder(getOrder(req.params.id), req.body?.reason ? `Отменён администратором: ${req.body.reason}` : 'Отменён администратором', req.user.id);
+  await cancelOrder(getOrder(req.params.id), req.body?.reason ? `Әкімші бас тартты: ${req.body.reason}` : 'Әкімші бас тартты', req.user.id);
   res.json({ ok: true });
 });
 api.get('/admin/users', auth('admin'), (req, res) => {
@@ -329,20 +329,20 @@ api.get('/admin/couriers', auth('admin'), (req, res) => {
 });
 api.post('/admin/users', auth('admin'), (req, res) => {
   const b = req.body || {};
-  if (!['courier', 'support', 'admin', 'seller'].includes(b.role)) fail(400, 'Неверная роль');
+  if (!['courier', 'support', 'admin', 'seller'].includes(b.role)) fail(400, 'Рөл қате');
   const phone = normPhone(b.phone);
-  if (String(b.password || '').length < 6) fail(400, 'Пароль — минимум 6 символов');
-  if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Телефон уже зарегистрирован');
+  if (String(b.password || '').length < 6) fail(400, 'Құпиясөз кемінде 6 таңбадан тұруы керек');
+  if (db.prepare('SELECT 1 FROM users WHERE phone = ?').get(phone)) fail(409, 'Телефон тіркеліп қойған');
   const r = db.prepare('INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)')
-    .run(b.role, str(b.name, 'Имя', 100), phone, b.shop_name || null, b.pickup_address || null, hashPassword(String(b.password)));
+    .run(b.role, str(b.name, 'Аты', 100), phone, b.shop_name || null, b.pickup_address || null, hashPassword(String(b.password)));
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(r.lastInsertRowid);
   if (user.role === 'seller') tx(() => crm.linkSeller(user));
   res.status(201).json({ user: publicUser(user) });
 });
 api.patch('/admin/users/:id', auth('admin'), (req, res) => {
   const u = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
-  if (!u) fail(404, 'Пользователь не найден');
-  if (u.id === req.user.id) fail(400, 'Нельзя изменить свой аккаунт');
+  if (!u) fail(404, 'Пайдаланушы табылмады');
+  if (u.id === req.user.id) fail(400, 'Өз аккаунтыңызды өзгертуге болмайды');
   if (req.body?.active !== undefined) {
     db.prepare('UPDATE users SET active = ? WHERE id = ?').run(req.body.active ? 1 : 0, u.id);
     if (!req.body.active) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
@@ -359,12 +359,12 @@ function optionalAuth(req, res, next) {
 }
 api.post('/tickets', optionalAuth, (req, res) => {
   const b = req.body || {};
-  const subject = str(b.subject, 'Тема', 150);
-  const body = str(b.message, 'Сообщение', 3000);
+  const subject = str(b.subject, 'Тақырып', 150);
+  const body = str(b.message, 'Хабарлама', 3000);
   let orderId = null;
   if (b.order_code) orderId = byCode(b.order_code).id;
   const u = req.user;
-  const contactName = u ? u.name : str(b.contact_name, 'Имя', 100);
+  const contactName = u ? u.name : str(b.contact_name, 'Аты', 100);
   const contactPhone = u ? u.phone : normPhone(b.contact_phone);
   const id = tx(() => {
     const r = db.prepare('INSERT INTO tickets (user_id,order_id,contact_name,contact_phone,subject) VALUES (?,?,?,?,?)').run(u?.id ?? null, orderId, contactName, contactPhone, subject);
@@ -386,7 +386,7 @@ api.get('/tickets', auth(), (req, res) => {
 });
 function getTicket(req) {
   const t = db.prepare('SELECT t.*, o.code order_code FROM tickets t LEFT JOIN orders o ON o.id=t.order_id WHERE t.id = ?').get(req.params.id);
-  if (!t || (!staff(req.user) && t.user_id !== req.user.id)) fail(404, 'Обращение не найдено');
+  if (!t || (!staff(req.user) && t.user_id !== req.user.id)) fail(404, 'Сұрақ табылмады');
   return t;
 }
 api.get('/tickets/:id', auth(), (req, res) => {
@@ -397,7 +397,7 @@ api.get('/tickets/:id', auth(), (req, res) => {
 });
 api.post('/tickets/:id/messages', auth(), (req, res) => {
   const t = getTicket(req);
-  const body = str(req.body?.message, 'Сообщение', 3000);
+  const body = str(req.body?.message, 'Хабарлама', 3000);
   const status = staff(req.user) ? 'answered' : 'open';
   tx(() => {
     db.prepare('INSERT INTO ticket_messages (ticket_id,author_id,author_role,author_name,body) VALUES (?,?,?,?,?)').run(t.id, req.user.id, req.user.role, req.user.name, body);
@@ -412,7 +412,7 @@ api.post('/tickets/:id/close', auth(), (req, res) => {
 });
 
 app.use('/api', api);
-app.use('/api', (req, res) => res.status(404).json({ error: 'Не найдено' }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Табылмады' }));
 
 // ---------- сайт ----------
 const WEB = path.join(__dirname, '..', 'web');
@@ -422,10 +422,10 @@ app.get('/t/:code', (req, res) => res.sendFile(path.join(WEB, 'track.html')));
 app.use((err, req, res, next) => {
   const status = err.status || (err.type === 'entity.parse.failed' ? 400 : 500);
   if (status === 500) console.error(err);
-  res.status(status).json({ error: status === 500 ? 'Ошибка сервера' : err.message });
+  res.status(status).json({ error: status === 500 ? 'Сервер қатесі' : err.message });
 });
 
 if (require.main === module) {
-  app.listen(cfg.PORT, () => console.log(`Жеткіз 750 запущен: http://localhost:${cfg.PORT}`));
+  app.listen(cfg.PORT, () => console.log(`TASY іске қосылды: http://localhost:${cfg.PORT}`));
 }
 module.exports = app;

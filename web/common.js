@@ -11,7 +11,7 @@ window.J = (() => {
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.error || 'Ошибка сети'); e.status = res.status; throw e; }
+    if (!res.ok) { const e = new Error(data.error || 'Желі қатесі'); e.status = res.status; throw e; }
     return data;
   }
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

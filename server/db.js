@@ -93,6 +93,11 @@ CREATE TABLE IF NOT EXISTS ticket_messages (
 );
 `);
 
+// Названия районов раньше хранились по-русски
+for (const [ru, kk] of [['Байконур', 'Байқоңыр'], ['Есиль', 'Есіл'], ['Сарыарка', 'Сарыарқа'], ['Нура', 'Нұра']]) {
+  db.prepare('UPDATE orders SET district = ? WHERE district = ?').run(kk, ru);
+}
+
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -116,14 +121,14 @@ function seed() {
   if (n > 0) return;
   const ins = db.prepare(`INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)`);
   const demo = [
-    ['admin', 'Администратор', '77000000001', null, null, 'admin123'],
-    ['support', 'Айгерим (поддержка)', '77000000002', null, null, 'support123'],
+    ['admin', 'Әкімші', '77000000001', null, null, 'admin123'],
+    ['support', 'Айгерім (қолдау)', '77000000002', null, null, 'support123'],
     ['courier', 'Ерлан (курьер)', '77000000003', null, null, 'courier123'],
-    ['seller', 'Дана', '77000000004', 'Dana Flowers', 'пр. Мангилик Ел, 55', 'seller123'],
-    ['client', 'Асель', '77000000005', null, null, 'client123'],
+    ['seller', 'Дана', '77000000004', 'Dana Flowers', 'Мәңгілік Ел даңғылы, 55', 'seller123'],
+    ['client', 'Әсел', '77000000005', null, null, 'client123'],
   ];
   for (const [role, name, phone, shop, addr, pw] of demo) ins.run(role, name, phone, shop, addr, hashPassword(pw));
-  console.log('Созданы демо-аккаунты (телефон / пароль):');
+  console.log('Демо-аккаунттар жасалды (телефон / құпиясөз):');
   for (const d of demo) console.log(`  ${d[0].padEnd(8)} ${d[2]} / ${d[5]}`);
 }
 seed();

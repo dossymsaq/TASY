@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="kk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ваша посылка — Жеткіз 750</title>
+  <title>Сәлемдемеңіз — TASY</title>
   <meta name="theme-color" content="#e8590c">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -12,9 +12,9 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="/">Жеткіз <b>750</b></a>
+  <a class="logo" href="/" aria-label="TASY"><b>TASY</b></a>
 </div></header>
-<main class="wrap" style="max-width:640px;padding-top:20px;padding-bottom:40px" id="root"><p class="muted">Загрузка…</p></main>
+<main class="wrap" style="max-width:640px;padding-top:20px;padding-bottom:40px" id="root"><p class="muted">Жүктелуде…</p></main>
 <script src="/common.js"></script>
 <script>
 const { api, esc, money, phone, badge, toast, timeline } = J;
@@ -29,55 +29,55 @@ async function load() {
     root.innerHTML = `
       <div class="stack">
         <div class="card stack">
-          <div class="row between"><h2 style="margin:0">Посылка от «${esc(shop)}»</h2>${badge(o)}</div>
-          <div class="muted small">Заказ <span class="code">${esc(o.code)}</span> · ${esc(o.item_desc)} · ${o.weight_kg} кг</div>
-          <div><b>Куда:</b> ${esc(o.address)}, р-н ${esc(o.district)}, Астана</div>
-          <div><b>Получатель:</b> ${esc(o.buyer_name)}</div>
+          <div class="row between"><h2 style="margin:0">«${esc(shop)}» сәлемдемесі</h2>${badge(o)}</div>
+          <div class="muted small">Тапсырыс <span class="code">${esc(o.code)}</span> · ${esc(o.item_desc)} · ${o.weight_kg} кг</div>
+          <div><b>Қайда:</b> ${esc(o.address)}, ${esc(o.district)} ауданы, Астана</div>
+          <div><b>Алушы:</b> ${esc(o.buyer_name)}</div>
           ${o.courier ? `<div><b>Курьер:</b> ${esc(o.courier.name)} · <a href="tel:+${esc(o.courier.phone)}">${phone(o.courier.phone)}</a></div>` : ''}
         </div>
 
         ${o.status === 'cancelled' ? '' : o.buyer_paid ? `
-          <div class="card"><span class="paid">✓ Доставка оплачена</span> — ${money(price_buyer)}</div>` : `
+          <div class="card"><span class="paid">✓ Жеткізу ақысы төленді</span> — ${money(price_buyer)}</div>` : `
           <div class="card stack">
-            <h3 style="margin:0">Оплатите доставку: ${money(price_buyer)}</h3>
-            <p class="muted small" style="margin:0">Продавец уже оплатил свою часть. Вы можете оплатить сейчас онлайн или наличными курьеру при получении.</p>
-            <button class="btn sun block" id="pay">Оплатить ${money(price_buyer)}</button>
+            <h3 style="margin:0">Жеткізу ақысы: ${money(price_buyer)}</h3>
+            <p class="muted small" style="margin:0">Қазір онлайн немесе сәлемдемені алғанда курьерге қолма-қол төлей аласыз.</p>
+            <button class="btn sun block" id="pay">${money(price_buyer)} төлеу</button>
           </div>`}
 
         ${active ? `
           <div class="card stack">
-            <h3 style="margin:0">Код получения</h3>
+            <h3 style="margin:0">Алу коды</h3>
             <div class="big-code">${esc(o.confirm_code)}</div>
-            <p class="muted small" style="margin:0;text-align:center">Назовите этот код курьеру только когда получите посылку.</p>
+            <p class="muted small" style="margin:0;text-align:center">Бұл кодты курьерге тек сәлемдемені алғанда айтыңыз.</p>
           </div>` : ''}
 
-        <div class="card"><h3>История</h3>${timeline(o.events)}</div>
+        <div class="card"><h3>Тарих</h3>${timeline(o.events)}</div>
 
-        <details class="card"><summary>Проблема с заказом? Написать в поддержку</summary>
+        <details class="card"><summary>Тапсырыста мәселе бар ма? Қолдауға жазыңыз</summary>
           <form id="ticket" class="stack" style="margin-top:12px">
-            <input name="contact_name" placeholder="Ваше имя" value="${esc(o.buyer_name)}" required>
+            <input name="contact_name" placeholder="Атыңыз" value="${esc(o.buyer_name)}" required>
             <input name="contact_phone" placeholder="Телефон" required>
-            <textarea name="message" placeholder="Опишите проблему" required></textarea>
+            <textarea name="message" placeholder="Мәселені жазыңыз" required></textarea>
             <div class="err"></div>
-            <button class="btn">Отправить</button>
+            <button class="btn">Жіберу</button>
           </form>
         </details>
       </div>`;
     document.getElementById('pay')?.addEventListener('click', async (e) => {
       e.target.disabled = true;
-      try { await api('POST', `/track/${encodeURIComponent(o.code)}/pay`); toast('Оплата прошла успешно'); load(); }
+      try { await api('POST', `/track/${encodeURIComponent(o.code)}/pay`); toast('Төлем сәтті өтті'); load(); }
       catch (err) { toast(err.message); e.target.disabled = false; }
     });
     document.getElementById('ticket').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(e.target));
       try {
-        await api('POST', '/tickets', { ...f, subject: `Заказ ${o.code}`, order_code: o.code });
-        e.target.innerHTML = '<p class="paid">Обращение отправлено. Мы перезвоним вам.</p>';
+        await api('POST', '/tickets', { ...f, subject: `Тапсырыс ${o.code}`, order_code: o.code });
+        e.target.innerHTML = '<p class="paid">Сұрағыңыз жіберілді. Өзіміз хабарласамыз.</p>';
       } catch (err) { e.target.querySelector('.err').textContent = err.message; }
     });
   } catch (err) {
-    root.innerHTML = `<div class="card"><h2>Заказ не найден</h2><p class="muted">${esc(err.message)}</p><a class="btn" href="/">На главную</a></div>`;
+    root.innerHTML = `<div class="card"><h2>Тапсырыс табылмады</h2><p class="muted">${esc(err.message)}</p><a class="btn" href="/">Басты бетке</a></div>`;
   }
 }
 load();

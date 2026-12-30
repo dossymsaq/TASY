@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Жеткіз 750",
-    "slug": "jetkiz750",
+    "name": "TASY",
+    "slug": "tasy",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "kz.jetkiz750.app"
+      "bundleIdentifier": "kz.tasy.app"
     },
     "android": {
-      "package": "kz.jetkiz750.app",
+      "package": "kz.tasy.app",
       "adaptiveIcon": {
         "backgroundColor": "#e8590c",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -23,7 +23,7 @@
     "plugins": [
       "expo-secure-store"
     ],
-    "scheme": "jetkiz750",
+    "scheme": "tasy",
     "splash": {
       "backgroundColor": "#e8590c",
       "image": "./assets/icon.png",

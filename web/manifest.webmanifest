@@ -1,11 +1,11 @@
 {
-  "name": "Жеткіз 750 — доставка по Астане",
-  "short_name": "Жеткіз 750",
+  "name": "TASY — қала ішінде жеткізу",
+  "short_name": "TASY",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#f5f5f5",
   "theme_color": "#e8590c",
-  "lang": "ru",
+  "lang": "kk",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },

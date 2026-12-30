@@ -7,10 +7,10 @@ import { Button, Card, Chips, Err, H, Input, Stat, T, s } from '../ui';
 
 const trackLink = (o) => `${API_URL}/t/${o.code}`;
 export async function shareOrder(o, user, cfg) {
-  const text = `Здравствуйте! Ваш заказ из «${user.shop_name}» доставит курьер Жеткіз 750. Оплата доставки ${money(cfg.price_buyer)} и отслеживание: ${trackLink(o)}`;
+  const text = `Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}. Төлеу және бақылау: ${trackLink(o)}`;
   await Share.share({ message: text });
 }
-const whatsapp = (o, user, cfg) => Linking.openURL(`https://wa.me/${o.buyer_phone}?text=${encodeURIComponent(`Здравствуйте! Ваш заказ из «${user.shop_name}» доставит курьер Жеткіз 750. Оплата доставки ${money(cfg.price_buyer)} и отслеживание: ${trackLink(o)}`)}`);
+const whatsapp = (o, user, cfg) => Linking.openURL(`https://wa.me/${o.buyer_phone}?text=${encodeURIComponent(`Сәлеметсіз бе! «${user.shop_name}» дүкенінен тапсырысыңызды TASY курьері жеткізеді. Жеткізу ақысы — ${money(cfg.price_buyer)}. Төлеу және бақылау: ${trackLink(o)}`)}`);
 
 export function NewOrder() {
   const { cfg, user, push } = useNav();
@@ -23,24 +23,24 @@ export function NewOrder() {
     try {
       const { order } = await api('POST', '/seller/orders', { ...f, weight_kg: Number(String(f.weight_kg).replace(',', '.')), pay_now: true });
       setF(empty);
-      push('shared', { order, title: 'Заказ создан' });
+      push('shared', { order, title: 'Тапсырыс жасалды' });
     } catch (e) { setErr(e.message); }
   };
   return (
     <Scroll>
       <Card style={{ gap: 12 }}>
-        <T muted size={14}>Для вас — {money(cfg.price_seller)}. Покупатель платит {money(cfg.price_buyer)}. До {cfg.max_weight_kg} кг, только {cfg.city}.</T>
-        <Input label="Имя покупателя" value={f.buyer_name} onChangeText={set('buyer_name')} />
-        <Input label="Телефон покупателя" value={f.buyer_phone} onChangeText={set('buyer_phone')} keyboardType="phone-pad" placeholder="+7 7XX XXX XX XX" />
-        <Input label="Адрес доставки" value={f.address} onChangeText={set('address')} placeholder="Улица, дом, подъезд, квартира" />
-        <T bold size={14}>Район</T>
+        <T muted size={14}>Қала ішінде жеткізу — {money(cfg.price_seller)}. Салмағы {cfg.max_weight_kg} кг-ға дейін, тек {cfg.city} ішінде.</T>
+        <Input label="Сатып алушының аты" value={f.buyer_name} onChangeText={set('buyer_name')} />
+        <Input label="Сатып алушының телефоны" value={f.buyer_phone} onChangeText={set('buyer_phone')} keyboardType="phone-pad" placeholder="+7 7XX XXX XX XX" />
+        <Input label="Жеткізу мекенжайы" value={f.address} onChangeText={set('address')} placeholder="Көше, үй, кіреберіс, пәтер" />
+        <T bold size={14}>Аудан</T>
         <Chips value={f.district} onChange={set('district')} options={cfg.districts.map((d) => [d, d])} />
-        <Input label={`Вес, кг (до ${cfg.max_weight_kg})`} value={f.weight_kg} onChangeText={set('weight_kg')} keyboardType="decimal-pad" />
-        <Input label="Что везём" value={f.item_desc} onChangeText={set('item_desc')} />
-        <Input label="Адрес забора" value={f.pickup_address} onChangeText={set('pickup_address')} />
-        <Input label="Комментарий курьеру" value={f.comment} onChangeText={set('comment')} multiline />
+        <Input label={`Салмағы, кг (${cfg.max_weight_kg} кг-ға дейін)`} value={f.weight_kg} onChangeText={set('weight_kg')} keyboardType="decimal-pad" />
+        <Input label="Не жеткіземіз" value={f.item_desc} onChangeText={set('item_desc')} />
+        <Input label="Алып кететін мекенжай" value={f.pickup_address} onChangeText={set('pickup_address')} />
+        <Input label="Курьерге түсініктеме" value={f.comment} onChangeText={set('comment')} multiline />
         <Err>{err}</Err>
-        <Button title={`Создать и оплатить ${money(cfg.price_seller)}`} onPress={submit} />
+        <Button title={`Тапсырыс беру — ${money(cfg.price_seller)}`} onPress={submit} />
       </Card>
     </Scroll>
   );
@@ -51,11 +51,11 @@ export function Shared({ order }) {
   return (
     <Scroll>
       <Card style={{ gap: 10 }}>
-        <H>Отправьте ссылку покупателю</H>
-        <T muted>По ссылке покупатель оплатит {money(cfg.price_buyer)}, увидит статус и код получения.</T>
+        <H>Сілтемені сатып алушыға жіберіңіз</H>
+        <T muted>Сатып алушы осы сілтеме арқылы жеткізу ақысын ({money(cfg.price_buyer)}) төлейді, тапсырыс күйі мен алу кодын көреді.</T>
         <T selectable bold>{trackLink(order)}</T>
         <Button title="WhatsApp" onPress={() => whatsapp(order, user, cfg)} />
-        <Button kind="ghost" title="Поделиться…" onPress={() => shareOrder(order, user, cfg)} />
+        <Button kind="ghost" title="Бөлісу…" onPress={() => shareOrder(order, user, cfg)} />
       </Card>
       <OrderCard o={order} />
     </Scroll>
@@ -72,16 +72,16 @@ export function SellerOrders() {
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
       {data ? <View style={[s.row, { alignItems: 'stretch' }]}>
-        {[[data.st.total || 0, 'всего'], [data.st.active || 0, 'в работе'], [data.st.delivered || 0, 'доставлено'], [money(data.st.spent), 'оплачено']].map(([v, l]) =>
+        {[[data.st.total || 0, 'барлығы'], [data.st.active || 0, 'орындалуда'], [data.st.delivered || 0, 'жеткізілді'], [money(data.st.spent), 'төленді']].map(([v, l]) =>
           <Stat key={l} v={v} l={l} />)}
       </View> : null}
-      {data && !data.orders.length ? <Empty>Заказов пока нет</Empty> : null}
+      {data && !data.orders.length ? <Empty>Әзірге тапсырыс жоқ</Empty> : null}
       {data?.orders.map((o) => (
         <OrderCard key={o.id} o={o}>
-          {!o.seller_paid && o.status === 'new' ? <Button small title={`Оплатить ${money(cfg.price_seller)}`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
-          {o.status !== 'cancelled' ? <Button small kind="ghost" title="Ссылка покупателю" onPress={() => shareOrder(o, user, cfg)} /> : null}
-          {['new', 'ready'].includes(o.status) ? <Button small kind="ghost" title="Отменить" onPress={act(async () => {
-            if (await confirm('Отменить заказ?', 'Оплата вернётся')) await api('POST', `/seller/orders/${o.id}/cancel`);
+          {!o.seller_paid && o.status === 'new' ? <Button small title={`${money(cfg.price_seller)} төлеу`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
+          {o.status !== 'cancelled' ? <Button small kind="ghost" title="Сатып алушыға сілтеме" onPress={() => shareOrder(o, user, cfg)} /> : null}
+          {['new', 'ready'].includes(o.status) ? <Button small kind="ghost" title="Бас тарту" onPress={act(async () => {
+            if (await confirm('Тапсырыстан бас тартасыз ба?', 'Төлем қайтарылады')) await api('POST', `/seller/orders/${o.id}/cancel`);
           })} /> : null}
         </OrderCard>
       ))}

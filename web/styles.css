@@ -115,13 +115,9 @@ dialog .card { border: 0; box-shadow: none; }
 .hero .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
 .hero .card { border: 0; color: var(--text); }
 @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding: 32px 22px; border-radius: 22px; } }
-.hero h1 { font-size: clamp(30px, 6vw, 52px); letter-spacing: -1px; font-weight: 600; }
-.hero h1 em { font-style: normal; white-space: nowrap; }
+.hero h1 { font-size: clamp(48px, 9vw, 84px); letter-spacing: 1px; font-weight: 800; margin-bottom: 8px; }
+.hero .big { font-size: clamp(24px, 4vw, 38px); line-height: 1.2; font-weight: 600; margin: 0 0 14px; }
 .hero p.lead { font-size: 18px; max-width: 640px; }
-.price-split { display: grid; gap: 8px; text-align: center; }
-.price-split .p { font-size: 30px; font-weight: 800; }
-.price-split .op { font-size: 24px; line-height: 1; color: var(--muted); }
-.price-split .total { background: var(--sun); color: #fff; border-radius: var(--radius); padding: 14px; }
 .steps { counter-reset: s; }
 .steps .card::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sun); color: #fff; font-weight: 700; margin-bottom: 8px; }
 section { padding: 28px 0; }

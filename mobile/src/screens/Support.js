@@ -5,7 +5,7 @@ import { Scroll, OrderCard, alertError, useLoad } from '../common';
 import { useNav } from '../nav';
 import { Badge, Button, Card, Empty, Err, H, Input, T, s, useTheme } from '../ui';
 
-const TS = { open: 'Ожидает ответа', answered: 'Есть ответ', closed: 'Закрыто' };
+const TS = { open: 'Жауап күтуде', answered: 'Жауап берілді', closed: 'Жабылды' };
 const isStaff = (u) => ['support', 'admin'].includes(u?.role);
 
 export function Tickets() {
@@ -26,25 +26,25 @@ export function Tickets() {
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
       {staff ? (
         <View style={s.row}>
-          {[['', 'Все'], ['open', 'Ждут ответа'], ['answered', 'Отвечены'], ['closed', 'Закрыты']].map(([k, l]) =>
+          {[['', 'Барлығы'], ['open', 'Жауап күтуде'], ['answered', 'Жауап берілген'], ['closed', 'Жабылған']].map(([k, l]) =>
             <Button key={k} small kind={filter === k ? 'brand' : 'ghost'} title={l} onPress={() => setFilter(k)} />)}
         </View>
       ) : (
         <Card style={{ gap: 10 }}>
-          <H>Написать в поддержку</H>
-          <Input placeholder="Тема" value={f.subject} onChangeText={(v) => setF({ ...f, subject: v })} />
-          <Input placeholder="Код заказа (необязательно)" autoCapitalize="characters" value={f.order_code} onChangeText={(v) => setF({ ...f, order_code: v })} />
-          <Input placeholder="Сообщение" multiline value={f.message} onChangeText={(v) => setF({ ...f, message: v })} />
+          <H>Қолдауға жазу</H>
+          <Input placeholder="Тақырып" value={f.subject} onChangeText={(v) => setF({ ...f, subject: v })} />
+          <Input placeholder="Тапсырыс коды (міндетті емес)" autoCapitalize="characters" value={f.order_code} onChangeText={(v) => setF({ ...f, order_code: v })} />
+          <Input placeholder="Хабарлама" multiline value={f.message} onChangeText={(v) => setF({ ...f, message: v })} />
           <Err>{err}</Err>
-          <Button title="Отправить" onPress={send} />
+          <Button title="Жіберу" onPress={send} />
         </Card>
       )}
-      {data && !data.tickets.length ? <Empty>Обращений нет</Empty> : null}
+      {data && !data.tickets.length ? <Empty>Сұрақ жоқ</Empty> : null}
       {data?.tickets.map((t) => (
         <Pressable key={t.id} onPress={() => push('ticket', { id: t.id, title: `#${t.id} ${t.subject}`, onClose: load })}>
           <Card>
             <View style={s.between}><T bold style={{ flex: 1 }}>#{t.id} {t.subject}</T><Badge status={t.status} text={TS[t.status]} /></View>
-            {staff ? <T muted size={13}>{t.contact_name} · {phone(t.contact_phone)}{t.order_code ? ' · заказ ' + t.order_code : ''}</T> : null}
+            {staff ? <T muted size={13}>{t.contact_name} · {phone(t.contact_phone)}{t.order_code ? ' · тапсырыс ' + t.order_code : ''}</T> : null}
             <T size={14} numberOfLines={2}>{t.last_message}</T>
             <T muted size={12}>{date(t.updated_at)}</T>
           </Card>
@@ -66,7 +66,7 @@ export function TicketChat({ id, onClose }) {
     catch (e) { alertError(e); }
   };
   const close = async () => { try { await api('POST', `/tickets/${id}/close`); onClose?.(); pop(); } catch (e) { alertError(e); } };
-  if (!data) return <Scroll error={error}><T muted>Загрузка…</T></Scroll>;
+  if (!data) return <Scroll error={error}><T muted>Жүктелуде…</T></Scroll>;
   const t = data.ticket;
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -77,7 +77,7 @@ export function TicketChat({ id, onClose }) {
           const mine = isStaff({ role: m.author_role });
           return (
             <View key={i} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? th.tint : th.card, borderColor: th.line, borderWidth: mine ? 0 : 1, borderRadius: 12, padding: 10 }}>
-              <T size={12} color={th.muted}>{m.author_name || 'Гость'} · {date(m.created_at)}</T>
+              <T size={12} color={th.muted}>{m.author_name || 'Қонақ'} · {date(m.created_at)}</T>
               <T>{m.body}</T>
             </View>
           );
@@ -85,13 +85,13 @@ export function TicketChat({ id, onClose }) {
       </ScrollView>
       {t.status !== 'closed' || isStaff(user) ? (
         <View style={{ padding: 12, gap: 8, borderTopWidth: 1, borderColor: th.line, backgroundColor: th.card }}>
-          <Input placeholder="Сообщение" value={msg} onChangeText={setMsg} multiline style={{ minHeight: 46 }} />
+          <Input placeholder="Хабарлама" value={msg} onChangeText={setMsg} multiline style={{ minHeight: 46 }} />
           <View style={s.row}>
-            <Button title="Отправить" onPress={send} style={{ flex: 1 }} />
-            {t.status !== 'closed' ? <Button kind="ghost" title="Закрыть" onPress={close} /> : null}
+            <Button title="Жіберу" onPress={send} style={{ flex: 1 }} />
+            {t.status !== 'closed' ? <Button kind="ghost" title="Жабу" onPress={close} /> : null}
           </View>
         </View>
-      ) : <View style={{ padding: 16 }}><T muted>Обращение закрыто</T></View>}
+      ) : <View style={{ padding: 16 }}><T muted>Сұрақ жабылды</T></View>}
     </KeyboardAvoidingView>
   );
 }

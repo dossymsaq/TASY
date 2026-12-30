@@ -39,18 +39,18 @@ function renderShell() {
     document.body.classList.toggle('team', team);
     $rail.dataset.user = u.id;
     const tabs = TABS[u.role].filter(([k]) => k !== 'profile');
-    $rail.innerHTML = `<a class="mark" href="/" aria-label="Жеткіз 750, на главную">750</a>
+    $rail.innerHTML = `<a class="mark" href="/" aria-label="TASY, басты бет">TASY</a>
       <div class="group">${tabs.map(([k, t]) => railBtn(k, TAB_ICONS[k], t)).join('')}</div>
       <div class="group">${railBtn('profile', 'gear', 'Профиль')}</div><div class="grow"></div>
-      <div class="group"><button data-act="theme" title="Сменить тему" aria-label="Сменить тему">${icon('moon')}<span>Сменить тему</span></button>
-      <button class="exit" data-act="logout" title="Выйти" aria-label="Выйти">${icon('exit')}<span>Выйти</span></button></div>`;
-    $top.innerHTML = `<span class="mark-m">Жеткіз 750</span>
-      ${team ? `<form class="find" data-form="staffSearch" role="search">${icon('search')}<input name="q" aria-label="Найти клиента" placeholder="Найти клиента"></form>
-      <button class="ib only-m" data-act="findToggle" aria-label="Поиск">${icon('search')}</button>
-      <button class="ib" data-act="tab" data-k="tickets" title="Обращения" aria-label="Обращения без ответа">${icon('chat')}<span class="n" id="nTickets"></span></button>
-      <button class="ib" data-act="bell" title="Задачи на сейчас" aria-label="Задачи на сейчас">${icon('bell')}<span class="n" id="nTasks"></span></button>` : '<span class="grow"></span>'}
+      <div class="group"><button data-act="theme" title="Түсті ауыстыру" aria-label="Түсті ауыстыру">${icon('moon')}<span>Түсті ауыстыру</span></button>
+      <button class="exit" data-act="logout" title="Шығу" aria-label="Шығу">${icon('exit')}<span>Шығу</span></button></div>`;
+    $top.innerHTML = `<span class="mark-m">TASY</span>
+      ${team ? `<form class="find" data-form="staffSearch" role="search">${icon('search')}<input name="q" aria-label="Клиент іздеу" placeholder="Клиент іздеу"></form>
+      <button class="ib only-m" data-act="findToggle" aria-label="Іздеу">${icon('search')}</button>
+      <button class="ib" data-act="tab" data-k="tickets" title="Сұрақтар" aria-label="Жауап күтіп тұрған сұрақтар">${icon('chat')}<span class="n" id="nTickets"></span></button>
+      <button class="ib" data-act="bell" title="Қазіргі тапсырмалар" aria-label="Қазіргі тапсырмалар">${icon('bell')}<span class="n" id="nTasks"></span></button>` : '<span class="grow"></span>'}
       <div class="me">${avatar(u.name)}<div><b style="font-weight:500">${esc(u.name)}</b><div class="small muted">${ROLE_NAMES[u.role]}</div></div></div>
-      <button class="ib only-m" data-act="menu" aria-label="Меню">${icon('menu')}</button>`;
+      <button class="ib only-m" data-act="menu" aria-label="Мәзір">${icon('menu')}</button>`;
   }
   $rail.querySelectorAll('[data-k]').forEach((b) => { const on = b.dataset.k === S.tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   document.body.classList.remove('menu');

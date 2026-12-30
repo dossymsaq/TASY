@@ -8,12 +8,12 @@ const crypto = require('node:crypto');
 const MODE = process.env.PAYMENT_MODE || 'mock';
 
 async function charge({ orderCode, payer, amount }) {
-  if (MODE !== 'mock') throw new Error('Платёжный провайдер не настроен');
+  if (MODE !== 'mock') throw new Error('Төлем жүйесі бапталмаған');
   return { ok: true, provider_ref: `MOCK-${orderCode}-${payer}-${crypto.randomBytes(3).toString('hex')}`, amount };
 }
 
 async function refund({ provider_ref }) {
-  if (MODE !== 'mock') throw new Error('Платёжный провайдер не настроен');
+  if (MODE !== 'mock') throw new Error('Төлем жүйесі бапталмаған');
   return { ok: true, provider_ref };
 }
 

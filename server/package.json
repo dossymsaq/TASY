@@ -1,7 +1,7 @@
 {
-  "name": "jetkiz750-server",
+  "name": "tasy-server",
   "version": "1.0.0",
-  "description": "Жеткіз 750 — доставка по Астане",
+  "description": "TASY — қала ішінде жеткізу",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning index.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"

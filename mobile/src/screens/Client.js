@@ -10,10 +10,10 @@ export function ClientOrders() {
   const pay = (o) => async () => { try { await api('POST', `/track/${o.code}/pay`); load(); } catch (e) { alertError(e); } };
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      {data && !data.orders.length ? <Empty>Посылок на ваш номер пока нет. Когда продавец оформит доставку, она появится здесь.</Empty> : null}
+      {data && !data.orders.length ? <Empty>Нөміріңізге әзірге сәлемдеме жоқ. Сатушы жеткізуді рәсімдегенде, ол осы жерде көрінеді.</Empty> : null}
       {data?.orders.map((o) => (
         <OrderCard key={o.id} o={o} showConfirm>
-          {!o.buyer_paid && o.status !== 'cancelled' ? <Button small title={`Оплатить доставку ${money(cfg.price_buyer)}`} onPress={pay(o)} /> : null}
+          {!o.buyer_paid && o.status !== 'cancelled' ? <Button small title={`Жеткізуге ${money(cfg.price_buyer)} төлеу`} onPress={pay(o)} /> : null}
         </OrderCard>
       ))}
     </Scroll>

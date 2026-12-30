@@ -73,12 +73,11 @@ export function Line({ icon, children, muted }) {
 export function Stat({ v, l }) {
   return <Card style={{ flexBasis: '45%', flexGrow: 1 }}><T bold size={24}>{v}</T><T muted size={13}>{l}</T></Card>;
 }
-export function Logo({ size = 18 }) {
+export function Logo({ size = 18, align = 'flex-start' }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: size * 0.4 }}>
-      <T bold size={size}>Жеткіз</T>
-      <View style={{ backgroundColor: t.brand, borderRadius: size * 0.45, paddingHorizontal: size * 0.4, paddingVertical: 1 }}><T bold size={size} color="#fff">750</T></View>
+    <View style={{ alignSelf: align, backgroundColor: t.brand, borderRadius: size * 0.45, paddingHorizontal: size * 0.5, paddingVertical: 2 }}>
+      <T bold size={size} color="#fff">TASY</T>
     </View>
   );
 }
