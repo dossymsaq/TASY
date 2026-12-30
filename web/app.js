@@ -65,7 +65,7 @@ function authView(mode = location.hash === '#register-seller' ? 'seller' : 'logi
   document.body.classList.remove('shell', 'team', 'menu');
   $tabs.innerHTML = '';
   const tab = (m, t) => `<button class="${mode === m ? 'on' : ''}" data-act="authMode" data-m="${m}">${t}</button>`;
-  $view.innerHTML = `<div class="card" style="max-width:480px;margin:24px auto">
+  $view.innerHTML = `<div class="auth"><aside><h2>Қала ішінде жеткізу 750 теңге</h2><img src="/img/rider.webp" width="900" height="1011" alt=""></aside><div class="card">
     <nav class="tabs" style="padding-top:0">${tab('login', 'Кіру')}${tab('seller', 'Сатушымын')}${tab('client', 'Сатып алушымын')}</nav>
     ${mode === 'login' ? `
       <form data-form="login" class="stack">
@@ -85,7 +85,7 @@ function authView(mode = location.hash === '#register-seller' ? 'seller' : 'logi
         <div><label>Құпиясөз</label><input name="password" type="password" minlength="6" required></div>
         <div class="err"></div><button class="btn block">Тіркелу</button>
       </form>`}
-  </div>`;
+  </div></div>`;
 }
 actions.authMode = (d) => authView(d.m);
 const forms = {};
