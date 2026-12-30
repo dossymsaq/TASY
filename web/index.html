@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <script src="/theme.js"></script>
-  <link rel="preload" as="image" href="/img/road.webp">
+  <link rel="preload" as="image" href="/img/city.webp">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="home">
@@ -21,6 +21,7 @@
 
 <main>
   <div class="poster">
+    <div class="view" aria-hidden="true"><div class="city"></div><div class="ground"><div class="trees"></div><div class="road"><i></i><i></i><i></i></div></div></div>
     <div class="wrap stage">
       <div class="pitch">
         <h1><span>Қала ішінде</span> <span class="or">жеткізу</span> <span>750 теңге</span></h1>
@@ -38,14 +39,18 @@
             <svg class="map" viewBox="0 0 200 170" preserveAspectRatio="xMidYMid slice">
               <rect width="200" height="170" fill="#f3f1ee"/><path d="M118 118h34v30h-34zM22 26h30v24H22z" fill="#dcebc9"/>
               <path d="M-5 60 205 30M-5 112 205 84M-5 158 205 134M36-5 58 175M92-5 112 175M150-5 172 175" stroke="#fff" stroke-width="7"/>
-              <path d="M142 40c4 26-50 18-52 46-1 16-24 14-30 34" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
-              <path d="M142 50c-10-11-16-17-16-25a16 16 0 0 1 32 0c0 8-6 14-16 25z" fill="#e8590c"/><path d="M134 24h16l-2-6h-12zM136 26v7h12v-7" fill="#fff"/>
-              <circle cx="60" cy="124" r="17" fill="#1b1b1b"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="53" cy="130" r="3"/><circle cx="67" cy="130" r="3"/><path d="M56 130h8l3-11h-4M50 124h9l3 4"/></g>
+              <path d="M142 46c4 24-50 16-52 44-1 16-24 14-30 34" fill="none" stroke="#b9b4ae" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>
+              <path id="way" d="M142 46c4 24-50 16-52 44-1 16-24 14-30 34" fill="none" stroke="#e8590c" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="50">
+                <animate attributeName="stroke-dashoffset" dur="7s" repeatCount="indefinite" keyTimes="0;.08;.82;1" values="100;100;0;0"/></path>
+              <path d="M142 50c-10-11-16-17-16-25a16 16 0 0 1 32 0c0 8-6 14-16 25z" fill="#1b1b1b"/><path d="M134 24h16l-2-6h-12zM136 26v7h12v-7" fill="#fff"/>
+              <circle cx="60" cy="134" r="15" fill="#e8590c"/><path d="M51 134l9-8 9 8M54 132v9h12v-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="translate(90 88)"><animateMotion dur="7s" repeatCount="indefinite" calcMode="linear" keyTimes="0;.08;.82;1" keyPoints="0;0;1;1" path="M52-42c4 24-50 16-52 44-1 16-24 14-30 34"/>
+                <circle r="14" fill="#1b1b1b" stroke="#fff" stroke-width="2.5"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="scale(-.85 .85)"><circle cx="-7" cy="5" r="3"/><circle cx="7" cy="5" r="3"/><path d="M-4 5h8l3-11H3M-10-1h9l3 4"/></g></g>
             </svg>
             <div class="s3"><span>Жеткізу ақысы</span><b>750 ₸</b><i>Алу коды: 4821</i></div>
           </div>
         </div>
-        <img class="rider" src="/img/rider.webp" width="900" height="1011" alt="">
+        <div class="rider"><div class="wind"><i></i><i></i><i></i></div><div class="bob"><img src="/img/rider.webp" width="900" height="1011" alt=""><div class="wheel front"><i></i></div><div class="wheel rear"><i></i></div></div></div>
       </div>
     </div>
   </div>
@@ -115,6 +120,37 @@
       f.outerHTML = '<p class="paid" role="status">Өтініміңіз қабылданды. Жақында хабарласамыз.</p>';
     } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
   });
+</script>
+<script>
+// Блоки выезжают с боков при прокрутке в обе стороны. Без JS и при «уменьшить движение» всё просто на месте
+{
+  const root = document.documentElement, poster = document.querySelector('.poster'), map = document.querySelector('.map');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 860px)');
+  const groups = ['.pitch h1 > span', '.clock, .pitch .row', '.perks li', '.band h2, .band form', '.route .card', '.feature'].map((q) => [...document.querySelectorAll(q)]);
+  document.querySelectorAll('section h2').forEach((h) => groups.push([h]));
+  groups.push([document.querySelector('.join > p')], [...document.querySelectorAll('#leadForm > div')]);
+  const items = groups.flat();
+  const place = () => groups.forEach((g) => g.forEach((el, i) => {
+    const alternate = narrow.matches || g.length < 4;
+    el.style.setProperty('--from', (alternate ? i % 2 === 0 : i < g.length / 2) ? -1 : 1);
+    el.style.setProperty('--wait', (narrow.matches ? i % 2 : i) * 80 + 'ms');
+  }));
+  const look = () => {
+    const h = innerHeight, on = poster.getBoundingClientRect().bottom > 0;
+    // Сдвиг идёт только вбок, поэтому верх и низ блока считаются верно и до его появления
+    const seen = items.map((el) => { const r = el.getBoundingClientRect(); return r.top < h * .93 && r.bottom > h * .04; });
+    items.forEach((el, i) => el.classList.toggle('in', seen[i]));
+    poster.classList.toggle('off', !on);
+    if (on && !calm.matches) map.unpauseAnimations(); else map.pauseAnimations();
+  };
+  const mode = () => { root.classList.toggle('anim', !calm.matches); if (calm.matches) map.setCurrentTime(3); place(); look(); };
+  let due = 0;
+  const queue = () => { due ||= requestAnimationFrame(() => { due = 0; look(); }); };
+  items.forEach((el) => el.classList.add('slide'));
+  mode();
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+  narrow.addEventListener('change', place); calm.addEventListener('change', mode);
+}
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
 </body>
