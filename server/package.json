@@ -4,6 +4,8 @@
   "description": "TASY — қала ішінде жеткізу",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning index.js",
+    "demo": "node --disable-warning=ExperimentalWarning index.js --demo",
+    "admin": "node --disable-warning=ExperimentalWarning admin.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
   },
   "keywords": [],

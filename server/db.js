@@ -1,9 +1,10 @@
 const { DatabaseSync } = require('node:sqlite');
 const crypto = require('node:crypto');
-const { DB_FILE } = require('./config');
+const { DB_FILE, DEMO } = require('./config');
 
 const db = new DatabaseSync(DB_FILE);
 db.exec(`
+PRAGMA busy_timeout = 5000;
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
@@ -115,22 +116,31 @@ function tx(fn) {
   catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
-// Демо-аккаунты при первом запуске
-function seed() {
-  const { n } = db.prepare('SELECT COUNT(*) AS n FROM users').get();
-  if (n > 0) return;
-  const ins = db.prepare(`INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)`);
-  const demo = [
-    ['admin', 'Әкімші', '77000000001', null, null, 'admin123'],
-    ['support', 'Айгерім (қолдау)', '77000000002', null, null, 'support123'],
-    ['courier', 'Ерлан (курьер)', '77000000003', null, null, 'courier123'],
-    ['seller', 'Дана', '77000000004', 'Dana Flowers', 'Мәңгілік Ел даңғылы, 55', 'seller123'],
-    ['client', 'Әсел', '77000000005', null, null, 'client123'],
-  ];
-  for (const [role, name, phone, shop, addr, pw] of demo) ins.run(role, name, phone, shop, addr, hashPassword(pw));
+// Пароли демо-аккаунтов известны всем, поэтому они работают только в демо-режиме
+const DEMO_USERS = [
+  ['admin', 'Әкімші', '77000000001', null, null, 'admin123'],
+  ['support', 'Айгерім (қолдау)', '77000000002', null, null, 'support123'],
+  ['courier', 'Ерлан (курьер)', '77000000003', null, null, 'courier123'],
+  ['seller', 'Дана', '77000000004', 'Dana Flowers', 'Мәңгілік Ел даңғылы, 55', 'seller123'],
+  ['client', 'Әсел', '77000000005', null, null, 'client123'],
+];
+function seedDemo() {
+  if (db.prepare('SELECT COUNT(*) AS n FROM users').get().n > 0) return;
+  const ins = db.prepare('INSERT INTO users (role,name,phone,shop_name,pickup_address,password_hash) VALUES (?,?,?,?,?,?)');
+  for (const [role, name, phone, shop, addr, pw] of DEMO_USERS) ins.run(role, name, phone, shop, addr, hashPassword(pw));
   console.log('Демо-аккаунттар жасалды (телефон / құпиясөз):');
-  for (const d of demo) console.log(`  ${d[0].padEnd(8)} ${d[2]} / ${d[5]}`);
+  for (const d of DEMO_USERS) console.log(`  ${d[0].padEnd(8)} ${d[2]} / ${d[5]}`);
 }
-seed();
+// В рабочей базе могли остаться демо-аккаунты: блокируем их, если пароль не меняли
+function blockDemo() {
+  for (const [, , phone, , , pw] of DEMO_USERS) {
+    const u = db.prepare('SELECT * FROM users WHERE phone = ? AND active = 1').get(phone);
+    if (!u || !checkPassword(pw, u.password_hash)) continue;
+    db.prepare('UPDATE users SET active = 0 WHERE id = ?').run(u.id);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+    console.log(`Демо-аккаунт бұғатталды: ${phone}`);
+  }
+}
+if (DEMO) seedDemo(); else blockDemo();
 
 module.exports = { db, hashPassword, checkPassword, tx };

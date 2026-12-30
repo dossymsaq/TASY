@@ -77,7 +77,7 @@ function Main() {
       <T bold size={18}>{bootErr}</T><T muted>Интернетті тексеріп, қайталап көріңіз</T><Button title="Қайталау" onPress={start} />
     </View>
   );
-  if (!user) return <Nav.Provider value={nav}><Auth onLogin={setUser} /></Nav.Provider>;
+  if (!user) return <Nav.Provider value={nav}><Auth cfg={cfg} onLogin={setUser} /></Nav.Provider>;
 
   const tabs = TABS[user.role];
   const top = stack[stack.length - 1];

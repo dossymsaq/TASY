@@ -4,8 +4,10 @@ const crypto = require('node:crypto');
 const cfg = require('./config');
 const { db, hashPassword, checkPassword, tx } = require('./db');
 const payments = require('./payments');
+const { startBackups } = require('./backup');
 
 const app = express();
+app.set('trust proxy', 'loopback, uniquelocal'); // за Caddy адрес клиента приходит в X-Forwarded-For
 app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => { // CORS для мобильного приложения
   res.set('Access-Control-Allow-Origin', '*');
@@ -119,7 +121,7 @@ api.use(crm.router);
 api.get('/config', (req, res) => res.json({
   city: cfg.CITY, price_seller: cfg.PRICE_SELLER, price_buyer: cfg.PRICE_BUYER,
   price_total: cfg.PRICE_SELLER + cfg.PRICE_BUYER, max_weight_kg: cfg.MAX_WEIGHT_KG,
-  districts: cfg.DISTRICTS, statuses: cfg.STATUSES, payment_mode: payments.MODE,
+  districts: cfg.DISTRICTS, statuses: cfg.STATUSES, payment_mode: payments.MODE, demo: cfg.DEMO,
 }));
 
 api.post('/auth/register', (req, res) => {
@@ -138,10 +140,23 @@ api.post('/auth/register', (req, res) => {
   res.status(201).json({ token: newSession(user.id), user: publicUser(user) });
 });
 
+// Защита от подбора пароля: 10 ошибок за 15 минут на пару «телефон + адрес»
+const LOGIN_TRIES = 10, LOGIN_WINDOW = 15 * 60e3;
+const loginFails = new Map();
+setInterval(() => { for (const [k, f] of loginFails) if (f.until < Date.now()) loginFails.delete(k); }, LOGIN_WINDOW).unref();
+
 api.post('/auth/login', (req, res) => {
   const phone = normPhone(req.body?.phone);
+  const key = `${phone} ${req.ip}`;
+  let f = loginFails.get(key);
+  if (f && f.until < Date.now()) f = null;
+  if (f?.n >= LOGIN_TRIES) fail(429, 'Құпиясөз тым көп рет қате терілді. 15 минуттан кейін қайталаңыз.');
   const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
-  if (!user || !checkPassword(String(req.body?.password || ''), user.password_hash)) fail(401, 'Телефон немесе құпиясөз қате');
+  if (!user || !checkPassword(String(req.body?.password || ''), user.password_hash)) {
+    loginFails.set(key, { n: (f?.n || 0) + 1, until: f?.until || Date.now() + LOGIN_WINDOW });
+    fail(401, 'Телефон немесе құпиясөз қате');
+  }
+  loginFails.delete(key);
   if (!user.active) fail(403, 'Аккаунт бұғатталған');
   res.json({ token: newSession(user.id), user: publicUser(user) });
 });
@@ -426,6 +441,12 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(cfg.PORT, () => console.log(`TASY іске қосылды: http://localhost:${cfg.PORT}`));
+  app.listen(cfg.PORT, () => {
+    console.log(`TASY іске қосылды: http://localhost:${cfg.PORT}`);
+    if (cfg.DEMO) return;
+    startBackups(db);
+    if (!db.prepare("SELECT 1 FROM users WHERE role = 'admin' AND active = 1").get()) console.log('Әкімші жоқ. Қосу үшін: npm run admin -- +77011234567 "Атыңыз"');
+    if (payments.MODE === 'mock') console.warn('НАЗАР АУДАРЫҢЫЗ: төлем сынақ режимінде, нақты ақша алынбайды.');
+  });
 }
 module.exports = app;

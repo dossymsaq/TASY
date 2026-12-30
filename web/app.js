@@ -72,7 +72,7 @@ function authView(mode = location.hash === '#register-seller' ? 'seller' : 'logi
         <div><label>Телефон</label><input name="phone" type="tel" placeholder="+7 7XX XXX XX XX" required></div>
         <div><label>Құпиясөз</label><input name="password" type="password" required></div>
         <div class="err"></div><button class="btn block">Кіру</button>
-        <p class="small muted">Демо: сатушы 77000000004 / seller123, сатып алушы 77000000005 / client123, курьер 77000000003 / courier123, әкімші 77000000001 / admin123, қолдау 77000000002 / support123</p>
+        ${S.cfg.demo ? '<p class="small muted">Демо: сатушы 77000000004 / seller123, сатып алушы 77000000005 / client123, курьер 77000000003 / courier123, әкімші 77000000001 / admin123, қолдау 77000000002 / support123</p>' : ''}
       </form>` : `
       <form data-form="register" class="stack">
         <input type="hidden" name="role" value="${mode}">

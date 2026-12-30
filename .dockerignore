@@ -1,0 +1,7 @@
+.git
+docs
+mobile
+**/node_modules
+**/*.sqlite*
+**/backups
+.env

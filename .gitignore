@@ -1,5 +1,7 @@
 node_modules/
-server/data.sqlite*
+server/*.sqlite*
+server/backups/
+.env
 mobile/.expo/
 mobile/dist/
 mobile/ios/

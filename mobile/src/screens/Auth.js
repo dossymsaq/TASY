@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { api, saveToken } from '../api';
 import { Button, Card, Chips, Err, H, Input, Logo, T, s } from '../ui';
 
-export default function Auth({ onLogin }) {
+export default function Auth({ cfg, onLogin }) {
   const [mode, setMode] = React.useState('login');
   const [f, setF] = React.useState({ phone: '', password: '', name: '', shop_name: '', pickup_address: '' });
   const [err, setErr] = React.useState('');
@@ -39,7 +39,7 @@ export default function Auth({ onLogin }) {
           <Input label="Құпиясөз" value={f.password} onChangeText={set('password')} secureTextEntry />
           <Err>{err}</Err>
           <Button title={mode === 'login' ? 'Кіру' : 'Тіркелу'} onPress={submit} />
-          {mode === 'login' ? <T muted size={12}>Демо: сатушы 77000000004/seller123 · сатып алушы 77000000005/client123 · курьер 77000000003/courier123 · әкімші 77000000001/admin123 · қолдау 77000000002/support123</T> : null}
+          {mode === 'login' && cfg?.demo ? <T muted size={12}>Демо: сатушы 77000000004/seller123 · сатып алушы 77000000005/client123 · курьер 77000000003/courier123 · әкімші 77000000001/admin123 · қолдау 77000000002/support123</T> : null}
         </Card>
       </ScrollView>
     </KeyboardAvoidingView>

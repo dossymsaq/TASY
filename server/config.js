@@ -1,7 +1,11 @@
 // Бизнес-правила сервиса TASY
+// Демо-режим (npm run demo): готовые аккаунты с открытыми паролями и отдельная база
+const DEMO = process.env.DEMO === '1' || process.argv.includes('--demo');
 module.exports = {
+  DEMO,
   PORT: Number(process.env.PORT || 3000),
-  DB_FILE: process.env.DB_FILE || __dirname + '/data.sqlite',
+  DB_FILE: process.env.DB_FILE || __dirname + (DEMO ? '/demo.sqlite' : '/data.sqlite'),
+  BACKUP_KEEP: 14, // сколько ежедневных копий базы хранить
   CITY: 'Астана',
   PRICE_SELLER: 750, // платит продавец (наш клиент)
   PRICE_BUYER: 750,  // платит покупатель продавца
