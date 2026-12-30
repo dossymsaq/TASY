@@ -117,7 +117,7 @@ dialog .card { border: 0; box-shadow: none; }
 .home .wrap { max-width: 1232px; }
 /* Постер светлый в обеих темах: он держится на фотографии */
 .poster { position: relative; overflow: hidden; color: #1b1b1b; background: #fdfdfd; --road: 172px; }
-.view { position: absolute; z-index: 0; inset: 0; overflow: hidden; }
+.view { position: absolute; z-index: 0; inset: 0; overflow: hidden; background: linear-gradient(#e6b061, #eebf78) 0 100% / 100% calc(var(--road) + 66px) no-repeat; }
 .city { position: absolute; left: 0; bottom: calc(var(--road) + 62px); height: 575px; width: calc(100% + 1740px); background: url(/img/city.webp) 0 100% / 1740px 575px repeat-x; translate: -1740px 0; }
 /* Белая дымка под текстом */
 .view::after { content: ""; position: absolute; inset: 0 0 var(--road); background: linear-gradient(90deg, rgba(255, 255, 255, .95) 30%, rgba(255, 255, 255, 0) 62%); }
