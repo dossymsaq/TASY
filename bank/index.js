@@ -5,6 +5,7 @@ const { db, tx } = require('./db');
 const { HttpError, fail, parseAmount, convert, systemAccount, post, transferLines, reconcile } = require('./ledger');
 const { hashPassword, checkPassword, sha, startSession, endSession, requireUser, limiter } = require('./auth');
 const { createClient, seed } = require('./clients');
+const { translate, accountName, operationTitle } = require('./public/i18n.mjs');
 
 const app = express();
 app.disable('x-powered-by');
@@ -195,7 +196,7 @@ api.post('/card/freeze', client, (req, res) => {
   res.json({ frozen: req.body.frozen });
 });
 
-const HISTORY = `SELECT e.id, e.amount, e.balance_after, e.account_id, a.name AS account_name, a.currency, o.type, o.note, o.created_at,
+const HISTORY = `SELECT e.id, e.amount, e.balance_after, e.account_id, a.name AS account_name, a.kind AS account_kind, a.currency, o.type, o.note, o.created_at,
     CASE WHEN o.user_id = a.user_id OR o.counter_title IS NULL THEN o.title ELSE o.counter_title END AS title
   FROM entries e JOIN accounts a ON a.id = e.account_id JOIN operations o ON o.id = e.operation_id WHERE a.user_id = ?`;
 api.get('/history', client, (req, res) => {
@@ -210,13 +211,14 @@ api.get('/spending', client, (req, res) => {
     FROM operations WHERE user_id = ? AND type IN ('transfer','payment') AND created_at > ? GROUP BY name ORDER BY total DESC`).all(req.user.id, since) });
 });
 api.get('/statement.csv', client, (req, res) => {
+  const lang = req.query.lang === 'kk' ? 'kk' : 'ru';
   // Апостроф не даёт Excel выполнить чужой текст как формулу
   const cell = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
   const money = (n) => (n / 100).toFixed(2).replace('.', ',');
   const lines = db.prepare(`${HISTORY} ORDER BY e.id DESC`).all(req.user.id).map((r) =>
-    [cell(r.created_at), cell(r.account_name), cell(r.title), cell(r.note), money(r.amount), r.currency, money(r.balance_after)].join(';'));
+    [cell(r.created_at), cell(accountName(lang, r.account_kind, r.account_name)), cell(operationTitle(lang, r.type, r.title)), cell(r.note), money(r.amount), r.currency, money(r.balance_after)].join(';'));
   res.attachment('sandyq-vypiska.csv').type('text/csv; charset=utf-8')
-    .send('\ufeff' + ['Дата (UTC);Счёт;Операция;Комментарий;Сумма;Валюта;Остаток', ...lines].join('\r\n'));
+    .send('\ufeff' + [['Дата (UTC)', 'Счёт', 'Операция', 'Комментарий', 'Сумма', 'Валюта', 'Остаток'].map((h) => translate(lang, h)).join(';'), ...lines].join('\r\n'));
 });
 
 // ---------- администратор ----------

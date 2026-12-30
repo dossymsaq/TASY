@@ -126,6 +126,8 @@ test('выписка не содержит исполняемых формул',
   await a.call('POST', '/transfer', { from: a.kzt, to: b.phone, amount: '10', note: '=1+1', key: key() });
   const r = await b.call('GET', '/statement.csv');
   assert.match(r.data, /"'=1\+1"/);
+  const kk = (await b.call('GET', '/statement.csv?lang=kk')).data;
+  assert.match(kk, /Күні \(UTC\);Шот;/); assert.match(kk, /"Теңгедегі шот";"Қош келдіңіз бонусы"/);
 });
 
 test('книга сходится, проводки нельзя изменить', () => {
