@@ -1,0 +1,11 @@
+{
+  "name": "tasy-demo",
+  "private": true,
+  "description": "TASY демосы: сайт пен сервер коды браузер ішінде жұмыс істейді",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "sql.js": "^1.17.0"
+  }
+}

@@ -10,6 +10,7 @@
 server/   API + дерекқор (Node.js 22, Express, SQLite), сайтты да осы береді
 web/      сайт: басты бет, барлық рөлдің кабинеті, /t/КОД бақылау беті (PWA)
 mobile/   iOS/Android қосымшасы (Expo / React Native)
+demo/     сілтемемен көрсетуге арналған демо: сайт пен сервер коды браузер ішінде жұмыс істейді (npm install && npm run build)
 ```
 
 ## Рөлдер

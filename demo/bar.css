@@ -1,0 +1,20 @@
+/* Панель демо */
+#demoBar { position: fixed; inset: auto 0 0; z-index: 21; background: #1b1b1b; color: #fff; padding: 8px 14px; display: flex; align-items: center; gap: 8px 18px; font-size: 13px; min-height: 60px; }
+#demoBar > span { flex: 1 1 auto; line-height: 1.35; }
+#demoBar i { font-style: normal; }
+#demoBar div { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+#demoBar button, #demoBar a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px solid #555; background: none; color: #fff; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
+#demoBar button:hover, #demoBar a:hover { background: #333; }
+#demoBar button.on { background: #e8590c; border-color: #e8590c; font-weight: 600; }
+#demoBar :focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+body { padding-bottom: 60px; }
+html body.shell #rail { bottom: 60px; }
+.toast { bottom: 76px; }
+.demoAsk { border: 0; padding: 0; background: none; width: min(420px, calc(100vw - 32px)); }
+.demoAsk::backdrop { background: rgba(0, 0, 0, .45); }
+@media (max-width: 900px) {
+  #demoBar { z-index: 18; flex-direction: column; align-items: stretch; padding: 8px 12px; min-height: 0; height: 88px; }
+  #demoBar > span { flex: none; }
+  #demoBar i { display: none; }
+  body { padding-bottom: 88px; } html body.shell #rail { bottom: 0; } .toast { bottom: 104px; }
+}
