@@ -27,6 +27,17 @@ test('рабочий режим', async (t) => {
   assert.equal(db.prepare('SELECT COUNT(*) n FROM users WHERE active = 1').get().n, 0);
   assert.equal((await (await fetch(base + '/config')).json()).demo, false);
 
+  // Четыре приложения раздаёт тот же сервер
+  const site = base.replace('/api', '');
+  for (const key of Object.keys(require('../../mobile/apps.json'))) {
+    const r = await fetch(`${site}/apps/${key}`);
+    assert.equal(r.status, 200);
+    assert.match(await r.text(), new RegExp(`TASY_APP = '${key}'`));
+    assert.equal((await fetch(`${site}/apps/${key}.webmanifest`)).status, 200);
+    assert.equal((await fetch(`${site}/apps/media/${key}.png`)).status, 200);
+  }
+  assert.equal((await fetch(site + '/apps/app.js')).status, 200);
+
   const admin = (...a) => spawnSync(process.execPath, ['admin.js', ...a], { cwd: root, env: process.env, encoding: 'utf8' });
   const pass = (r) => r.stdout.match(/Құпиясөз:\s+(\S+)/)[1];
   assert.equal(admin('123', 'Аты').status, 1);

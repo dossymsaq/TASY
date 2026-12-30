@@ -1,0 +1,18 @@
+{
+  "name": "TASY Әкімші",
+  "short_name": "TASY Әкімші",
+  "id": "/apps/admin",
+  "start_url": "/apps/admin",
+  "scope": "/apps/admin",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "kk",
+  "icons": [
+    {
+      "src": "media/admin.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

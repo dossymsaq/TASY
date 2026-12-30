@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>TASY қосымшалары</title>
+<meta name="claude:search" content="TASY қала ішінде жеткізу қызметінің төрт қосымшасы, қазақша: сатушы, бақылау, курьер, әкімші. Төртеуі бір ортақ базамен жұмыс істейді: сатушы берген тапсырысты курьер көріп алады, клиент жолын бақылайды, әкімші бәрін басқарады. Сарғыш түсті телефон экраны, delivery app demo, сынақ деректері.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#e4e1de, #0a0a0a); --ink: light-dark(#3d3d3d, #d0d0d0); --card: light-dark(#fff, #1e1e1e); --text: light-dark(#1b1b1b, #f1f1f1) }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { height: 100%; margin: 0 }
+body { background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center }
+button { font: inherit; cursor: pointer }
+#bar { width: 100%; max-width: 430px; display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 44px; flex: none; font-size: 13px }
+#net { flex: 1; min-width: 0 }
+#net::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #b98900 }
+#net.on::before { background: #1c9a5f } #net.off::before { background: #d92d20 }
+#bar button { font-weight: 600; color: inherit; background: none; border: 0; min-height: 44px; padding: 0 4px; text-decoration: underline; flex: none }
+#root { display: flex; flex: 1; min-height: 0; width: 100%; max-width: 430px; overflow: hidden }
+#root > p { margin: auto }
+body.run { overflow: hidden }
+#pick { width: 100%; max-width: 430px; padding: 28px 16px }
+#pick h1 { font: italic 900 40px/1.05 'Fira', 'Arial Narrow', sans-serif; text-transform: uppercase; color: var(--text); margin: 0 0 8px }
+#pick p { margin: 0 0 20px }
+#pick a { display: flex; align-items: center; gap: 14px; background: var(--card); color: var(--ink); text-decoration: none; border-radius: 18px; padding: 12px; margin-bottom: 10px }
+#pick img { width: 64px; height: 64px; border-radius: 15px; border: 1px solid #0002 }
+#pick b { display: block; color: var(--text); font-size: 18px }
+a:focus-visible, button:focus-visible { outline: 3px solid #e8590c; outline-offset: 2px }
+dialog { border: 0; border-radius: 20px; padding: 20px; max-width: 340px; background: var(--card); color: var(--text) }
+dialog::backdrop { background: #0008 }
+dialog p { margin: 0 0 16px }
+dialog div { display: flex; gap: 8px }
+dialog button { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid #8885; background: none; color: inherit; font-weight: 600 }
+dialog #yes { background: #e8590c; border-color: #e8590c; color: #fff }
+@font-face { font-family: 'Fira'; src: url(media/FiraSansExtraCondensed_900Black_Italic.ttf); font-style: italic; font-weight: 900; font-display: swap }
+</style>
+</head>
+<body>
+<main id="pick" hidden>
+<h1>Төрт қосымша, бір база</h1>
+<p>Бірінде жасаған өзгеріс қалғандарында да көрінеді. Бұл сынақ: нақты телефон мен құпиясөз жазбаңыз.</p>
+<!--APPS-->
+</main>
+<div id="bar" hidden><span id="net" role="status">Қосылуда…</span><button id="other" type="button">Қосымшалар</button><button id="reset" type="button">Басынан</button></div>
+<div id="root" hidden><p>Жүктелуде…</p></div>
+<dialog id="ask" aria-labelledby="q"><p id="q">Барлық құрылғыдағы сынақ деректері басынан басталады. Жалғастырасыз ба?</p><div><button id="no" type="button">Жоқ</button><button id="yes" type="button">Иә</button></div></dialog>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const KEYS = ['seller', 'client', 'courier', 'admin'];
+  const fromHash = () => { const h = location.hash.slice(1); return KEYS.includes(h) ? h : ''; };
+  const key = fromHash();
+  // Басқа қосымшаға ауысқанда бет жаңадан ашылады
+  addEventListener('hashchange', () => { if (fromHash() !== key) location.reload(); });
+  $('other').addEventListener('click', () => { location.hash = 'apps'; });
+  if (!key) $('pick').hidden = false;
+  else {
+    $('bar').hidden = $('root').hidden = false;
+    document.body.classList.add('run');
+    window.TASY_APP = key; window.TASY_DEMO = window.TASY_SHARED = true; window.TASY_SITE = 'https://tasy.example';
+    if (key === 'client') try { if (!localStorage.getItem('tasy_codes')) localStorage.setItem('tasy_codes', '["K7QX2M9A"]'); } catch {}
+    addEventListener('tasy-shared', (e) => { $('net').className = e.detail.mode; $('net').textContent = e.detail.text; });
+    // API сұраныстары ортақ базаға барады
+    const real = window.fetch.bind(window);
+    window.fetch = (url, opt) => { const m = String(url).match(/\/api(\/.*)$/); return m ? demoFetch(m[1], opt) : real(url, opt); };
+    // Көрермен таңдаған түс (data-theme) жүйе түсінен басым
+    const mm = window.matchMedia.bind(window), subs = new Set(), root = document.documentElement, Q = '(prefers-color-scheme: dark)';
+    const isDark = () => (root.dataset.theme || (mm(Q).matches ? 'dark' : 'light')) === 'dark';
+    const dark = { media: Q, get matches() { return isDark(); }, addListener: (f) => subs.add(f), removeListener: (f) => subs.delete(f), addEventListener: (_, f) => subs.add(f), removeEventListener: (_, f) => subs.delete(f) };
+    window.matchMedia = (q) => (/prefers-color-scheme:\s*dark/.test(q) ? dark : mm(q));
+    const themed = () => subs.forEach((f) => f({ matches: isDark(), media: Q }));
+    new MutationObserver(themed).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    mm(Q).addEventListener('change', themed);
+    $('reset').addEventListener('click', () => $('ask').showModal());
+    $('no').addEventListener('click', () => $('ask').close());
+    $('yes').addEventListener('click', async () => {
+      $('ask').close(); $('net').className = ''; $('net').textContent = 'Басынан басталуда…';
+      const err = await sharedReset();
+      if (err) { $('net').className = 'off'; $('net').textContent = err; } else location.reload();
+    });
+    const add = (src) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.body.append(s); });
+    add('sql-asm.js').then(() => add('backend.js')).then(() => add('app.js')).catch(() => { $('root').firstElementChild.textContent = 'Жүктелмеді. Бетті жаңартыңыз.'; });
+  }
+}
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ function RouteMap({ status }) {
 }
 
 const HEAD = { new: 'Тапсырыс қабылданды', ready: 'Курьер ізделуде', assigned: 'Курьер дүкенге барады', picked_up: 'Сәлемдемеңіз жолда!', delivered: 'Жеткізілді', cancelled: 'Тапсырыстан бас тартылды' };
-const getCode = (v) => { const m = String(v).trim().toUpperCase().match(/(?:\/T\/|#|^)([A-Z0-9]{6,12})\/?$/); return m ? m[1] : ''; };
+const getCode = (v) => { const m = String(v).trim().toUpperCase().match(/(?:\/T\/|#|^)([A-Z0-9]{8})\/?$/); return m ? m[1] : ''; };
 
 export default function Track() {
   const t = useTheme();
@@ -72,7 +72,7 @@ export default function Track() {
   }, [find]);
   React.useEffect(() => {
     if (!code) return undefined;
-    const timer = setInterval(() => api('GET', '/track/' + code).then(setData, () => {}), 15000);
+    const timer = setInterval(() => api('GET', '/track/' + code).then(setData, () => {}), 4000);
     return () => clearInterval(timer);
   }, [code]);
 

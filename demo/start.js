@@ -62,6 +62,7 @@ async function seedData() {
 }
 const ready = (async () => {
   SQL = await initSqlJs();
+  if (window.TASY_SHARED) return startShared();
   let fresh; try { fresh = !localStorage.getItem(DB_KEY); } catch { fresh = true; }
   try { app = load('./index'); }
   catch (e) { // сохранённая копия повреждена: начинаем заново
@@ -73,6 +74,7 @@ const ready = (async () => {
 })();
 window.demoFetch = async (url, { method, body, headers }) => {
   await ready;
+  if (window.TASY_SHARED) return sharedFetch(method, url, body && JSON.parse(body), (headers.Authorization || '').replace('Bearer ', ''));
   const r = await call(method, url, body && JSON.parse(body), (headers.Authorization || '').replace('Bearer ', ''));
   if (method !== 'GET') saveDb();
   return { ok: r.status < 400, status: r.status, json: async () => r.data };

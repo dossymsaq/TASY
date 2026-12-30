@@ -69,7 +69,9 @@ npx eas-cli@latest build -p android --profile courier                           
 
 Дүкенге жинамас бұрын `mobile/eas.json` ішіндегі әр профильдің `env` бөліміне `EXPO_PUBLIC_API_URL` (сервердің https мекенжайы) қосылуы керек.
 
-Қосымшалардың браузерде ашылатын демосы: `cd demo && npm install && npm run build && npm run apps` (`demo/dist-apps/`).
+Қосымшалардың веб-нұсқасын сервердің өзі береді: `/apps/seller`, `/apps/client`, `/apps/courier`, `/apps/admin`. Төртеуі бір дерекқормен жұмыс істейді, өзгеріс басқа экрандарда бірнеше секундта көрінеді. `mobile/` коды өзгерсе, `web/apps/` қалтасын жаңарту керек: `cd mobile && npm run build:web`.
+
+Серверсіз, ортақ базасы бар демо: `cd demo && npm install && npm run build && npm run apps` (`demo/dist-shared/`, төрт қосымша `#seller`, `#client`, `#courier`, `#admin` арқылы ашылады).
 
 ## Жұмысқа қоспас бұрын не керек
 

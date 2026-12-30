@@ -30,6 +30,7 @@ load.main = null;
 ${read('demo/node.js')}
 ${read('demo/express.js')}
 ${mods.join('\n')}
+${read('demo/shared.js')}
 ${read('demo/start.js')}
 })();
 `);

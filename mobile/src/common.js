@@ -19,7 +19,7 @@ export function useLoad(fn, deps = []) {
   React.useEffect(() => {
     let live = true;
     const quiet = () => { if (AppState.currentState !== 'background') fn().then((d) => { if (live) { setData(d); setError(''); } }, () => {}); };
-    const timer = setInterval(quiet, 20000);
+    const timer = setInterval(quiet, 4000);
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') quiet(); });
     return () => { live = false; clearInterval(timer); sub.remove(); };
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps

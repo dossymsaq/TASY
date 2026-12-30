@@ -24,7 +24,7 @@ let sql;
 def['node:sqlite'] = (module) => {
   module.exports.DatabaseSync = function () {
     let saved;
-    try { saved = localStorage.getItem(DB_KEY); } catch {}
+    try { saved = window.TASY_SHARED ? null : localStorage.getItem(DB_KEY); } catch {}
     sql = saved ? new SQL.Database(Uint8Array.from(atob(saved), (c) => c.charCodeAt(0))) : new SQL.Database();
     const rows = (q, args, one) => {
       const st = sql.prepare(q), out = [];
