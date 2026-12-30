@@ -76,9 +76,9 @@ export function TicketChat({ id, onClose }) {
         {data.messages.map((m, i) => {
           const mine = isStaff({ role: m.author_role });
           return (
-            <View key={i} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? '#dff4f8' : th.card, borderColor: th.line, borderWidth: mine ? 0 : 1, borderRadius: 12, padding: 10 }}>
-              <T size={12} color={mine ? '#31606b' : th.muted}>{m.author_name || 'Гость'} · {date(m.created_at)}</T>
-              <T color={mine ? '#0f2f38' : th.text}>{m.body}</T>
+            <View key={i} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? th.tint : th.card, borderColor: th.line, borderWidth: mine ? 0 : 1, borderRadius: 12, padding: 10 }}>
+              <T size={12} color={th.muted}>{m.author_name || 'Гость'} · {date(m.created_at)}</T>
+              <T>{m.body}</T>
             </View>
           );
         })}

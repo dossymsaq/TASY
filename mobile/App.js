@@ -1,10 +1,14 @@
 import React from 'react';
-import { ActivityIndicator, BackHandler, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Pressable, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { api, loadToken, saveToken } from './src/api';
 import { Nav } from './src/nav';
-import { Button, T, useTheme } from './src/ui';
+import { useFonts } from 'expo-font';
+import { Onest_400Regular } from '@expo-google-fonts/onest/400Regular';
+import { Onest_600SemiBold } from '@expo-google-fonts/onest/600SemiBold';
+import { Icon } from './src/icons';
+import { Button, FONT, Logo, T, useTheme } from './src/ui';
 import Auth from './src/screens/Auth';
 import Profile from './src/screens/Profile';
 import { NewOrder, SellerOrders, Shared } from './src/screens/Seller';
@@ -15,12 +19,15 @@ import { TicketChat, Tickets } from './src/screens/Support';
 
 // Вкладки для каждой роли: [ключ, иконка, подпись, экран]
 const TABS = {
-  seller: [['new', '➕', 'Заказ', NewOrder], ['orders', '📦', 'Мои заказы', SellerOrders], ['support', '💬', 'Поддержка', Tickets], ['profile', '👤', 'Профиль', Profile]],
-  client: [['orders', '📦', 'Посылки', ClientOrders], ['support', '💬', 'Поддержка', Tickets], ['profile', '👤', 'Профиль', Profile]],
-  courier: [['available', '🔔', 'Доступные', Available], ['mine', '🛵', 'Мои', Mine], ['done', '✅', 'История', Done], ['support', '💬', 'Помощь', Tickets], ['profile', '👤', 'Профиль', Profile]],
-  admin: [['dash', '📊', 'Обзор', Dashboard], ['orders', '📦', 'Заказы', Orders], ['couriers', '🛵', 'Курьеры', Couriers], ['users', '👥', 'Люди', Users], ['tickets', '💬', 'Обращения', Tickets]],
-  support: [['tickets', '💬', 'Обращения', Tickets], ['orders', '🔎', 'Заказы', Orders], ['profile', '👤', 'Профиль', Profile]],
+  seller: [['new', 'plus', 'Заказ', NewOrder], ['orders', 'orders', 'Мои заказы', SellerOrders], ['support', 'chat', 'Поддержка', Tickets], ['profile', 'user', 'Профиль', Profile]],
+  client: [['orders', 'orders', 'Посылки', ClientOrders], ['support', 'chat', 'Поддержка', Tickets], ['profile', 'user', 'Профиль', Profile]],
+  courier: [['available', 'box', 'Доступные', Available], ['mine', 'couriers', 'Мои', Mine], ['done', 'clock', 'История', Done], ['support', 'chat', 'Помощь', Tickets], ['profile', 'user', 'Профиль', Profile]],
+  admin: [['dash', 'dash', 'Обзор', Dashboard], ['orders', 'orders', 'Заказы', Orders], ['couriers', 'couriers', 'Курьеры', Couriers], ['users', 'users', 'Люди', Users], ['tickets', 'chat', 'Обращения', Tickets]],
+  support: [['tickets', 'chat', 'Обращения', Tickets], ['orders', 'orders', 'Заказы', Orders], ['profile', 'user', 'Профиль', Profile]],
 };
+const round = { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' };
+// Полные заголовки экранов там, где подпись вкладки сокращена
+const TITLES = { new: 'Новый заказ', available: 'Доступные заказы', mine: 'Мои доставки', users: 'Пользователи' };
 const STACK = { ticket: TicketChat, shared: Shared, deliver: Deliver, assign: Assign, profile: Profile };
 
 function Main() {
@@ -37,7 +44,12 @@ function Main() {
     try {
       setCfg(await api('GET', '/config'));
       if (await loadToken()) {
-        try { setUser((await api('GET', '/me')).user); } catch { await saveToken(null); }
+        try { setUser((await api('GET', '/me')).user); }
+        catch (e) {
+          // Выходим из аккаунта, только если сервер отклонил вход, а не при обрыве связи
+          if (![401, 403].includes(e.status)) throw e;
+          await saveToken(null);
+        }
       }
     } catch (e) { setBootErr(e.message); }
     setBoot(false);
@@ -71,26 +83,38 @@ function Main() {
   const top = stack[stack.length - 1];
   const current = tabs.find((t) => t[0] === tab) || tabs[0];
   const Screen = top ? STACK[top.name] : current[3];
-  const title = top ? top.params.title || '' : current[2];
+  const title = top ? top.params.title || '' : TITLES[current[0]] || current[2];
 
   return (
     <Nav.Provider value={nav}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 52, borderBottomWidth: 1, borderColor: th.line, backgroundColor: th.card, gap: 12 }}>
-        {top ? <Pressable onPress={nav.pop} hitSlop={12}><Text style={{ fontSize: 22, color: th.brand }}>‹ Назад</Text></Pressable> : <T bold size={18}>Жеткіз <T bold size={18} style={{ backgroundColor: '#fec50c', color: '#14212b' }}> 750 </T></T>}
-        <T bold numberOfLines={1} style={{ flex: 1, textAlign: 'right' }}>{title}</T>
-        {!top && user.role === 'admin' ? <Pressable onPress={() => nav.push('profile', { title: 'Профиль' })} hitSlop={12}><Text style={{ fontSize: 20 }}>👤</Text></Pressable> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 60, backgroundColor: th.card, gap: 12 }}>
+        {top ? <>
+          <Pressable onPress={nav.pop} hitSlop={8} accessibilityRole="button" accessibilityLabel="Назад" style={[round, { borderWidth: 1, borderColor: th.line }]}><Icon name="back" color={th.text} /></Pressable>
+          <T bold size={18} numberOfLines={1} style={{ flex: 1 }}>{title}</T>
+        </> : <>
+          <View style={{ flex: 1 }}><Logo /></View>
+          <Pressable onPress={() => (tabs.some((x) => x[0] === 'profile') ? setTab('profile') : nav.push('profile', { title: 'Профиль' }))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Профиль" style={[round, { backgroundColor: th.tint }]}>
+            <T bold color={th.link}>{(user.name || '?').trim().slice(0, 1).toUpperCase()}</T>
+          </Pressable>
+        </>}
       </View>
-      <View style={{ flex: 1 }}>
-        <Screen key={top ? stack.length + top.name : current[0]} {...(top?.params || {})} />
+      <View style={{ flex: 1, backgroundColor: th.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden' }}>
+        {!top ? <T bold size={24} accessibilityRole="header" style={{ paddingHorizontal: 16, paddingTop: 16 }}>{title}</T> : null}
+        <View style={{ flex: 1 }}>
+          <Screen key={top ? stack.length + top.name : current[0]} {...(top?.params || {})} />
+        </View>
       </View>
       {!top ? (
-        <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: th.line, backgroundColor: th.card }}>
-          {tabs.map(([k, icon, label]) => (
-            <Pressable key={k} onPress={() => setTab(k)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }} accessibilityRole="tab" accessibilityState={{ selected: k === current[0] }}>
-              <Text style={{ fontSize: 20, opacity: k === current[0] ? 1 : 0.5 }}>{icon}</Text>
-              <Text style={{ fontSize: 11, fontWeight: '600', color: k === current[0] ? th.brand : th.muted }}>{label}</Text>
-            </Pressable>
-          ))}
+        <View style={{ flexDirection: 'row', backgroundColor: th.card, borderTopWidth: 1, borderColor: th.line, paddingTop: 8, paddingBottom: 6 }}>
+          {tabs.map(([k, icon, label]) => {
+            const on = k === current[0];
+            return (
+              <Pressable key={k} onPress={() => setTab(k)} style={{ flex: 1, alignItems: 'center', gap: 3 }} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}>
+                <View style={[round, on && { backgroundColor: th.brand }]}><Icon name={icon} color={on ? '#fff' : th.text} /></View>
+                <T size={11} bold={on} color={on ? th.link : th.muted} numberOfLines={1}>{label}</T>
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </Nav.Provider>
@@ -99,11 +123,13 @@ function Main() {
 
 export default function App() {
   const th = useTheme();
+  // Если шрифт не загрузился, приложение откроется с системным
+  const [fonts, fontError] = useFonts({ [FONT.regular]: Onest_400Regular, [FONT.bold]: Onest_600SemiBold });
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: th.bg }} edges={['top', 'bottom']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: th.card }} edges={['top', 'bottom']}>
         <StatusBar style="auto" />
-        <Main />
+        {fonts || fontError ? <Main /> : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );

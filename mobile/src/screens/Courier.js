@@ -3,7 +3,7 @@ import { Linking, Switch, View } from 'react-native';
 import { api, money } from '../api';
 import { Empty, OrderCard, Scroll, alertError, useLoad } from '../common';
 import { useNav } from '../nav';
-import { Button, Card, Err, H, Input, T, s } from '../ui';
+import { Button, Card, Err, H, Input, Stat, T, s, useTheme } from '../ui';
 
 function useCourier() { return useLoad(() => api('GET', '/courier/orders')); }
 
@@ -31,7 +31,7 @@ export function Mine() {
             <Button small kind="ghost" title="Позвонить продавцу" onPress={() => Linking.openURL('tel:+' + o.seller_phone)} />
             <Button small title="Забрал у продавца" onPress={pickup(o)} />
           </> : null}
-          {o.status === 'picked_up' ? <Button small kind="sun" title="Вручить" onPress={() => push('deliver', { order: o, title: 'Вручение', onDone: load })} /> : null}
+          {o.status === 'picked_up' ? <Button small title="Вручить" onPress={() => push('deliver', { order: o, title: 'Вручение', onDone: load })} /> : null}
           <Button small kind="ghost" title="Маршрут 2ГИС" onPress={() => Linking.openURL(`https://2gis.kz/astana/search/${encodeURIComponent(o.address)}`)} />
         </OrderCard>
       ))}
@@ -40,6 +40,7 @@ export function Mine() {
 }
 
 export function Deliver({ order, onDone }) {
+  const th = useTheme();
   const { cfg, pop } = useNav();
   const [code, setCode] = React.useState('');
   const [cash, setCash] = React.useState(false);
@@ -55,11 +56,11 @@ export function Deliver({ order, onDone }) {
         <H>Заказ {order.code}</H>
         <T>{order.buyer_name} · {order.address}</T>
         <Input label="Код получения от покупателя" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={4} autoFocus style={{ fontSize: 28, letterSpacing: 8, textAlign: 'center' }} />
-        {order.buyer_paid ? <T bold color="#1f9d55">Покупатель оплатил онлайн</T> : (
-          <View style={s.between}><T style={{ flex: 1 }}>Получил {money(cfg.price_buyer)} наличными</T><Switch value={cash} onValueChange={setCash} /></View>
+        {order.buyer_paid ? <T bold color={th.ok}>Покупатель оплатил онлайн</T> : (
+          <View style={s.between}><T style={{ flex: 1 }}>Получил {money(cfg.price_buyer)} наличными</T><Switch trackColor={{ true: th.brand, false: '#a3a3a3' }} value={cash} onValueChange={setCash} /></View>
         )}
         <Err>{err}</Err>
-        <Button kind="sun" title="Подтвердить вручение" onPress={submit} />
+        <Button title="Подтвердить вручение" onPress={submit} />
       </Card>
     </Scroll>
   );
@@ -69,7 +70,7 @@ export function Done() {
   const { data, error, refreshing, load } = useCourier();
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      {data ? <Card><T bold size={24}>{data.done.length}</T><T muted>последних доставок</T></Card> : null}
+      {data ? <Stat v={data.done.length} l="последних доставок" /> : null}
       {data?.done.map((o) => <OrderCard key={o.id} o={o} />)}
     </Scroll>
   );

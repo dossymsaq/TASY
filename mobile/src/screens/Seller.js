@@ -3,7 +3,7 @@ import { Linking, Share, View } from 'react-native';
 import { API_URL, api, money } from '../api';
 import { Empty, OrderCard, Scroll, alertError, confirm, useLoad } from '../common';
 import { useNav } from '../nav';
-import { Button, Card, Chips, Err, H, Input, T, s } from '../ui';
+import { Button, Card, Chips, Err, H, Input, Stat, T, s } from '../ui';
 
 const trackLink = (o) => `${API_URL}/t/${o.code}`;
 export async function shareOrder(o, user, cfg) {
@@ -29,7 +29,6 @@ export function NewOrder() {
   return (
     <Scroll>
       <Card style={{ gap: 12 }}>
-        <H>Новая доставка</H>
         <T muted size={14}>Для вас — {money(cfg.price_seller)}. Покупатель платит {money(cfg.price_buyer)}. До {cfg.max_weight_kg} кг, только {cfg.city}.</T>
         <Input label="Имя покупателя" value={f.buyer_name} onChangeText={set('buyer_name')} />
         <Input label="Телефон покупателя" value={f.buyer_phone} onChangeText={set('buyer_phone')} keyboardType="phone-pad" placeholder="+7 7XX XXX XX XX" />
@@ -41,7 +40,7 @@ export function NewOrder() {
         <Input label="Адрес забора" value={f.pickup_address} onChangeText={set('pickup_address')} />
         <Input label="Комментарий курьеру" value={f.comment} onChangeText={set('comment')} multiline />
         <Err>{err}</Err>
-        <Button kind="sun" title={`Создать и оплатить ${money(cfg.price_seller)}`} onPress={submit} />
+        <Button title={`Создать и оплатить ${money(cfg.price_seller)}`} onPress={submit} />
       </Card>
     </Scroll>
   );
@@ -72,14 +71,14 @@ export function SellerOrders() {
   const act = (fn) => async () => { try { await fn(); load(); } catch (e) { alertError(e); } };
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      {data ? <View style={s.row}>
+      {data ? <View style={[s.row, { alignItems: 'stretch' }]}>
         {[[data.st.total || 0, 'всего'], [data.st.active || 0, 'в работе'], [data.st.delivered || 0, 'доставлено'], [money(data.st.spent), 'оплачено']].map(([v, l]) =>
-          <Card key={l} style={{ flexGrow: 1, minWidth: 140 }}><T bold size={22}>{v}</T><T muted size={13}>{l}</T></Card>)}
+          <Stat key={l} v={v} l={l} />)}
       </View> : null}
       {data && !data.orders.length ? <Empty>Заказов пока нет</Empty> : null}
       {data?.orders.map((o) => (
         <OrderCard key={o.id} o={o}>
-          {!o.seller_paid && o.status === 'new' ? <Button small kind="sun" title={`Оплатить ${money(cfg.price_seller)}`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
+          {!o.seller_paid && o.status === 'new' ? <Button small title={`Оплатить ${money(cfg.price_seller)}`} onPress={act(() => api('POST', `/seller/orders/${o.id}/pay`))} /> : null}
           {o.status !== 'cancelled' ? <Button small kind="ghost" title="Ссылка покупателю" onPress={() => shareOrder(o, user, cfg)} /> : null}
           {['new', 'ready'].includes(o.status) ? <Button small kind="ghost" title="Отменить" onPress={act(async () => {
             if (await confirm('Отменить заказ?', 'Оплата вернётся')) await api('POST', `/seller/orders/${o.id}/cancel`);

@@ -3,10 +3,9 @@ import { Pressable, View } from 'react-native';
 import { api, date, money, phone } from '../api';
 import { Empty, OrderCard, Scroll, alertError, confirm, useLoad } from '../common';
 import { useNav } from '../nav';
-import { Button, Card, Chips, Err, H, Input, T, s, useTheme } from '../ui';
+import { Button, Card, Chips, Err, H, Input, Stat, T, s, useTheme } from '../ui';
 
 const ROLES = { seller: 'Продавец', client: 'Покупатель', courier: 'Курьер', admin: 'Администратор', support: 'Поддержка' };
-const Stat = ({ v, l }) => <Card style={{ flexGrow: 1, minWidth: 150 }}><T bold size={22}>{v}</T><T muted size={13}>{l}</T></Card>;
 
 export function Dashboard() {
   const th = useTheme();
@@ -15,7 +14,7 @@ export function Dashboard() {
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
       {d ? <>
-        <View style={s.row}>
+        <View style={[s.row, { alignItems: 'stretch' }]}>
           <Stat v={money(d.revenue)} l="выручка всего" />
           <Stat v={money(d.revenueToday)} l="выручка сегодня" />
           <Stat v={d.ordersToday} l="заказов сегодня" />
@@ -43,6 +42,7 @@ export function Dashboard() {
 }
 
 export function Orders() {
+  const th = useTheme();
   const { user, cfg, push } = useNav();
   const [q, setQ] = React.useState('');
   const [status, setStatus] = React.useState('');
@@ -54,7 +54,7 @@ export function Orders() {
   const isAdmin = user.role === 'admin';
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
-      <Input placeholder="Код, телефон, имя или адрес" value={q} onChangeText={setQ} onSubmitEditing={() => setQuery({ q, status })} returnKeyType="search" />
+      <Input placeholder="Код, телефон, имя или адрес" value={q} onChangeText={setQ} onSubmitEditing={() => setQuery({ q, status })} returnKeyType="search" style={{ backgroundColor: th.card }} />
       <Chips value={status} onChange={(v) => { setStatus(v); setQuery({ q, status: v }); }} options={[['', 'Все'], ...Object.entries(cfg.statuses)]} />
       {data && !data.orders.length ? <Empty>Ничего не найдено</Empty> : null}
       {data?.orders.map((o) => (
@@ -71,6 +71,7 @@ export function Orders() {
 }
 
 export function Assign({ order, onDone }) {
+  const th = useTheme();
   const { pop } = useNav();
   const { data, error } = useLoad(() => api('GET', '/admin/couriers'));
   const pick = (c) => async () => {
@@ -80,7 +81,7 @@ export function Assign({ order, onDone }) {
     <Scroll error={error}>
       {data?.couriers.filter((c) => c.active).map((c) => (
         <Pressable key={c.id} onPress={pick(c)}>
-          <Card style={order.courier_id === c.id ? { borderColor: '#00a3bf', borderWidth: 2 } : null}>
+          <Card style={order.courier_id === c.id ? { borderColor: th.brand, borderWidth: 2 } : null}>
             <T bold>{c.name}</T><T muted size={14}>{phone(c.phone)} · в работе: {c.active_orders} · доставлено: {c.delivered}</T>
           </Card>
         </Pressable>
@@ -90,12 +91,13 @@ export function Assign({ order, onDone }) {
 }
 
 export function Couriers() {
+  const th = useTheme();
   const { data, error, refreshing, load } = useLoad(() => api('GET', '/admin/couriers'));
   return (
     <Scroll refreshing={refreshing} onRefresh={load} error={error}>
       {data?.couriers.map((c) => (
         <Card key={c.id}>
-          <View style={s.between}><T bold>{c.name}</T><T color={c.active ? '#1f9d55' : '#c27c00'} bold size={13}>{c.active ? 'активен' : 'заблокирован'}</T></View>
+          <View style={s.between}><T bold>{c.name}</T><T color={c.active ? th.ok : th.warn} bold size={13}>{c.active ? 'активен' : 'заблокирован'}</T></View>
           <T muted size={14}>{phone(c.phone)} · в работе: {c.active_orders} · доставлено: {c.delivered}</T>
         </Card>
       ))}

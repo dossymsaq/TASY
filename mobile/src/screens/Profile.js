@@ -2,11 +2,12 @@ import React from 'react';
 import { API_URL, api, phone } from '../api';
 import { Scroll } from '../common';
 import { useNav } from '../nav';
-import { Button, Card, Err, H, Input, T } from '../ui';
+import { Button, Card, Err, H, Input, T, useTheme } from '../ui';
 
 const ROLES = { seller: 'Продавец', client: 'Покупатель', courier: 'Курьер', admin: 'Администратор', support: 'Поддержка' };
 
 export default function Profile() {
+  const th = useTheme();
   const { user, setUser, logout } = useNav();
   const [f, setF] = React.useState({ name: user.name, shop_name: user.shop_name || '', pickup_address: user.pickup_address || '' });
   const [err, setErr] = React.useState('');
@@ -26,7 +27,7 @@ export default function Profile() {
           <Input label="Адрес забора по умолчанию" value={f.pickup_address} onChangeText={(v) => setF({ ...f, pickup_address: v })} />
         </> : null}
         <Err>{err}</Err>
-        {ok ? <T color="#1f9d55">Сохранено</T> : null}
+        {ok ? <T color={th.ok}>Сохранено</T> : null}
         <Button title="Сохранить" onPress={save} />
         <Button kind="ghost" title="Выйти" onPress={logout} />
       </Card>

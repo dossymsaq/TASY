@@ -13,7 +13,7 @@
     "android": {
       "package": "kz.jetkiz750.app",
       "adaptiveIcon": {
-        "backgroundColor": "#00a3bf",
+        "backgroundColor": "#e8590c",
         "foregroundImage": "./assets/android-icon-foreground.png"
       }
     },
@@ -25,7 +25,7 @@
     ],
     "scheme": "jetkiz750",
     "splash": {
-      "backgroundColor": "#00a3bf",
+      "backgroundColor": "#e8590c",
       "image": "./assets/icon.png",
       "resizeMode": "contain"
     }

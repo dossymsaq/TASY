@@ -1,7 +1,7 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { api, saveToken } from '../api';
-import { Button, Card, Chips, Err, H, Input, T, s } from '../ui';
+import { Button, Card, Chips, Err, H, Input, Logo, T, s } from '../ui';
 
 export default function Auth({ onLogin }) {
   const [mode, setMode] = React.useState('login');
@@ -24,8 +24,8 @@ export default function Auth({ onLogin }) {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[s.list, { paddingTop: 32 }]} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
-          <T bold size={30}>Жеткіз <T bold size={30} style={{ backgroundColor: '#fec50c', color: '#14212b' }}> 750 </T></T>
-          <T muted style={{ textAlign: 'center', marginTop: 6 }}>Доставка по Астане до 2 кг.{'\n'}750 ₸ платит продавец + 750 ₸ покупатель</T>
+          <Logo size={30} />
+          <T muted style={{ textAlign: 'center', marginTop: 10 }}>Доставка по Астане до 2 кг.{'\n'}750 ₸ платит продавец + 750 ₸ покупатель</T>
         </View>
         <Chips value={mode} onChange={(m) => { setMode(m); setErr(''); }} options={[['login', 'Вход'], ['seller', 'Я продавец'], ['client', 'Я покупатель']]} />
         <Card style={{ gap: 12 }}>

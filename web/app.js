@@ -361,7 +361,11 @@ async function start() {
   catch { $view.innerHTML = '<div class="card err">Сервер недоступен</div>'; return; }
   if (!store.token) return authView();
   try { S.user = (await api('GET', '/me')).user; }
-  catch { store.token = null; return authView(); }
+  catch (e) {
+    // Выходим из аккаунта, только если сервер отклонил вход, а не при обрыве связи
+    if (![401, 403].includes(e.status)) { $view.innerHTML = '<div class="card err">Нет связи с сервером. Обновите страницу.</div>'; return; }
+    store.token = null; return authView();
+  }
   go(TABS[S.user.role][0][0]);
   if (isStaff()) staffCounts();
 }
