@@ -34,7 +34,10 @@ function createClient({ firstName, lastName, phone, passwordHash }) {
 }
 
 async function seed() {
+  const production = process.env.NODE_ENV === 'production';
+  if (production && DEMO) throw new Error('Демо-режим на сервере запрещён: его пароли известны всем. Уберите BANK_DEMO');
   if (db.prepare('SELECT 1 FROM users LIMIT 1').get()) return;
+  if (production && (process.env.BANK_ADMIN_PASSWORD || '').length < 12) throw new Error('Задайте BANK_ADMIN_PASSWORD: не короче 12 символов');
   const adminPhone = '77000000001';
   const adminPassword = process.env.BANK_ADMIN_PASSWORD || (DEMO ? 'admin-demo' : crypto.randomBytes(9).toString('base64url'));
   const adminHash = await hashPassword(adminPassword);

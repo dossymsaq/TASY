@@ -1,0 +1,40 @@
+name: sandyq
+x-logs: &logs { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  app:
+    build: .
+    image: sandyq
+    pull_policy: build
+    init: true
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: 1
+      BANK_ADMIN_PASSWORD: ${BANK_ADMIN_PASSWORD:?Задайте BANK_ADMIN_PASSWORD в файле .env}
+    volumes: [data:/data]
+    logging: *logs
+
+  # Копия сразу после запуска и затем раз в сутки
+  backup:
+    image: sandyq
+    pull_policy: never   # только локальный образ, не чужой из реестра
+    init: true
+    restart: unless-stopped
+    depends_on: { app: { condition: service_healthy } }
+    command: ["node", "backup.js", "--daily"]
+    healthcheck: { disable: true }
+    volumes: [data:/data, backups:/backups]
+    logging: *logs
+
+  # Единственный, кто виден из интернета. Сам получает и продлевает сертификат HTTPS
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: { app: { condition: service_healthy } }
+    environment:
+      DOMAIN: ${DOMAIN:?Задайте DOMAIN в файле .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    logging: *logs
+
+volumes: { data: , backups: , caddy: }

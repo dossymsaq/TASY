@@ -255,6 +255,7 @@ api.post('/admin/clients/:id/topup', admin, (req, res) => {
 });
 
 api.use((req, res) => res.status(404).json({ error: 'Не найдено' }));
+app.get('/healthz', (req, res) => { db.prepare('SELECT 1 FROM users LIMIT 1').get(); res.json({ ok: true }); });
 app.use('/api', api);
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
@@ -266,5 +267,15 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
 module.exports = { app, seed };
 if (require.main === module) {
-  seed().then(() => app.listen(cfg.PORT, () => console.log(`Sandyq: http://localhost:${cfg.PORT}`)));
+  seed().then(() => {
+    const server = app.listen(cfg.PORT, (err) => {
+      if (err) { console.error(err.message); process.exit(1); }
+      console.log(`Sandyq: порт ${cfg.PORT}`);
+    });
+    const stop = () => { // дослушиваем начатые запросы и закрываем базу
+      server.close(() => { db.close(); process.exit(0); });
+      setTimeout(() => process.exit(1), 8000).unref();
+    };
+    process.on('SIGTERM', stop); process.on('SIGINT', stop);
+  }).catch((e) => { console.error(e.message); process.exit(1); });
 }

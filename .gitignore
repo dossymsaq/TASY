@@ -5,3 +5,5 @@ mobile/dist/
 mobile/ios/
 mobile/android/
 bank/bank.sqlite*
+bank/.env
+bank/backups/

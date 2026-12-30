@@ -45,8 +45,39 @@ npm test
 
 ## Размещение на сервере
 
-Нужен HTTPS. Задайте `NODE_ENV=production` (cookie только по HTTPS) и `TRUST_PROXY=1`, если перед приложением один nginx.
-Ограничитель попыток входа хранится в памяти, поэтому запускайте один процесс.
+Нужны VPS с Ubuntu (хватит 1 ГБ памяти), Docker с Compose и домен. DNS-запись `A` домена должна указывать на IP сервера,
+порты 80 и 443 — быть открыты. Сертификат HTTPS получит и продлит Caddy.
+
+```bash
+cd bank && cp .env.example .env && chmod 600 .env
+nano .env                          # DOMAIN и BANK_ADMIN_PASSWORD
+docker compose up -d --build
+docker compose ps                  # app должен быть healthy
+```
+
+Администратор входит с телефоном `77000000001` и паролем из `.env`. Регистрация открыта всем, кто знает адрес.
+
+| Задача | Команда в папке `bank/` |
+|---|---|
+| Обновить | `git pull && docker compose up -d --build` |
+| Журнал | `docker compose logs -f app` |
+| Сменить пароль любому пользователю | `docker compose exec app node set-password.js 77000000001` |
+| Сделать копию сейчас | `docker compose exec backup node backup.js` |
+| Скачать копии в папку `backups` | `docker compose cp backup:/backups ./backups` |
+
+Копии создаются раз в сутки, хранятся последние 14. Они лежат на том же сервере, поэтому регулярно скачивайте их
+в другое место: в них телефоны и хеши паролей клиентов. `docker compose down -v` удаляет и базу, и копии.
+
+Восстановление (подставьте имя файла из `docker compose exec backup ls /backups`):
+
+```bash
+docker compose stop app
+docker compose run --rm --no-deps backup sh -c 'rm -f /data/bank.sqlite-wal /data/bank.sqlite-shm && cp /backups/ИМЯ_ФАЙЛА /data/bank.sqlite'
+docker compose start app
+```
+
+Запускайте один экземпляр `app`: ограничитель попыток входа хранится в памяти.
+Без Docker нужны `NODE_ENV=production`, `BANK_ADMIN_PASSWORD`, `TRUST_PROXY=1` и HTTPS-прокси перед приложением.
 
 ## До настоящих денег
 
