@@ -24,7 +24,7 @@ test('обе оплаты наличными курьеру', async (t) => {
   const courier = await login('77000000003', 'courier123');
   const admin = await login('77000000001', 'admin123');
   const stats = async () => (await call('GET', '/admin/stats', null, admin)).data;
-  const create = async () => (await call('POST', '/seller/orders', { buyer_name: 'Ержан', buyer_phone: '77011112233', address: 'Сығанақ көшесі, 10', district: 'Нұра', item_desc: 'Кітап', weight_kg: 0.5, pay_now: true }, seller)).data.order;
+  const create = async () => (await call('POST', '/seller/orders', { buyer_name: 'Ержан', buyer_phone: '77011112233', address: 'Сығанақ көшесі, 10', district: 'Медеу', item_desc: 'Кітап', weight_kg: 0.5, pay_now: true }, seller)).data.order;
 
   assert.equal((await call('GET', '/config')).data.online_pay, false);
   const o = await create();

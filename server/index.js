@@ -56,11 +56,18 @@ function getOrder(id) {
   if (!o) fail(404, 'Тапсырыс табылмады');
   return o;
 }
+// Обещанный срок: «30.12, 22:00-ге дейін» по местному времени
+function deliverBy(createdAt) {
+  const d = new Date(Date.parse(createdAt.replace(' ', 'T') + 'Z') + cfg.UTC_OFFSET_HOURS * 3600e3);
+  if (d.getUTCHours() >= cfg.CUTOFF_HOUR) d.setUTCDate(d.getUTCDate() + 1);
+  const z = (n) => String(n).padStart(2, '0');
+  return `${z(d.getUTCDate())}.${z(d.getUTCMonth() + 1)}, ${cfg.DELIVER_UNTIL_HOUR}:00-ге дейін`;
+}
 function fullOrder(o, { hideConfirm = true } = {}) {
   const seller = db.prepare('SELECT name, shop_name, phone FROM users WHERE id = ?').get(o.seller_id);
   const courier = o.courier_id ? db.prepare('SELECT name, phone FROM users WHERE id = ?').get(o.courier_id) : null;
   const events = db.prepare('SELECT status, note, created_at FROM order_events WHERE order_id = ? ORDER BY id').all(o.id);
-  const r = { ...o, seller_paid: !!o.seller_paid, buyer_paid: !!o.buyer_paid, status_text: cfg.STATUSES[o.status], seller, courier, events };
+  const r = { ...o, seller_paid: !!o.seller_paid, buyer_paid: !!o.buyer_paid, status_text: cfg.STATUSES[o.status], deliver_by: deliverBy(o.created_at), seller, courier, events };
   if (hideConfirm) delete r.confirm_code;
   return r;
 }
@@ -121,7 +128,7 @@ const api = express.Router();
 api.use(crm.router);
 
 api.get('/config', (req, res) => res.json({
-  city: cfg.CITY, price_seller: cfg.PRICE_SELLER, price_buyer: cfg.PRICE_BUYER,
+  city: cfg.CITY, cutoff: `${cfg.CUTOFF_HOUR}:00`, deliver_until: `${cfg.DELIVER_UNTIL_HOUR}:00`, price_seller: cfg.PRICE_SELLER, price_buyer: cfg.PRICE_BUYER,
   price_total: cfg.PRICE_SELLER + cfg.PRICE_BUYER, max_weight_kg: cfg.MAX_WEIGHT_KG,
   districts: cfg.DISTRICTS, statuses: cfg.STATUSES, payment_mode: payments.MODE, online_pay: payments.ONLINE, demo: cfg.DEMO,
 }));

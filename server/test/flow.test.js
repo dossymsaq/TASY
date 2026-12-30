@@ -29,7 +29,7 @@ test('полный цикл доставки: 750 ₸ продавец + 750 ₸
   const admin = await login('77000000001', 'admin123');
   const client = await login('77000000005', 'client123');
 
-  const order0 = { buyer_name: 'Асель', buyer_phone: '+77000000005', address: 'ул. Кенесары, 40, кв 12', district: 'Есіл', item_desc: 'Букет', weight_kg: 2.5 };
+  const order0 = { buyer_name: 'Асель', buyer_phone: '+77000000005', address: 'ул. Кенесары, 40, кв 12', district: 'Бостандық', item_desc: 'Букет', weight_kg: 2.5 };
   let r = await call('POST', '/seller/orders', order0, seller);
   assert.equal(r.status, 400, 'вес больше 2 кг запрещён');
 
@@ -69,7 +69,7 @@ test('оплата наличными курьеру и отмена с возв
   const seller = await login('77000000004', 'seller123');
   const courier = await login('77000000003', 'courier123');
   const admin = await login('77000000001', 'admin123');
-  const base0 = { buyer_name: 'Ержан', buyer_phone: '77011112233', address: 'ул. Сыганак, 10', district: 'Нұра', item_desc: 'Книга', weight_kg: 0.5, pay_now: true };
+  const base0 = { buyer_name: 'Ержан', buyer_phone: '77011112233', address: 'ул. Сыганак, 10', district: 'Медеу', item_desc: 'Книга', weight_kg: 0.5, pay_now: true };
 
   const a = (await call('POST', '/seller/orders', base0, seller)).data.order;
   assert.equal(a.status, 'ready');
@@ -102,4 +102,17 @@ test('техподдержка: гость пишет, сотрудник отв
   assert.equal(t.ticket.status, 'answered');
   assert.equal(t.messages.length, 2);
   assert.equal((await call('GET', '/admin/users', null, support)).status, 403);
+});
+
+test('срок доставки: до 15:00 — сегодня, позже — завтра (время Алматы)', async () => {
+  const { db } = require('../db');
+  const { id, code } = db.prepare('SELECT id, code FROM orders LIMIT 1').get();
+  const at = async (utc) => {
+    db.prepare('UPDATE orders SET created_at = ? WHERE id = ?').run(utc, id);
+    return (await call('GET', '/track/' + code)).data.order.deliver_by;
+  };
+  assert.equal(await at('2026-12-30 09:59:59'), '30.12, 22:00-ге дейін');
+  assert.equal(await at('2026-12-30 10:00:00'), '31.12, 22:00-ге дейін');
+  assert.equal(await at('2026-12-31 18:30:00'), '01.01, 22:00-ге дейін');
+  assert.equal(await at('2026-12-31 19:30:00'), '01.01, 22:00-ге дейін');
 });

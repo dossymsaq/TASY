@@ -104,7 +104,7 @@ async function startShared() {
     const use = window.claude?.use;
     const store = use && await Promise.race([use('db'), wait(20000)]);
     if (!store) throw new Error('no store');
-    state = store.doc('shared/state'); lock = store.doc('shared/lock');
+    state = store.doc('shared/almaty'); lock = store.doc('shared/almaty-lock');
     const snap = await latest();
     if (snap.exists) await apply(snap.data());
     else await inQueue(async () => { // база бос: алғаш ашқан адам үлгі деректі бір рет толтырады

@@ -48,14 +48,14 @@ test('заявка с сайта проходит путь до активног
   assert.equal(c.stage, 'connected');
   assert.equal(c.source, 'instagram', 'источник лида сохраняется');
 
-  const order = { buyer_name: 'Асель', buyer_phone: '77000000005', address: 'ул. Кенесары, 40', district: 'Есіл', item_desc: 'Платье', weight_kg: 1, pay_now: true };
+  const order = { buyer_name: 'Асель', buyer_phone: '77000000005', address: 'ул. Кенесары, 40', district: 'Бостандық', item_desc: 'Платье', weight_kg: 1, pay_now: true };
   assert.equal((await call('POST', '/seller/orders', order, reg.data.token)).status, 201);
   [c] = await find({ q: 'madina' });
   assert.deepEqual([c.stage, c.orders, c.revenue, c.sleeping], ['active', 1, 750, false]);
 
   const o = (await call('GET', '/crm/overview')).data;
   assert.deepEqual([o.cur.active, o.cur.fresh, o.cur.conversion, o.cur.revenue], [1, 2, 50, 750]);
-  assert.equal(o.districts.find((d) => d.name === 'Есіл').orders, 1);
+  assert.equal(o.districts.find((d) => d.name === 'Бостандық').orders, 1);
   assert.equal(o.months.at(-1).revenue, 750);
   assert.equal((await call('GET', '/crm/overview?month=2020-01')).data.cur.total, 0);
   assert.equal((await call('GET', '/crm/overview?month=2020-13')).status, 400);

@@ -121,7 +121,7 @@ const DEMO_USERS = [
   ['admin', 'Әкімші', '77000000001', null, null, 'admin123'],
   ['support', 'Айгерім (қолдау)', '77000000002', null, null, 'support123'],
   ['courier', 'Ерлан (курьер)', '77000000003', null, null, 'courier123'],
-  ['seller', 'Дана', '77000000004', 'Dana Flowers', 'Мәңгілік Ел даңғылы, 55', 'seller123'],
+  ['seller', 'Дана', '77000000004', 'Dana Flowers', 'Достық даңғылы, 36', 'seller123'],
   ['client', 'Әсел', '77000000005', null, null, 'client123'],
 ];
 function seedDemo() {

@@ -31,7 +31,8 @@ async function load() {
         <div class="card stack">
           <div class="row between"><h2 style="margin:0">«${esc(shop)}» сәлемдемесі</h2>${badge(o)}</div>
           <div class="muted small">Тапсырыс <span class="code">${esc(o.code)}</span> · ${esc(o.item_desc)} · ${o.weight_kg} кг</div>
-          <div><b>Қайда:</b> ${esc(o.address)}, ${esc(o.district)} ауданы, Астана</div>
+          <div><b>Қайда:</b> ${esc(o.address)}, ${esc(o.district)} ауданы, Алматы</div>
+          ${active ? `<div><b>Қашан:</b> ${esc(o.deliver_by)}</div>` : ''}
           <div><b>Алушы:</b> ${esc(o.buyer_name)}</div>
           ${o.courier ? `<div><b>Курьер:</b> ${esc(o.courier.name)} · <a href="tel:+${esc(o.courier.phone)}">${phone(o.courier.phone)}</a></div>` : ''}
         </div>

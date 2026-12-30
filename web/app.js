@@ -28,6 +28,7 @@ function orderCard(o, extra = '') {
     <div class="small meta">${icon('box')}<span>${esc(o.item_desc)} · ${o.weight_kg} кг</span></div>
     <div class="small meta">${icon('store')}<span>Алып кету: ${esc(o.pickup_address)}${o.seller ? ` (${esc(o.seller.shop_name || o.seller.name)})` : ''}</span></div>
     <div class="small meta">${icon('pin')}<span>${esc(o.address)}, ${esc(o.district)} ауданы</span></div>
+    ${['delivered', 'cancelled'].includes(o.status) ? '' : `<div class="small meta">${icon('clock')}<span>${esc(o.deliver_by)}</span></div>`}
     ${o.comment ? `<div class="small muted meta">${icon('chat')}<span>${esc(o.comment)}</span></div>` : ''}
     <div class="small">Сатушы: <span class="${o.seller_paid ? 'paid' : 'unpaid'}">${o.seller_paid ? 'төленді' : 'төленбеді'}</span> ·
       Сатып алушы: <span class="${o.buyer_paid ? 'paid' : 'unpaid'}">${o.buyer_paid ? 'төленді' : 'төленбеді'}</span></div>
@@ -173,7 +174,7 @@ VIEWS.seller = {
   new: async () => {
     const c = S.cfg;
     return `<div class="card" style="max-width:760px">
-      <p class="muted small">Қала ішінде жеткізу — <b>${money(c.price_seller)}</b>${c.online_pay ? '' : ', курьерге қолма-қол төлейсіз'}. Салмағы ${c.max_weight_kg} кг-ға дейін, тек ${c.city} ішінде.<br>Сатып алушы да ${money(c.price_buyer)} төлейді.</p>
+      <p class="muted small">Қала ішінде жеткізу — <b>${money(c.price_seller)}</b>${c.online_pay ? '' : ', курьерге қолма-қол төлейсіз'}. Салмағы ${c.max_weight_kg} кг-ға дейін, тек ${c.city} ішінде.<br>${c.cutoff}-ге дейін берсеңіз, сол күні ${c.deliver_until}-ге дейін жетеді, кейінгісі ертең жетеді.<br>Сатып алушы да ${money(c.price_buyer)} төлейді.</p>
       <form data-form="createOrder" class="fields">
         <div><label>Сатып алушының аты</label><input name="buyer_name" required></div>
         <div><label>Сатып алушының телефоны</label><input name="buyer_phone" type="tel" placeholder="+7 7XX XXX XX XX" required></div>
@@ -251,7 +252,7 @@ VIEWS.courier = {
     return list(mine, (o) => orderCard(o, `
       ${o.status === 'assigned' ? `<a class="btn ghost sm" href="tel:+${esc(o.seller_phone)}">Сатушыға қоңырау шалу</a><button class="btn sm" data-act="pickup" data-id="${o.id}" data-paid="${o.seller_paid ? 1 : 0}">Сатушыдан алдым</button>` : ''}
       ${o.status === 'picked_up' ? `<button class="btn sun sm" data-act="deliverDlg" data-id="${o.id}" data-paid="${o.buyer_paid ? 1 : 0}">Тапсыру</button>` : ''}
-      <a class="btn ghost sm" target="_blank" rel="noopener" href="https://2gis.kz/astana/search/${encodeURIComponent(o.address)}">2ГИС бағыты</a>`), 'Орындалып жатқан жеткізу жоқ');
+      <a class="btn ghost sm" target="_blank" rel="noopener" href="https://2gis.kz/almaty/search/${encodeURIComponent(o.address)}">2ГИС бағыты</a>`), 'Орындалып жатқан жеткізу жоқ');
   },
   done: async () => {
     const { done } = await courierLoad();

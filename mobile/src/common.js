@@ -85,6 +85,7 @@ export function OrderCard({ o, children, showConfirm }) {
       <Line icon="box">{o.item_desc} · {o.weight_kg} кг</Line>
       <Line icon="store">{o.pickup_address}{o.seller ? ` (${o.seller.shop_name || o.seller.name})` : ''}</Line>
       <Line icon="pin">{o.address}, {o.district} ауданы</Line>
+      {!['delivered', 'cancelled'].includes(o.status) ? <Line icon="clock">{o.deliver_by}</Line> : null}
       {o.comment ? <Line icon="chat" muted>{o.comment}</Line> : null}
       <View style={[s.row, { columnGap: 14, rowGap: 2 }]}><T size={14}>Сатушы: <Paid ok={o.seller_paid} /></T><T size={14}>Сатып алушы: <Paid ok={o.buyer_paid} /></T></View>
       {o.courier ? <Line icon="couriers">{o.courier.name} · {phone(o.courier.phone)}</Line> : null}

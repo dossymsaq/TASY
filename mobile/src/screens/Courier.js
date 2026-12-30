@@ -37,7 +37,7 @@ export function Mine() {
           </> : null}
           {o.status === 'picked_up' ? <Button small title="Тапсыру" onPress={() => push('deliver', { order: o, title: 'Тапсыру', onDone: load })} /> : null}
           {o.status === 'picked_up' ? <Button small kind="ghost" title="Сатып алушыға қоңырау" onPress={() => openLink('tel:+' + o.buyer_phone)} /> : null}
-          <Button small kind="ghost" title="2ГИС бағыты" onPress={() => openLink(`https://2gis.kz/astana/search/${encodeURIComponent(o.status === 'assigned' ? o.pickup_address : o.address)}`)} />
+          <Button small kind="ghost" title="2ГИС бағыты" onPress={() => openLink(`https://2gis.kz/almaty/search/${encodeURIComponent(o.status === 'assigned' ? o.pickup_address : o.address)}`)} />
         </OrderCard>
       ))}
     </Scroll>

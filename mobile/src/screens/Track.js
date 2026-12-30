@@ -112,6 +112,7 @@ export default function Track() {
         <Line icon="store">{o.seller.shop_name || o.seller.name}</Line>
         <Line icon="box">{o.item_desc} · {o.weight_kg} кг</Line>
         <Line icon="pin">{o.address}, {o.district} ауданы</Line>
+        {live ? <Line icon="clock">{o.deliver_by}</Line> : null}
         {o.courier ? <><Line icon="couriers">{o.courier.name} · {phone(o.courier.phone)}</Line>
           {live ? <Button kind="ghost" title="Курьерге қоңырау шалу" onPress={() => openLink('tel:+' + o.courier.phone)} /> : null}</> : null}
       </Card>

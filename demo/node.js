@@ -19,7 +19,7 @@ def['node:crypto'] = (module) => {
   };
 };
 // База живёт в памяти, копия хранится в localStorage этого браузера
-const DB_KEY = 'tasy_demo_db_1';
+const DB_KEY = 'tasy_demo_db_2';
 let sql;
 def['node:sqlite'] = (module) => {
   module.exports.DatabaseSync = function () {

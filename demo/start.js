@@ -13,9 +13,9 @@ async function seedData() {
   const run = (q, ...a) => db.prepare(q).run(...a);
   const login = async (phone, password) => (await call('POST', '/auth/login', { phone, password })).data.token;
   const admin = await login('77000000001', 'admin123'), courier = await login('77000000003', 'courier123'), dana = await login('77000000004', 'seller123'), client = await login('77000000005', 'client123');
-  const streets = ['Кенесары көшесі, 40', 'Сығанақ көшесі, 10', 'Тәуелсіздік даңғылы, 21', 'Абай даңғылы, 8', 'Тұран даңғылы, 37'];
+  const streets = [['Төле би көшесі, 187', 'Алмалы'], ['Сәтбаев көшесі, 30', 'Бостандық'], ['Достық даңғылы, 89', 'Медеу'], ['Жандосов көшесі, 98', 'Әуезов'], ['Сүйінбай даңғылы, 211', 'Жетісу']];
   const items = ['Гүл шоғы', 'Көйлек', 'Кітап', 'Косметика', 'Құжат'], buyers = ['Әсел', 'Ержан', 'Мөлдір', 'Санжар', 'Айша'];
-  const order = async (token, i) => (await call('POST', '/seller/orders', { buyer_name: buyers[i % 5], buyer_phone: i % 5 ? '7700000002' + (i % 5) : '77000000005', address: streets[(i * 2) % 5], district: cfg.DISTRICTS[[2, 1, 3, 2, 0, 4, 2, 1, 3, 2, 0][i % 11]], item_desc: items[(i * 3) % 5], weight_kg: [0.5, 1, 1.5, 2][i % 4] }, token)).data.order;
+  const order = async (token, i) => (await call('POST', '/seller/orders', { buyer_name: buyers[i % 5], buyer_phone: i % 5 ? '7700000002' + (i % 5) : '77000000005', address: streets[(i * 2) % 5][0], district: streets[(i * 2) % 5][1], item_desc: items[(i * 3) % 5], weight_kg: [0.5, 1, 1.5, 2][i % 4] }, token)).data.order;
   const deliver = async (o) => {
     await call('POST', `/courier/orders/${o.id}/take`, {}, courier);
     await call('POST', `/courier/orders/${o.id}/pickup`, { cash_received: true }, courier);
@@ -34,7 +34,7 @@ async function seedData() {
     const phone = '7700000001' + i;
     await call('POST', '/leads', { name, phone, shop_name, source, comment: 'Күніне бірнеше тапсырыс' });
     if (i < 4) {
-      const { token } = (await call('POST', '/auth/register', { role: 'seller', name, phone, password: 'demo123', shop_name, pickup_address: 'Достық көшесі, ' + (5 + i) })).data;
+      const { token } = (await call('POST', '/auth/register', { role: 'seller', name, phone, password: 'demo123', shop_name, pickup_address: 'Достық даңғылы, ' + (5 + i) })).data;
       for (let k = 0; k < n; k++) {
         const o = await order(token, k + i);
         if (k % 7 === 5) await call('POST', `/admin/orders/${o.id}/cancel`, { reason: 'сатып алушы бас тартты' }, admin); else await deliver(o);
