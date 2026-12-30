@@ -99,7 +99,7 @@ async function crmOverview() {
       ${kpi('layers', 'Новые, сделавшие заказ', cur.conversion === null ? '—' : cur.conversion + '%', crmDelta(cur.conversion, prev.conversion, partial, true))}
       ${kpi('userPlus', 'Новые клиенты', cur.fresh, crmDelta(cur.fresh, prev.fresh, partial))}
     </div>
-    <div class="over">
+    <div class="ovw">
       <div class="card main"><div class="cardhead"><h3>Последняя активность</h3>
           <select class="pill" data-crm-filter="stage" aria-label="Этап"><option value="">Все этапы</option>${crmOptions(d.stages, crm.stage)}</select>
           <button class="ib" data-act="crmMode" data-m="list" aria-label="Открыть всех клиентов">${icon('arrow')}</button></div>

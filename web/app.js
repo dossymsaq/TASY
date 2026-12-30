@@ -25,13 +25,13 @@ function orderCard(o, extra = '') {
   return `<div class="card order">
     <div class="row between"><span class="code">${esc(o.code)}</span>${badge(o)}</div>
     <div><b>${esc(o.buyer_name)}</b> · <a href="tel:+${esc(o.buyer_phone)}">${phone(o.buyer_phone)}</a></div>
-    <div class="small">📦 ${esc(o.item_desc)} · ${o.weight_kg} кг</div>
-    <div class="small">🏬 Забор: ${esc(o.pickup_address)}${o.seller ? ` (${esc(o.seller.shop_name || o.seller.name)})` : ''}</div>
-    <div class="small">📍 ${esc(o.address)}, р-н ${esc(o.district)}</div>
-    ${o.comment ? `<div class="small muted">💬 ${esc(o.comment)}</div>` : ''}
+    <div class="small meta">${icon('box')}<span>${esc(o.item_desc)} · ${o.weight_kg} кг</span></div>
+    <div class="small meta">${icon('store')}<span>Забор: ${esc(o.pickup_address)}${o.seller ? ` (${esc(o.seller.shop_name || o.seller.name)})` : ''}</span></div>
+    <div class="small meta">${icon('pin')}<span>${esc(o.address)}, р-н ${esc(o.district)}</span></div>
+    ${o.comment ? `<div class="small muted meta">${icon('chat')}<span>${esc(o.comment)}</span></div>` : ''}
     <div class="small">Продавец: <span class="${o.seller_paid ? 'paid' : 'unpaid'}">${o.seller_paid ? 'оплачено' : 'не оплачено'}</span> ·
       Покупатель: <span class="${o.buyer_paid ? 'paid' : 'unpaid'}">${o.buyer_paid ? 'оплачено' : 'не оплачено'}</span></div>
-    ${o.courier ? `<div class="small">🛵 ${esc(o.courier.name)} · ${phone(o.courier.phone)}</div>` : ''}
+    ${o.courier ? `<div class="small meta">${icon('couriers')}<span>${esc(o.courier.name)} · ${phone(o.courier.phone)}</span></div>` : ''}
     <details><summary>История</summary>${timeline(o.events)}</details>
     ${extra ? `<div class="row">${extra}</div>` : ''}
   </div>`;
@@ -62,9 +62,8 @@ document.addEventListener('submit', async (e) => {
 
 // ---------- auth ----------
 function authView(mode = location.hash === '#register-seller' ? 'seller' : 'login') {
-  document.body.classList.remove('staff', 'dark', 'menu');
+  document.body.classList.remove('shell', 'team', 'menu');
   $tabs.innerHTML = '';
-  document.getElementById('who').textContent = '';
   const tab = (m, t) => `<button class="${mode === m ? 'on' : ''}" data-act="authMode" data-m="${m}">${t}</button>`;
   $view.innerHTML = `<div class="card" style="max-width:480px;margin:24px auto">
     <nav class="tabs" style="padding-top:0">${tab('login', 'Вход')}${tab('seller', 'Я продавец')}${tab('client', 'Я покупатель')}</nav>
@@ -97,16 +96,17 @@ actions.logout = async () => { try { await api('POST', '/auth/logout'); } catch 
 // ---------- layout ----------
 const isStaff = () => ['admin', 'support'].includes(S.user?.role);
 function renderTabs() {
-  if (isStaff()) return staffShell();
-  $tabs.innerHTML = TABS[S.user.role].map(([k, t]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${t}</button>`).join('');
-  document.getElementById('who').textContent = `${S.user.name} · ${ROLE_NAMES[S.user.role]}`;
+  // На телефоне у продавца, покупателя и курьера вкладки видны сразу, без меню
+  $tabs.innerHTML = isStaff() ? '' : TABS[S.user.role].map(([k, t]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${t}</button>`).join('');
+  $tabs.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  renderShell();
 }
 actions.tab = (d) => go(d.k);
 async function go(tab) {
   S.tab = tab; renderTabs();
   const view = VIEWS[S.user.role][tab] || VIEWS.common[tab];
   $view.innerHTML = '<p class="muted">Загрузка…</p>';
-  try { const html = await view(); $view.innerHTML = (isStaff() && tab !== 'crm' ? staffTitle(tab) : '') + html; }
+  try { const html = await view(); $view.innerHTML = (tab !== 'crm' ? shellTitle(tab) : '') + html; }
   catch (e) { if (e.status === 401) { store.token = null; return authView('login'); } $view.innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
 }
 const reload = () => go(S.tab);
@@ -116,7 +116,6 @@ const VIEWS = { common: {} };
 VIEWS.common.profile = async () => {
   const u = S.user;
   return `<div class="card" style="max-width:520px">
-    <h2>Профиль</h2>
     <form data-form="profile" class="stack">
       <div><label>Имя</label><input name="name" value="${esc(u.name)}" required></div>
       <div><label>Телефон</label><input value="${phone(u.phone)}" disabled></div>
@@ -174,7 +173,6 @@ VIEWS.seller = {
   new: async () => {
     const c = S.cfg;
     return `<div class="card" style="max-width:760px">
-      <h2>Новая доставка</h2>
       <p class="muted small">Стоимость для вас — <b>${money(c.price_seller)}</b>. Покупатель оплачивает ${money(c.price_buyer)} по ссылке или курьеру. Вес — до ${c.max_weight_kg} кг, только ${c.city}.</p>
       <form data-form="createOrder" class="fields">
         <div><label>Имя покупателя</label><input name="buyer_name" required></div>

@@ -1,4 +1,4 @@
-// Каркас кабинета сотрудников: боковое меню, верхняя панель, тема, подсказки графиков
+// Каркас личных кабинетов: боковое меню, верхняя панель, тема, подсказки графиков
 const ICONS = {
   dash: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.900 3.500 5.500"/>',
@@ -17,25 +17,26 @@ const ICONS = {
   arrow: '<path d="M7 17L17 7M8.500 7H17v8.500"/>',
   upload: '<path d="M12 15.500V4M7.500 8L12 3.500 16.500 8M4 14.500V20h16v-5.500"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4.500V9h4.500M4 13a8 8 0 0 0 14.500 3.500L20 15M20 19.500V15h-4.500"/>',
+  plus: '<circle cx="12" cy="12" r="8.500"/><path d="M12 8.500v7M8.500 12h7"/>',
+  box: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  store: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9.500 20v-5.500h5V20"/>',
+  pin: '<path d="M12 21c4.500-4.500 7-8 7-11a7 7 0 0 0-14 0c0 3 2.500 6.500 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
   layers: '<path d="M12 3.500l8.500 4.500L12 12.500 3.500 8zM3.500 12l8.500 4.500 8.500-4.500M3.500 16l8.500 4.500 8.500-4.500"/>',
 };
 const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
-const TAB_ICONS = { dash: 'dash', crm: 'users', orders: 'orders', couriers: 'couriers', users: 'shield', tickets: 'chat', profile: 'gear' };
+const TAB_ICONS = { dash: 'dash', crm: 'users', orders: 'orders', couriers: 'couriers', users: 'shield', tickets: 'chat', support: 'chat', new: 'plus', available: 'box', mine: 'couriers', done: 'clock', profile: 'gear' };
 const avatar = (name) => `<span class="ava" aria-hidden="true">${esc(String(name || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map((w) => [...w][0] || '').join('').toUpperCase() || '?')}</span>`;
-
-const theme = {
-  get dark() { let t; try { t = localStorage.getItem('jt_theme'); } catch {} return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; },
-  set dark(v) { try { localStorage.setItem('jt_theme', v ? 'dark' : 'light'); } catch {} document.body.classList.toggle('dark', v); },
-};
 
 const $rail = document.getElementById('rail');
 const $top = document.getElementById('staffTop');
 const railBtn = (k, i, t) => `<button data-act="tab" data-k="${k}" title="${t}" aria-label="${t}">${icon(i)}<span>${t}</span></button>`;
-function staffShell() {
+function renderShell() {
   const u = S.user;
-  if (!document.body.classList.contains('staff') || $rail.dataset.user !== String(u.id)) {
-    document.body.classList.add('staff');
-    document.body.classList.toggle('dark', theme.dark);
+  if (!document.body.classList.contains('shell') || $rail.dataset.user !== String(u.id)) {
+    const team = isStaff();
+    document.body.classList.add('shell');
+    document.body.classList.toggle('team', team);
     $rail.dataset.user = u.id;
     const tabs = TABS[u.role].filter(([k]) => k !== 'profile');
     $rail.innerHTML = `<a class="mark" href="/" aria-label="Жеткіз 750, на главную">750</a>
@@ -44,17 +45,17 @@ function staffShell() {
       <div class="group"><button data-act="theme" title="Сменить тему" aria-label="Сменить тему">${icon('moon')}<span>Сменить тему</span></button>
       <button class="exit" data-act="logout" title="Выйти" aria-label="Выйти">${icon('exit')}<span>Выйти</span></button></div>`;
     $top.innerHTML = `<span class="mark-m">Жеткіз 750</span>
-      <form class="find" data-form="staffSearch" role="search">${icon('search')}<input name="q" aria-label="Найти клиента" placeholder="Найти клиента"></form>
+      ${team ? `<form class="find" data-form="staffSearch" role="search">${icon('search')}<input name="q" aria-label="Найти клиента" placeholder="Найти клиента"></form>
       <button class="ib only-m" data-act="findToggle" aria-label="Поиск">${icon('search')}</button>
       <button class="ib" data-act="tab" data-k="tickets" title="Обращения" aria-label="Обращения без ответа">${icon('chat')}<span class="n" id="nTickets"></span></button>
-      <button class="ib" data-act="bell" title="Задачи на сейчас" aria-label="Задачи на сейчас">${icon('bell')}<span class="n" id="nTasks"></span></button>
+      <button class="ib" data-act="bell" title="Задачи на сейчас" aria-label="Задачи на сейчас">${icon('bell')}<span class="n" id="nTasks"></span></button>` : '<span class="grow"></span>'}
       <div class="me">${avatar(u.name)}<div><b style="font-weight:500">${esc(u.name)}</b><div class="small muted">${ROLE_NAMES[u.role]}</div></div></div>
       <button class="ib only-m" data-act="menu" aria-label="Меню">${icon('menu')}</button>`;
   }
   $rail.querySelectorAll('[data-k]').forEach((b) => { const on = b.dataset.k === S.tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   document.body.classList.remove('menu');
 }
-const staffTitle = (tab) => `<div class="pagehead"><h1>${TABS[S.user.role].find(([k]) => k === tab)[1]}</h1></div>`;
+const shellTitle = (tab) => `<div class="pagehead"><h1>${TABS[S.user.role].find(([k]) => k === tab)[1]}</h1></div>`;
 const staffSearchValue = (v) => { $top.querySelector('.find input').value = v; };
 
 async function staffCounts() {
