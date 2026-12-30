@@ -120,7 +120,7 @@ dialog .card { border: 0; box-shadow: none; }
 .view { position: absolute; z-index: 0; inset: 0; overflow: hidden; background: linear-gradient(#e6b061, #eebf78) 0 100% / 100% calc(var(--road) + 66px) no-repeat; }
 .city { position: absolute; left: 0; bottom: calc(var(--road) + 62px); height: 575px; width: calc(100% + 1740px); background: url(/img/city.webp) 0 100% / 1740px 575px repeat-x; translate: -1740px 0; }
 /* Белая дымка под текстом */
-.view::after { content: ""; position: absolute; inset: 0 0 var(--road); background: linear-gradient(90deg, rgba(255, 255, 255, .95) 30%, rgba(255, 255, 255, 0) 62%); }
+.view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .95) 30%, rgba(255, 255, 255, 0) 62%); }
 /* Земля наклонена так же, как колёса курьера, и едет ему навстречу */
 .ground { position: absolute; z-index: 1; left: -6%; right: -6%; bottom: -170px; height: calc(var(--road) + 170px); rotate: -5deg; }
 .ground::before { content: ""; position: absolute; inset: -64px 0 auto; height: 70px; background: linear-gradient(rgba(240, 190, 110, 0), #e2a24a); }
@@ -153,7 +153,8 @@ dialog .card { border: 0; box-shadow: none; }
 .s3 { background: #fff; color: #1b1b1b; border-radius: 0 0 4cqw 4cqw; box-shadow: 0 2cqw 5cqw rgba(60, 25, 5, .16); padding: 3cqw; display: grid; gap: 1cqw; font-size: 4cqw; }
 .s3 b { font: italic 900 13cqw/1 Fira, Onest, sans-serif; color: #e8590c; }
 .s3 i { font-style: normal; font-weight: 600; background: #e8590c; color: #fff; border-radius: 9cqw; padding: 2.2cqw; }
-.rider { position: absolute; left: -11%; bottom: 22px; width: min(62%, 420px); }
+.rider, .wind { position: absolute; left: -11%; bottom: 22px; width: min(62%, 420px); }
+.wind { aspect-ratio: 900 / 1011; }
 .rider::before { content: ""; position: absolute; left: 5%; right: 8%; bottom: -1%; height: 13%; border-radius: 50%; rotate: -6deg; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); }
 .rider img { display: block; position: relative; width: 100%; height: auto; }
 .bob { position: relative; transform-origin: 40% 100%; }
@@ -162,7 +163,7 @@ dialog .card { border: 0; box-shadow: none; }
 .wheel.front { left: 1.2%; top: 74.5%; width: 23.5%; height: 24.5%; -webkit-mask: linear-gradient(transparent 14%, #000 34%); mask: linear-gradient(transparent 14%, #000 34%); }
 .wheel.rear { left: 66.5%; top: 70%; width: 20%; height: 23.5%; -webkit-mask: linear-gradient(transparent 20%, #000 45%); mask: linear-gradient(transparent 20%, #000 45%); }
 .wheel i { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqh; margin: -50cqh; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 255, 255, .3) 0 9deg, transparent 26deg 60deg); -webkit-mask: radial-gradient(closest-side, transparent 30%, #000 42% 92%, transparent); mask: radial-gradient(closest-side, transparent 30%, #000 42% 92%, transparent); }
-.wind i { position: absolute; left: 96%; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0)); opacity: 0; }
+.wind i { position: absolute; left: 88%; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0)); opacity: 0; }
 .wind i:nth-child(1) { top: 24%; width: 34%; } .wind i:nth-child(2) { top: 58%; width: 48%; } .wind i:nth-child(3) { top: 76%; width: 30%; }
 .perks { background: #1b1b1b; color: #fff; }
 .perks ul { list-style: none; margin: 0 auto; padding-top: 22px; padding-bottom: 46px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 28px; }
@@ -198,7 +199,7 @@ dialog .card { border: 0; box-shadow: none; }
   .road i:nth-child(1) { top: 6px; height: 4px; } .road i:nth-child(2) { top: 26%; height: 9px; }
   .scene { height: min(88vw, 470px); margin-top: 26px; overflow: hidden; margin-inline: -16px; }
   .phone { width: min(62%, 330px); right: -1%; }
-  .rider { left: 1%; width: min(50%, 300px); bottom: 16px; }
+  .rider, .wind { left: 1%; width: min(50%, 300px); bottom: 16px; }
   .perks ul { grid-template-columns: 1fr 1fr; gap: 18px 14px; font-size: 15px; }
   .perks li { gap: 10px; } .perks .i { width: 42px; height: 42px; padding: 11px; }
   .route { grid-template-columns: 1fr; gap: 22px; }
