@@ -55,6 +55,7 @@ try {
   const t0 = Date.now(), first = await good(); console.log(first.trim().replaceAll(/^/gm, '    ')); console.log(`✔ развёртывание с нуля за ${Math.round((Date.now() - t0) / 1000)} с`)
   assert.equal(authBody.mailer_autoconfirm, true); assert.equal(authBody.site_url, 'https://tasy.example')
   assert.match(readFileSync(dir + '/app.env', 'utf8'), /VITE_SUPABASE_ANON_KEY=sb_publishable_/)
+  assert.match(first, /VITE_SUPABASE_URL=http.*\n\s+VITE_SUPABASE_ANON_KEY=sb_publishable_/); assert.doesNotMatch(first, /sb_secret_|eyJ|sbp_/)
   const secret = () => query(`select decrypted_secret s from vault.decrypted_secrets where name = 'notify_secret'`), was = await secret()
   assert.ok(!first.includes(was[0].s), 'секрет не печатается')
 

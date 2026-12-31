@@ -112,6 +112,7 @@ async function signIn(cfg) {
   ok(`вход: адрес ${url}, ${smtp ? 'почта подтверждается письмом' : inCabinet ? 'почта — как настроено в кабинете' : 'почта не проверяется'}`)
 }
 
+let hosting = ''
 async function appEnv() {
   if (arg.check) return
   const keys = (await call('GET', '/api-keys?reveal=true')).filter((k) => k.api_key)
@@ -122,6 +123,8 @@ async function appEnv() {
   const out = env('DEPLOY_APP_ENV') || 'app/.env.production.local'
   writeFileSync(out, Object.entries(vars).map(([k, v]) => `${k}=${v}\n`).join(''))
   ok(`приложение: ключи записаны в ${out}`)
+  // Все VITE_* публичные: они попадают в код страницы.
+  hosting = Object.entries(vars).filter(([, v]) => v).map(([k, v]) => `  ${k}=${v}`).join('\n')
   return key
 }
 
@@ -157,6 +160,6 @@ try {
     if (!cfg.mail) warn('SMTP не задан: зарегистрироваться можно с любой почтой, а сменить забытый пароль нельзя.')
     if (!env('VITE_2GIS_KEY')) warn('Нет ключа 2GIS: включится запасная карта.')
     if (!env('FIREBASE_SERVICE_ACCOUNT')) warn('Нет Firebase: курьер узнает о заказе, только пока приложение открыто.')
-    console.log(arg.check ? '\nНичего не изменено. Запуск: npm run deploy' : '\nДальше: cd app && npm ci && npm run build, папку app/dist — на хостинг. Затем зарегистрируйтесь в приложении и выполните npm run deploy -- --admin ваша@почта')
+    console.log(arg.check ? '\nНичего не изменено. Запуск: npm run deploy' : `\nПеременные для хостинга (Cloudflare Pages → Settings → Variables and Secrets, Production):\n${hosting}\n\nДобавьте их и пересоберите сайт. Затем зарегистрируйтесь в приложении и выполните npm run deploy -- --admin ваша@почта`)
   }
 } catch (e) { console.error('✘ ' + (e instanceof Stop ? e.message : e.stack + (e.cause ? '\n' + e.cause : ''))); process.exitCode = 1 }
