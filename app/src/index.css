@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/unbounded';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Unbounded Variable', 'Onest Variable', sans-serif;
+  --color-leaf: #07853f;        /* основной зелёный: действия */
+  --color-leaf-dark: #056a32;
+  --color-pine: #07402b;        /* тёмно-зелёный: бренд, вторые роли */
+  --color-mint: #e4f5ea;        /* подложка выбранного */
+  --color-field: #f1f5f2;       /* поля ввода */
+  --color-line: #d8e2db;
+  --color-ink: #12261c;
+  --color-soft: #55695e;        /* вторичный текст */
+  --color-warn: #8a4b00;
+  --color-warn-bg: #fff3dc;
+  --color-bad: #b3261e;
+  --color-bad-bg: #fdeceb;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-white font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #35c47c; outline-offset: 2px; }
+.leaflet-container { font: inherit; background: #e9efea; }
+.leaflet-control-attribution { font-size: 10px; }
+.tasy-pin { background: none; border: 0; }
+.num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

@@ -1,4 +1,10 @@
 node_modules/
+app/dist/
+app/.env.local
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+tests/screenshots/
 server/data.sqlite*
 mobile/.expo/
 mobile/dist/
