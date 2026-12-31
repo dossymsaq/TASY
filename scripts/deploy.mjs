@@ -2,13 +2,14 @@
 //   npm run deploy -- --check          только показать, что изменится
 //   npm run deploy                     база, функция уведомлений, ключи, вход, проверка
 //   npm run deploy -- --admin почта    назначить администратора
+//   npm run deploy -- --sql файл       без токена: вся база одним файлом для SQL Editor (нужен только APP_URL)
 // Повторный запуск безопасен: применяются только новые миграции.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { parseArgs } from 'node:util'
 
 process.chdir(new URL('..', import.meta.url).pathname)
-const { values: arg } = parseArgs({ options: { check: { type: 'boolean' }, admin: { type: 'string' } } })
+const { values: arg } = parseArgs({ options: { check: { type: 'boolean' }, admin: { type: 'string' }, sql: { type: 'string' } } })
 const file = process.env.DEPLOY_ENV ?? '.env.deploy'
 const fromFile = existsSync(file) ? Object.fromEntries(readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()])) : {}
 const env = (k) => process.env[k] || fromFile[k] || ''
@@ -41,9 +42,9 @@ async function until(what, fn, ms = 40000) {
 }
 
 function settings() {
-  const missing = ['SUPABASE_ACCESS_TOKEN', 'SUPABASE_PROJECT_REF', ...(arg.admin ? [] : ['APP_URL'])].filter((k) => !env(k))
+  const missing = [...(arg.sql ? [] : ['SUPABASE_ACCESS_TOKEN', 'SUPABASE_PROJECT_REF']), ...(arg.admin ? [] : ['APP_URL'])].filter((k) => !env(k))
   if (missing.length) throw new Stop(`Заполните в ${file}: ${missing.join(', ')}. Образец — .env.deploy.example`)
-  if (!/^[a-z]{20}$/.test(ref)) throw new Stop('SUPABASE_PROJECT_REF — это 20 латинских букв из адреса проекта.')
+  if (!arg.sql && !/^[a-z]{20}$/.test(ref)) throw new Stop('SUPABASE_PROJECT_REF — это 20 латинских букв из адреса проекта.')
   if (arg.admin) return {}
   const u = URL.canParse(env('APP_URL')) && new URL(env('APP_URL'))
   if (!u || u.protocol !== 'https:') throw new Stop('APP_URL должен начинаться с https://, иначе браузер не даст курьерам GPS.')
@@ -53,8 +54,31 @@ function settings() {
   return { url: u.origin, smtp: smtp === 4 }
 }
 
+const files = () => readdirSync('supabase/migrations').filter((f) => /^\d+_.+\.sql$/.test(f)).sort()
+/** Миграция и запись о ней. Журнал в формате Supabase CLI: `supabase db push` продолжит с этого места. */
+function withJournal(f) {
+  const [, version, name] = f.match(/^(\d+)_(.+)\.sql$/), body = readFileSync('supabase/migrations/' + f, 'utf8')
+  return `create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (version text not null primary key, statements text[], name text);
+${body}
+;insert into supabase_migrations.schema_migrations (version, name, statements) values (${lit(version)}, ${lit(name)}, array[${lit(body)}]);`
+}
+function sqlFile({ url }) {
+  writeFileSync(arg.sql, `-- TASY: база целиком. Supabase → SQL Editor → вставить всё → Run. Только для пустого проекта.
+begin;
+do $$ begin
+  if exists (select 1 from pg_tables where schemaname = 'public') then raise exception 'В проекте уже есть таблицы. Ничего не изменено.'; end if;
+end $$;
+${files().map(withJournal).join('\n')}
+update public.app_settings set public_url = ${lit(url)};
+commit;
+select 'База TASY готова' as "Результат", (select count(*) from pg_tables where schemaname = 'public') as "Таблиц", (select count(*) from cron.job where jobname like 'tasy-%') as "Фоновых задач";
+`)
+  ok('файл для SQL Editor: ' + arg.sql)
+}
+
 async function migrate() {
-  const local = readdirSync('supabase/migrations').filter((f) => /^\d+_.+\.sql$/.test(f)).sort()
+  const local = files()
   const [state] = await sql(`select to_regclass('supabase_migrations.schema_migrations') is not null as history, exists (select 1 from pg_tables where schemaname = 'public') as tables`)
   const done = new Set(state.history ? (await sql('select version from supabase_migrations.schema_migrations')).map((r) => r.version) : [])
   const versions = local.map((f) => f.split('_')[0])
@@ -65,14 +89,7 @@ async function migrate() {
   if (!todo.length) return ok('база: все миграции уже применены')
   if (arg.check) return plan(`база: будут применены ${todo.join(', ')}`)
   for (const f of todo) {
-    const [, version, name] = f.match(/^(\d+)_(.+)\.sql$/), body = readFileSync('supabase/migrations/' + f, 'utf8')
-    // Миграция и запись о ней — одна транзакция. Журнал в формате Supabase CLI: `supabase db push` продолжит с этого места.
-    await sql(`begin;
-create schema if not exists supabase_migrations;
-create table if not exists supabase_migrations.schema_migrations (version text not null primary key, statements text[], name text);
-${body}
-;insert into supabase_migrations.schema_migrations (version, name, statements) values (${lit(version)}, ${lit(name)}, array[${lit(body)}]);
-commit;`)
+    await sql(`begin;\n${withJournal(f)}\ncommit;`)       // одна транзакция
     ok('база: ' + f)
   }
 }
@@ -151,7 +168,9 @@ async function verify(key) {
 }
 
 try {
-  const cfg = settings(), project = await call('GET', '')
+  const cfg = settings()
+  if (arg.sql) { sqlFile(cfg); process.exit() }
+  const project = await call('GET', '')
   if (project.status !== 'ACTIVE_HEALTHY') throw new Stop(`Проект «${project.name}» сейчас ${project.status}. Дождитесь запуска или снимите с паузы.`)
   ok(`проект «${project.name}», регион ${project.region}`)
   if (arg.admin) { await sql(`select private.make_admin(${lit(arg.admin)})`); ok(`${arg.admin} — администратор`) }

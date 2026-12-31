@@ -37,6 +37,8 @@
 3. `cp .env.deploy.example .env.deploy`, заполните три обязательные строки. `APP_URL` — основной адрес сайта `https://имя.pages.dev`, а не адрес отдельной сборки вида `https://a1b2c3.имя.pages.dev`.
 4. `npm ci`, затем `npm run deploy -- --check` (ничего не меняет) и `npm run deploy`. В конце команда напечатает переменные для сайта.
 
+**Без токена и командной строки.** `APP_URL=https://имя.pages.dev npm run deploy -- --sql tasy.sql` собирает всю базу в один файл: вставьте его в SQL Editor пустого проекта и нажмите Run. Затем в кабинете: Authentication → Sign In / Providers → Email → выключить Confirm email (пока нет SMTP); Authentication → URL Configuration → Site URL. Ключ для сайта — Settings → API Keys → Publishable. Push и SMS этот путь не включает, их добавит обычный `npm run deploy`: он продолжит с того же места.
+
 ### Соединить
 
 1. Cloudflare: проект → **Settings → Variables and Secrets**, окружение **Production**. Добавьте напечатанные переменные `VITE_…`. Они публичные; токен Supabase сюда вставлять нельзя.

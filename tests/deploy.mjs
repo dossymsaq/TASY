@@ -12,6 +12,7 @@ mkdirSync(dir + '/supabase/functions/notify', { recursive: true })
 writeFileSync(dir + '/supabase/config.jsonc', readFileSync('supabase/config.jsonc', 'utf8').replace('"project_id": "tasy"', '"project_id": "tasy-deploy"').replaceAll(/"(port|shadow_port)": 543/g, '"$1": 553').replace('"inspector_port": 8083', '"inspector_port": 8183'))
 cpSync('supabase/functions/notify', dir + '/supabase/functions/notify', { recursive: true })
 const supa = (...a) => execFileSync(cli, a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+const until = async (f) => { for (let i = 0; i < 30; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 1000)) } throw new Error('не дождались') }
 const ref = 'abcdefghijklmnopqrst', token = 'sbp_test', calls = []
 let S, fn, log = '', smtpHost = null, authBody
 const query = async (text) => { const c = new pg.Client(S.DB_URL); await c.connect(); try { const r = await c.query(text); return (Array.isArray(r) ? r.at(-1) : r).rows ?? [] } finally { await c.end() } }
@@ -67,6 +68,15 @@ try {
   const r = await fetch(S.API_URL + '/auth/v1/signup', { method: 'POST', headers: { apikey: S.PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'password-1', data: { full_name: 'Айгерим', phone: '+7 701 555 44 33', lang: 'ru' } }) }); assert.equal(r.status, 200, await r.text())
   await good(['--admin', email]); assert.equal((await query(`select role from public.users where role = 'admin'`)).length, 1); await bad(/не найден/, ['--admin', 'nobody@test.kz']); console.log('✔ администратор назначается')
   assert.match(execFileSync(cli, ['migration', 'list', '--db-url', S.DB_URL], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), /20260101000005/); console.log('✔ журнал миграций читает и Supabase CLI')
+
+  // Второй путь, без токена: тот же результат из одного файла в SQL Editor.
+  const setup = dir + '/setup.sql'; supa('db', 'reset')
+  const made = await deploy(['--sql', setup], { SUPABASE_ACCESS_TOKEN: '', SUPABASE_PROJECT_REF: '' }); assert.equal(made.code, 0, made.out)
+  const text = readFileSync(setup, 'utf8'), [row] = await query(text); assert.equal(row['Результат'], 'База TASY готова'); assert.equal(Number(row['Фоновых задач']), 4)
+  await assert.rejects(query(text), /уже есть таблицы/)
+  await until(async () => (await query(`select 1 from cron.job_run_details d join cron.job j using (jobid) where j.jobname = 'tasy-matching' and d.status = 'succeeded'`)).length)
+  assert.equal((await query(`select public_url u from public.app_settings`))[0].u, 'https://tasy.example')
+  assert.match(await good(['--check']), /все миграции уже применены/); console.log(`✔ база из одного файла для SQL Editor (${row['Таблиц']} таблиц), npm run deploy продолжает с того же места`)
 } catch (e) { console.error(e); process.exitCode = 1 } finally {
   if (fn) try { process.kill(-fn.pid, 'SIGINT') } catch {}
   api.close(); try { supa('stop', '--no-backup') } catch {}
