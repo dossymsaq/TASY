@@ -6,7 +6,7 @@ import { configured, type Role } from './lib/api'
 import { I18n } from './lib/i18n'
 import { SessionProvider, useSession } from './lib/session'
 import { Loading, Toasts } from './components/ui'
-import Auth from './pages/Auth'
+import Auth, { NewPassword } from './pages/Auth'
 
 const ClientHome = lazy(() => import('./pages/ClientHome'))
 const NewOrder = lazy(() => import('./pages/NewOrder'))
@@ -25,9 +25,10 @@ function Guard({ role, children }: { role?: Role; children: ReactNode }) {
   return children
 }
 function Start() {
-  const { ready, userId, profile } = useSession()
+  const { ready, userId, profile, recovery } = useSession()
   if (!ready) return <Loading />
   if (!userId) return <Auth />
+  if (recovery) return <NewPassword />
   return <Navigate to={'/' + profile!.role} replace />
 }
 const App = () => (

@@ -1,7 +1,7 @@
 // Сквозной сценарий в браузере. Нужны: локальный Supabase и `npm run build` в app/ (см. README).
 import { createRequire } from 'node:module'
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { sql, service, makeUser, makeCourier, rpc, S, randomUUID, db, until } from './helpers.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -9,6 +9,8 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const APP = 'http://localhost:4173', shots = process.env.SHOTS ?? 'tests/screenshots'
 mkdirSync(shots, { recursive: true })
 const [city] = await sql(`select * from cities where slug='almaty'`)
+// После npm run deploy сборка смотрит на рабочую базу: сценарий там запускать нельзя.
+if (!readdirSync('app/dist/assets').some((f) => readFileSync('app/dist/assets/' + f).includes(S.API_URL))) throw new Error('app/dist собран не для локальной базы. Уберите app/.env.production.local и выполните npm run build в app')
 const server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { cwd: 'app', detached: true, stdio: 'ignore' })
 const problems = [], P = { lat: 43.2389, lng: 76.9455 }
 const north = (m) => ({ latitude: P.lat + m / 111320, longitude: P.lng })
@@ -142,6 +144,17 @@ try {
   await win.setViewportSize({ width: 1360, height: 860 }); await shot(win, '17-courier-desktop')
   const wide = await win.evaluate(() => document.documentElement.scrollWidth > innerWidth); assert.equal(wide, false)
   step('казахский язык, широкий экран')
+  if (S.MAILPIT_URL) {
+    const p = await open('forgot'), email = `forgot${Date.now()}@test.kz`
+    await service.auth.admin.createUser({ email, password: 'old-password', email_confirm: true, user_metadata: { full_name: 'Дана', phone: '+7 701 000 11 22', lang: 'ru' } })
+    await btn(p, 'Забыли пароль?').click(); await p.getByLabel('Эл. почта').fill(email); await btn(p, 'Получить ссылку').click(); await p.getByText('мы отправили на неё ссылку').waitFor()
+    const mail = await until(async () => (await (await fetch(`${S.MAILPIT_URL}/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json()).messages[0])
+    const link = (await (await fetch(`${S.MAILPIT_URL}/api/v1/message/${mail.ID}`)).json()).HTML.match(/href="([^"]+verify[^"]+)"/)[1].replaceAll('&amp;', '&')
+    await p.goto(link); await p.getByLabel('Новый пароль').fill('new-password'); await shot(p, '21-new-password'); await btn(p, 'Сохранить пароль').click(); await p.waitForURL('**/client')
+    const again = await open('forgot2'); await again.goto(link); await again.getByText('Ссылка устарела').waitFor()
+    await again.getByLabel('Эл. почта').fill(email); await again.getByLabel('Пароль', { exact: true }).fill('new-password'); await btn(again, 'Войти').click(); await again.waitForURL('**/client')
+    step('забытый пароль меняется по ссылке из письма')
+  }
   assert.deepEqual(problems.filter((p) => !/ERR_ABORTED|ERR_FAILED|2GIS недоступен/.test(p)), [], 'ошибки в консоли браузера')
   console.log('Сквозной сценарий пройден')
 } catch (e) {

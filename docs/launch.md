@@ -1,13 +1,26 @@
 # TASY: запуск пилота
 
-## 1. Supabase
+## 0. Прежде чем пускать настоящих людей
 
-1. Создайте проект на supabase.com.
-2. `npx supabase login`, `npx supabase link --project-ref <id>`, `npx supabase db push`.
-3. Authentication → URL Configuration: адрес приложения. Для писем подключите свой SMTP: встроенный отправляет лишь несколько писем в час.
-4. Разместите `app/` на любом хостинге статики **с HTTPS** (без него браузер не даёт GPS). Команда `npm run build`, папка `dist`, все адреса должны отдавать `index.html`.
-5. Зарегистрируйтесь и назначьте себя администратором в SQL Editor: `select private.make_admin('почта');`
-6. Админка → Система: укажите адрес приложения, он попадает в ссылки для получателей.
+Закон РК «О персональных данных и их защите», [статья 12, пункт 2](https://adilet.zan.kz/rus/docs/Z1300000094): персональные данные хранятся в базе, которая находится на территории Казахстана. У supabase.com [нет региона в Казахстане](https://supabase.com/docs/guides/platform/regions), а TASY хранит имена, телефоны, адреса, координаты и удостоверения курьеров.
+
+- **supabase.com** подходит для закрытой проверки на вымышленных данных.
+- **Пилот с настоящими людьми**: согласуйте схему с юристом или разверните Supabase на сервере в Казахстане. Он открытый, миграции и приложение те же, но сервер и резервные копии придётся вести самим. `npm run deploy` работает только с supabase.com.
+
+## 1. Запуск на supabase.com
+
+1. Создайте **пустой** проект на [supabase.com](https://supabase.com/dashboard). Регион — Frankfurt или Mumbai: сравните задержку с телефона в Алматы.
+2. Создайте [токен доступа](https://supabase.com/dashboard/account/tokens). Он открывает весь аккаунт: никому не пересылайте и отзовите после запуска.
+3. `cp .env.deploy.example .env.deploy`, заполните три обязательные строки. Остальное можно добавить позже и запустить снова.
+4. `npm ci`, затем `npm run deploy -- --check` (ничего не меняет) и `npm run deploy`.
+5. `cd app && npm ci && npm run build`. Папку `app/dist` разместите на хостинге статики **с HTTPS**. Неизвестные адреса должны отдавать `index.html`; для Cloudflare Pages и Netlify это уже настроено в `_redirects`.
+6. Зарегистрируйтесь в приложении, затем `npm run deploy -- --admin ваша@почта`.
+
+Команда применяет миграции, ставит функцию уведомлений, создаёт общий ключ базы и функции, задаёт адрес приложения и правила входа. Потом проверяет живой проект: посторонний не видит чужих данных, подбор курьеров выполняется каждые 5 секунд. Повторный запуск применяет только новое.
+
+**Тариф.** По [ценам Supabase](https://supabase.com/pricing) бесплатный проект засыпает после недели без активности и не имеет резервных копий; одновременных подключений Realtime — [до 200](https://supabase.com/docs/guides/realtime/limits). Для пилота берите Pro, от $25 в месяц: копии за 7 дней.
+
+**Почта.** Встроенная почта Supabase пишет [только участникам команды, 2 письма в час](https://supabase.com/docs/guides/auth/auth-smtp). Поэтому без своего SMTP регистрация идёт без проверки почты, а «Забыли пароль?» не работает.
 
 ## 2. Ключи
 
@@ -16,25 +29,12 @@
 | **2GIS**: сервисы MapGL JS API и Geocoder API, ключ в [Platform Manager](https://platform.2gis.ru) | `VITE_2GIS_KEY` | Включается запасная карта |
 | Google Maps, запасная карта (Maps JavaScript API, Geocoding API), ограничить доменом | `VITE_GOOGLE_MAPS_KEY` | Карта OpenStreetMap и поиск адресов Nominatim. Их правила не допускают рабочую нагрузку |
 | Firebase: веб-конфигурация и VAPID-ключ | `VITE_FIREBASE_CONFIG`, `VITE_FIREBASE_VAPID_KEY` | Уведомления только в открытом приложении |
-| Firebase: сервисный аккаунт (JSON) | секрет функции `FIREBASE_SERVICE_ACCOUNT` | То же |
-| SMS: Mobizon | секрет функции `MOBIZON_API_KEY` | Отправитель сам пересылает ссылку в WhatsApp |
+| Firebase: сервисный аккаунт (JSON) | `FIREBASE_SERVICE_ACCOUNT` | То же |
+| SMS: Mobizon | `MOBIZON_API_KEY` | Отправитель сам пересылает ссылку в WhatsApp |
 
 Порядок карт: 2GIS → Google → OpenStreetMap. Если 2GIS не принял ключ, не загрузился или исчерпан лимит поиска адресов, приложение само переходит к следующему сервису. Ключ карты виден в браузере, поэтому задайте в кабинете ограничения, если они доступны на вашем тарифе. 2GIS берёт плату за успешные запросы поиска: один заказ — это примерно 2–6 запросов.
 
-Функция уведомлений:
-
-```bash
-npx supabase secrets set NOTIFY_SECRET=<длинная случайная строка> PUBLIC_URL=https://<приложение> \
-  FIREBASE_SERVICE_ACCOUNT='<json>' MOBIZON_API_KEY=<ключ>
-npx supabase functions deploy notify
-```
-
-Затем в SQL Editor — тот же ключ для базы:
-
-```sql
-select vault.create_secret('https://<id>.supabase.co/functions/v1/notify', 'notify_url');
-select vault.create_secret('<та же строка>', 'notify_secret');
-```
+Все ключи вписываются в `.env.deploy`, после этого снова `npm run deploy` и пересборка приложения.
 
 Перед включением SMS сверьте формат запроса в `supabase/functions/notify/index.ts` с документацией Mobizon: на настоящем ключе он не проверялся.
 

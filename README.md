@@ -46,6 +46,7 @@ npm run dev                              # http://localhost:5173
 npm test                 # база и API, около 35 с
 npm run test:notify      # push и SMS через поддельные FCM и Mobizon
 npm run test:map         # карта 2GIS; с VITE_2GIS_KEY проверит и ваш ключ
+npm run test:deploy      # развёртывание с нуля на втором, пустом Supabase
 cd app && npm run build && cd .. && npm run test:e2e
 psql "$DB_URL" -f tests/benchmark.sql     # 20 000 курьеров, данные откатываются
 ```

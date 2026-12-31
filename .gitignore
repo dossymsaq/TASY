@@ -1,6 +1,8 @@
 node_modules/
 app/dist/
 app/.env.local
+app/.env.production.local
+.env.deploy
 supabase/.temp/
 supabase/.branches/
 supabase/functions/.env

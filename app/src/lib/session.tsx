@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { supabase, type City, type Profile, type Tariff } from './api'
+import { emailLink, supabase, type City, type Profile, type Tariff } from './api'
 import { useI18n } from './i18n'
 
-type Session = { userId: string | null; profile: Profile | null; cities: City[]; tariffs: Tariff[]; ready: boolean; reload: () => Promise<void> }
+type Session = { userId: string | null; profile: Profile | null; cities: City[]; tariffs: Tariff[]; ready: boolean; reload: () => Promise<void>
+  /** Человек пришёл по ссылке «сменить пароль» и ещё не задал новый. */ recovery: boolean; endRecovery: () => void }
 const Ctx = createContext<Session>(null!)
 export const useSession = () => useContext(Ctx)
 export const useCity = () => { const { profile, cities } = useSession(); return cities.find((c) => c.id === profile?.city_id) ?? cities[0] }
@@ -11,6 +12,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const { setLang } = useI18n()
   const [userId, setUserId] = useState<string | null | undefined>()
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [recovery, setRecovery] = useState(emailLink.recovery)
   const [ref, setRef] = useState<{ cities: City[]; tariffs: Tariff[] }>()
 
   useEffect(() => {
@@ -27,5 +29,5 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (userId !== undefined) void reload() }, [userId, reload])
 
   const ready = userId !== undefined && !!ref && (!userId || profile?.id === userId)
-  return <Ctx value={{ userId: userId ?? null, profile, cities: ref?.cities ?? [], tariffs: ref?.tariffs ?? [], ready, reload }}>{children}</Ctx>
+  return <Ctx value={{ userId: userId ?? null, profile, cities: ref?.cities ?? [], tariffs: ref?.tariffs ?? [], ready, reload, recovery, endRecovery: () => setRecovery(false) }}>{children}</Ctx>
 }

@@ -6,6 +6,8 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:stop": "supabase stop",
+    "deploy": "node scripts/deploy.mjs",
+    "test:deploy": "node tests/deploy.mjs",
     "test": "node --test --test-timeout=60000 tests/*.test.mjs",
     "test:notify": "node tests/notify.mjs",
     "test:map": "node tests/map-2gis.mjs",

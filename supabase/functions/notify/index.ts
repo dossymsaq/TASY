@@ -15,10 +15,13 @@ type Message = {
 }
 
 const env = (k: string) => Deno.env.get(k) ?? ''
+// Новые ключи Supabase (sb_secret_…) передаются только в `apikey`; старый service_role — это JWT, ему нужен и Authorization.
+const secrets = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}') as Record<string, string>
+const key = secrets.default ?? Object.values(secrets)[0] ?? env('SUPABASE_SERVICE_ROLE_KEY')
+const authHeaders: Record<string, string> = key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` }
 async function rpc(fn: string, args: unknown) {
-  const key = env('SUPABASE_SERVICE_ROLE_KEY')
   const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${fn}`, {
-    method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+    method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
   })
   const text = await r.text()
   if (!r.ok) throw new Error(`${fn} ${r.status}: ${text}`)

@@ -3,6 +3,9 @@ import { createClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 export const configured = Boolean(url && key)
+/** Чем закончился переход по ссылке из письма. Читаем до создания клиента: он убирает эти данные из адреса. */
+const hash = new URLSearchParams(location.hash.slice(1))
+export const emailLink = { recovery: hash.get('type') === 'recovery', expired: hash.has('error_code') }
 export const supabase = createClient(url || 'http://localhost', key || 'missing')
 
 /** Вызов функции базы. Код ошибки (`bad_phone`, `out_of_city`…) переводит `useErrorText`. */
