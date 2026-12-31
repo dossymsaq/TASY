@@ -68,7 +68,7 @@ function OfferCard({ o, onAccept, onSkip }: { o: Offer; onAccept: () => Promise<
 }
 
 const NEXT: Partial<Record<Status, Status>> = { assigned: 'to_pickup', to_pickup: 'at_pickup', picked_up: 'to_dropoff', to_dropoff: 'at_dropoff' }
-function ActiveOrder({ o, refresh }: { o: OrderDetails; refresh: () => Promise<void> }) {
+function ActiveOrder({ o, transport, refresh }: { o: OrderDetails; transport: Transport; refresh: () => Promise<void> }) {
   const { t } = useI18n(), [code, setCode] = useState('')
   const pickup = ['assigned', 'to_pickup', 'at_pickup'].includes(o.status), next = NEXT[o.status], here = o.status === 'at_pickup' || o.status === 'at_dropoff'
   const pay = pickup ? o.payments.sender : o.payments.recipient, person = pickup ? o.client : { name: o.recipient_name, phone: o.recipient_phone }
@@ -80,7 +80,7 @@ function ActiveOrder({ o, refresh }: { o: OrderDetails; refresh: () => Promise<v
       <div><p className="num text-soft">№{o.number}, {t('s_' + o.status).toLowerCase()}</p><h1 className="mt-1 text-2xl font-bold">{dest.address}</h1></div>
       <div className="flex items-center justify-between gap-3"><div><div className="text-sm text-soft">{t(pickup ? 'sender' : 'recipient')}</div><div className="text-lg font-medium">{person.name}</div></div><a href={'tel:' + person.phone} className="inline-flex min-h-12 items-center rounded-2xl bg-mint px-4 font-semibold text-pine">{t('call')}</a></div>
       {next && <div className="grid gap-2"><Button className="!min-h-16 !text-lg" onClick={does('courier_advance', { p_to: next })}>{t('a_' + next)}</Button>
-        <a className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-mint font-semibold text-pine" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}`}>{t('navigate')}</a></div>}
+        <a className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-mint font-semibold text-pine" target="_blank" rel="noreferrer" href={`https://2gis.ru/routeSearch/rsType/${transport === 'foot' || transport === 'bicycle' ? 'pedestrian' : 'car'}/to/${dest.lng},${dest.lat}`}>{t('navigate')}</a></div>}
       {here && pay.status === 'pending' && <div className="space-y-3 rounded-2xl bg-warn-bg p-4"><p className="text-warn">{t('cashFirst', { n: pay.amount })}</p><Button kind="dark" className="w-full" onClick={does('courier_confirm_cash')}>{t('cashGot', { n: pay.amount })}</Button></div>}
       {here && pay.status === 'paid' && <form className="space-y-3" onSubmit={(e) => e.preventDefault()}><label className="block"><span className="mb-1.5 block font-medium">{t(pickup ? 'askPickup' : 'askDrop')}</span>
         <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" name="code" className="num h-18 w-full rounded-2xl bg-field text-center font-display text-3xl font-bold tracking-[.4em] focus:outline-3 focus:outline-leaf" /></label>
@@ -143,7 +143,7 @@ export default function Courier() {
     <MapScreen map={<MapView center={fix ?? city} zoom={14} markers={markers} fitKey={shown ? (o ? o.id : first.order_id) + !!fix : fix ? 'me' : ''} />}
       top={<><span className="rounded-full bg-white px-4 py-2.5 shadow-md md:p-0 md:shadow-none"><Logo /></span><span className="flex gap-2"><RoundLink to="/courier/history" label={t('myOrders')}>{icons.clock}</RoundLink><RoundLink to="/profile" label={t('profile')}>{icons.user}</RoundLink></span></>}>
       {online && lost && <p role="alert" className="mb-4 rounded-2xl bg-bad-bg p-4 text-bad">{t('gpsLost')}</p>}
-      {o ? <ActiveOrder o={o} refresh={refresh} /> : <div className="space-y-5">
+      {o ? <ActiveOrder o={o} transport={c.transport} refresh={refresh} /> : <div className="space-y-5">
         {online && s.offers.map((x) => <OfferCard key={x.order_id} o={x} onAccept={accept(x)} onSkip={skip(x)} />)}
         {!s.offers.length && <div><h1 className="flex items-center gap-2.5 text-2xl font-bold"><i className={`size-3.5 rounded-full ${online ? 'bg-leaf' : 'bg-line'}`} />{t(online ? 'onlineT' : 'offlineT')}</h1><p className="mt-1 text-soft">{t(online ? 'onlineB' : 'offlineB')}</p></div>}
         {online ? <Button kind="plain" className="w-full" onClick={async () => { await act('courier_go_offline'); await refresh() }}>{t('goOffline')}</Button> : <Button className="w-full !min-h-16 !text-lg" onClick={goOnline}>{t('goOnline')}</Button>}

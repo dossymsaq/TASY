@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { LatLng } from '../../lib/api'
+import { createDgis, dgisKey } from './dgis'
 import { createGoogle, googleKey, keyRejected } from './google'
 import { createOsm } from './osm'
 import type { MapDriver, Marker, Ring } from './types'
@@ -19,9 +20,21 @@ export function MapView({ center, zoom = 13, markers = [], ring = null, pulse, f
     let d: MapDriver | undefined, dead = false
     const o = { center, zoom, onMoved: (p: LatLng) => cb.current.onMoved?.(p) }
     const use = (x: MapDriver) => { if (dead) x.destroy(); else { d?.destroy(); shown.current = 0; d = x; setDriver(x) } }
-    if (googleKey) void keyRejected.then(() => { if (!dead) { d?.destroy(); d = undefined; use(createOsm(el.current!, o)) } })
-    if (googleKey) createGoogle(el.current!, o).then(use, (e) => { console.error('Google Maps не загрузились, показываем OpenStreetMap', e); if (!dead) use(createOsm(el.current!, o)) })
-    else use(createOsm(el.current!, o))
+    // 2GIS — основная карта, Google — запасная, OpenStreetMap — последний вариант и разработка без ключей.
+    const osm = () => { if (!dead) use(createOsm(el.current!, o)) }
+    const google = async () => {
+      if (!googleKey) return osm()
+      void keyRejected.then(() => { if (!dead) { d?.destroy(); d = undefined; osm() } })
+      await createGoogle(el.current!, o).then(use, (e) => { console.error('Google Maps не загрузились', e); osm() })
+    }
+    let left = false
+    const leaveDgis = (e: unknown) => {
+      if (left || dead) return
+      left = true; console.error('2GIS недоступен, включаем запасную карту:', e)
+      d?.destroy(); d = undefined; el.current?.replaceChildren(); void google()
+    }
+    if (dgisKey) createDgis(el.current!, o, leaveDgis).then((x) => { if (left) x.destroy(); else use(x) }, leaveDgis)
+    else void google()
     return () => { dead = true; d?.destroy(); setDriver(undefined); shown.current = 0 }
     // Карта создаётся один раз; дальнейшие перемещения — через target и fitKey.
   }, [])

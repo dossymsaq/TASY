@@ -23,10 +23,25 @@ try {
   await until(() => fetch(APP).then((r) => r.ok, () => false))
   browser = await chromium.launch()
   const tile = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e9efea"/><path d="M0 70h256M0 190h256M60 0v256M185 0v256" stroke="#fff" stroke-width="9"/><path d="M0 130h256M120 0v256" stroke="#fff" stroke-width="4"/></svg>')
+  // Поиск адресов: 2GIS (формат ответа — из документации Geocoder API) и запасной Nominatim.
+  const asked = { dgis: 0, osm: 0 }
+  let place = { lat: 43.2567, lng: 76.9286 }, dgisCode = 200
+  const geocoders = async (ctx) => {
+    await ctx.route('https://catalog.api.2gis.com/**', (r) => {
+      asked.dgis++
+      const q = new URL(r.request().url()).searchParams
+      assert.equal(q.get('locale'), 'ru_KZ'); assert.ok(q.get('key') && q.get('lat') && q.get('lon'))
+      const items = [{ type: 'street', name: 'Далёкая улица', address_name: 'Далёкая улица', point: { lat: 43.3, lon: 77 } },
+        { type: 'building', name: 'улица Абая, 10', address_name: 'улица Абая, 10', point: { lat: place.lat, lon: place.lng } }]
+      return r.fulfill({ json: dgisCode === 200 ? { meta: { code: 200 }, result: { items: q.get('q') ? items.slice(1) : items, total: 1 } } : { meta: { code: dgisCode, error: { message: 'limit' } } } })
+    })
+    await ctx.route('https://nominatim.openstreetmap.org/**', (r) => { asked.osm++; return r.fulfill({ json: r.request().url().includes('/reverse') ? { address: { road: 'улица Кабанбай батыра', house_number: '83' } } : [{ lat: String(place.lat), lon: String(place.lng) }] }) })
+  }
   const open = async (name, { geo, user, desktop } = {}) => {
     const ctx = await browser.newContext({ viewport: desktop ? { width: 1360, height: 860 } : { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: geo ? ['geolocation'] : [], geolocation: geo, locale: 'ru-RU' })
     await ctx.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: tile }))
-    await ctx.route('https://nominatim.openstreetmap.org/**', (r) => r.fulfill({ json: r.request().url().includes('/reverse') ? { address: { road: 'улица Кабанбай батыра', house_number: '83' } } : [{ lat: '43.2567', lon: '76.9286' }] }))
+    await geocoders(ctx)
+    await ctx.route('https://mapgl.2gis.com/**', (r) => r.abort())      // настоящую карту 2GIS проверяет tests/map-2gis.mjs
     const page = await ctx.newPage(); page.setDefaultTimeout(15000)
     page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`))
     page.on('console', (m) => m.type() === 'error' && problems.push(`${name}: ${m.text()}`))
@@ -58,7 +73,7 @@ try {
   await shot(c1, '02-courier-apply')
   await btn(c1, 'Отправить заявку').click(); await c1.getByText('Проверяем документы').waitFor()
   await admin.goto(APP + '/admin/couriers')
-  const row = admin.getByRole('row', { name: /Ерлан Касымов/ })
+  const row = admin.getByRole('row', { name: /Ерлан Касымов/ }).first()   // новые заявки сверху
   await row.getByRole('button', { name: 'Одобрить: Удостоверение' }).click(); await row.getByText('одобрен').waitFor()
   await btn(row, 'Допустить к заказам').click(); await btn(row, 'Приостановить').waitFor()
   await shot(admin, '03-admin-couriers')
@@ -69,17 +84,14 @@ try {
 
   await btn(client, 'Заказать доставку').click()
   const pick = async (label) => { await client.getByRole('heading', { name: label }).waitFor(); await client.getByLabel('Адрес', { exact: true }).fill('Абая 10'); await btn(client, 'Найти на карте').click() }
-  await pick('Откуда забрать')
-  // точка забора в сценарии задаётся поиском адреса; двигаем её к P перетаскиванием карты не нужно — подменяем ответ
-  await client.context().unroute('https://nominatim.openstreetmap.org/**')
-  await client.context().route('https://nominatim.openstreetmap.org/**', (r) => r.fulfill({ json: [{ lat: String(P.lat), lon: String(P.lng) }] }))
-  await btn(client, 'Найти на карте').click(); await client.waitForTimeout(500); await shot(client, '05-pickup')
+  place = P; await pick('Откуда забрать')
+  await client.waitForTimeout(500); await shot(client, '05-pickup')
   await btn(client, 'Дальше').click()
-  await client.context().unroute('https://nominatim.openstreetmap.org/**')
-  await client.context().route('https://nominatim.openstreetmap.org/**', (r) => r.fulfill({ json: [{ lat: '43.2567', lon: '76.9286' }] }))
+  place = { lat: 43.2567, lng: 76.9286 }; dgisCode = 403          // лимит 2GIS исчерпан: второй адрес должен найти запасной сервис
   await client.getByRole('heading', { name: 'Куда доставить' }).waitFor()
   await client.getByLabel('Адрес', { exact: true }).fill('проспект Райымбека, 212'); await btn(client, 'Найти на карте').click(); await client.waitForTimeout(500); await btn(client, 'Дальше').click()
   await client.getByLabel('Имя получателя').fill('Мадина'); await client.getByLabel('Телефон получателя').fill('87015554433')
+  if (process.env.E2E_2GIS) { assert.ok(asked.dgis >= 2 && asked.osm >= 1, JSON.stringify(asked)); step('адреса: 2GIS, при отказе — запасной сервис') }
   await btn(client, 'Коробка').click(); await btn(client, '≤ 3 кг').click(); await shot(client, '06-parcel'); await btn(client, 'Дальше').click()
   await client.getByText('1 500 ₸').first().waitFor(); await shot(client, '07-confirm')
   await btn(client, 'Найти курьера').click(); await client.getByRole('heading', { name: 'Ищем курьера' }).waitFor()
@@ -130,7 +142,7 @@ try {
   await win.setViewportSize({ width: 1360, height: 860 }); await shot(win, '17-courier-desktop')
   const wide = await win.evaluate(() => document.documentElement.scrollWidth > innerWidth); assert.equal(wide, false)
   step('казахский язык, широкий экран')
-  assert.deepEqual(problems.filter((p) => !/ERR_ABORTED/.test(p)), [], 'ошибки в консоли браузера')
+  assert.deepEqual(problems.filter((p) => !/ERR_ABORTED|ERR_FAILED|2GIS недоступен/.test(p)), [], 'ошибки в консоли браузера')
   console.log('Сквозной сценарий пройден')
 } catch (e) {
   console.error(e); console.error('Консоль браузера:', problems); process.exitCode = 1

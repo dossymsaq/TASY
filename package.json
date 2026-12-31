@@ -8,6 +8,7 @@
     "db:stop": "supabase stop",
     "test": "node --test --test-timeout=60000 tests/*.test.mjs",
     "test:notify": "node tests/notify.mjs",
+    "test:map": "node tests/map-2gis.mjs",
     "test:e2e": "node tests/e2e.mjs"
   },
   "devDependencies": {

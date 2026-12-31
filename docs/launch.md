@@ -13,10 +13,13 @@
 
 | Что | Куда | Без ключа |
 |---|---|---|
-| Google Maps (Maps JavaScript API, Geocoding API), ограничить доменом | `VITE_GOOGLE_MAPS_KEY` | Карта OpenStreetMap и поиск адресов Nominatim. Их правила не допускают рабочую нагрузку |
+| **2GIS**: сервисы MapGL JS API и Geocoder API, ключ в [Platform Manager](https://platform.2gis.ru) | `VITE_2GIS_KEY` | Включается запасная карта |
+| Google Maps, запасная карта (Maps JavaScript API, Geocoding API), ограничить доменом | `VITE_GOOGLE_MAPS_KEY` | Карта OpenStreetMap и поиск адресов Nominatim. Их правила не допускают рабочую нагрузку |
 | Firebase: веб-конфигурация и VAPID-ключ | `VITE_FIREBASE_CONFIG`, `VITE_FIREBASE_VAPID_KEY` | Уведомления только в открытом приложении |
 | Firebase: сервисный аккаунт (JSON) | секрет функции `FIREBASE_SERVICE_ACCOUNT` | То же |
 | SMS: Mobizon | секрет функции `MOBIZON_API_KEY` | Отправитель сам пересылает ссылку в WhatsApp |
+
+Порядок карт: 2GIS → Google → OpenStreetMap. Если 2GIS не принял ключ, не загрузился или исчерпан лимит поиска адресов, приложение само переходит к следующему сервису. Ключ карты виден в браузере, поэтому задайте в кабинете ограничения, если они доступны на вашем тарифе. 2GIS берёт плату за успешные запросы поиска: один заказ — это примерно 2–6 запросов.
 
 Функция уведомлений:
 

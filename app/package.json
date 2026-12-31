@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@2gis/mapgl": "^1.84.1",
     "@fontsource-variable/onest": "^6.0.2",
     "@fontsource-variable/unbounded": "^6.0.2",
     "@googlemaps/js-api-loader": "^2.1.3",
