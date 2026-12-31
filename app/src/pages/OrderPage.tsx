@@ -4,6 +4,7 @@ import { act, canCancel, FLOW, isCarrying, rpc, type OrderDetails } from '../lib
 import { dateTime, distance, money, useI18n } from '../lib/i18n'
 import { useLive, useNow } from '../lib/live'
 import { MapView } from '../components/map'
+import { Ride } from '../components/scene'
 import type { Marker } from '../components/map/types'
 import { Button, CodeCard, CourierInfo, Loading, Logo, MapScreen, Points, RoundLink, SplitReceipt, icons, useToast } from '../components/ui'
 
@@ -19,9 +20,9 @@ function Search({ o }: { o: OrderDetails }) {
   const i = Math.max(0, steps.indexOf(o.search_radius_m ?? steps[0])), left = Math.max(0, Math.ceil((i + 1) * sec - passed))
   return (
     <div className="space-y-4">
-      <div><h1 className="text-2xl font-bold">{t('searching')}</h1><p className="mt-1 text-soft">{t('notified', { n: o.notified })}</p></div>
+      <Ride /><div><h1 className="title">{t('searching')}</h1><p className="mt-1 text-soft">{t('notified', { n: o.notified })}</p></div>
       <ol className="grid grid-flow-col gap-2">{steps.map((s, n) => (
-        <li key={s} aria-current={n === i ? 'step' : undefined} className={`rounded-xl px-3 py-2 ${n === i ? 'bg-leaf text-white' : n < i ? 'bg-mint text-pine' : 'bg-field text-soft'}`}><span className="num font-display text-lg font-semibold">{km(s)} {t('km')}</span></li>))}</ol>
+        <li key={s} aria-current={n === i ? 'step' : undefined} className={`rounded-full px-3 py-2 text-center ${n === i ? 'bg-brand text-white' : n < i ? 'bg-tint text-coal' : 'bg-field text-soft'}`}><span className="num font-display text-2xl leading-none">{km(s)} {t('km')}</span></li>))}</ol>
       <p className="num text-[15px] text-soft">{i < steps.length - 1 ? t('widen', { s: left, r: km(steps[i + 1]) }) : t('widest')}</p>
     </div>
   )
@@ -51,14 +52,14 @@ export default function OrderPage() {
       top={<><RoundLink to="/client" label={t('back')}>{icons.back}</RoundLink><span className="hidden md:block"><Logo /></span></>}>
       <div className="space-y-5">
         {searching ? <><Search o={o} /><Button kind="plain" className="w-full" onClick={cancel}>{t('cancel')}</Button></> : o.status === 'no_courier'
-          ? <div><h1 className="text-2xl font-bold">{t('noCourierT')}</h1><p className="mb-4 mt-1 text-soft">{t('noCourierB', { m: Math.round(o.search.timeout_s / 60) })}</p><Button className="w-full" onClick={does('retry_search')}>{t('retry')}</Button></div>
-          : <div><h1 className="text-2xl font-bold">{t('s_' + o.status)}</h1>
+          ? <div><h1 className="title">{t('noCourierT')}</h1><p className="mb-4 mt-1 text-soft">{t('noCourierB', { m: Math.round(o.search.timeout_s / 60) })}</p><Button className="w-full" onClick={does('retry_search')}>{t('retry')}</Button></div>
+          : <div><h1 className="title">{t('s_' + o.status)}</h1>
             {c?.eta_min && !o.status.startsWith('at_') && <p className="num mt-1 text-lg">{t(toSender ? 'etaPickup' : 'etaDrop', { n: c.eta_min })} <span className="block text-[15px] text-soft">{t(toSender ? 'away' : 'awayDrop', { d: distance(c.distance_m!, t) })}. {t('approx')}</span></p>}</div>}
 
         {c && isCarrying(o.status) && <CourierInfo c={c} />}
         {toSender && o.pickup_code && <CodeCard title={t('codePickup')} hint={t('codePickupB')} code={o.pickup_code} />}
 
-        {o.status === 'completed' && (o.review ? <p className="rounded-2xl bg-mint p-4 font-medium text-pine">{t('thanks')}: {'★'.repeat(o.review.rating)}</p>
+        {o.status === 'completed' && (o.review ? <p className="rounded-2xl bg-ok-bg p-4 font-medium text-ok">{t('thanks')}: {'★'.repeat(o.review.rating)}</p>
           : <div><h2 className="mb-2 text-lg font-bold">{t('rate')}</h2><div className="flex gap-2">{[1, 2, 3, 4, 5].map((n) => <Button key={n} kind="soft" aria-label={`${n} из 5`} className="flex-1 !px-0" onClick={async () => { await rpc('leave_review', { p_order: o.id, p_rating: n }); await refresh() }}>{n} ★</Button>)}</div></div>)}
 
         {o.status !== 'cancelled' && <div className="space-y-3">
@@ -68,7 +69,7 @@ export default function OrderPage() {
             : <p className="text-[15px] text-soft">{t('cashNote', { n: o.sender_price })}</p>)}</div>}
 
         {isCarrying(o.status) && o.tracking_token && <div className="rounded-2xl border border-line p-4"><h2 className="font-semibold">{t('trackShare')}</h2><p className="mb-3 text-sm text-soft">{t('trackShareB')}</p>
-          <div className="flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center rounded-2xl bg-mint px-4 text-[15px] font-semibold text-pine" target="_blank" rel="noreferrer"
+          <div className="flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center rounded-full bg-tint px-4 text-[15px] font-semibold text-coal" target="_blank" rel="noreferrer"
             href={`https://wa.me/${o.recipient_phone.slice(1)}?text=${encodeURIComponent(t('shareText', { name: o.recipient_name, n: o.recipient_price, url: link }))}`}>{t('whatsapp')}</a>
             <Button small kind="plain" onClick={async () => { await navigator.clipboard.writeText(link); toast(t('copied')) }}>{t('copy')}</Button></div></div>}
 

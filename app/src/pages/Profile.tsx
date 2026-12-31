@@ -20,8 +20,8 @@ export default function Profile() {
   const go = 'flex min-h-14 items-center justify-between rounded-2xl bg-field px-5 font-semibold'
   return (
     <Page title={t('profile')} back={p!.role === 'courier' ? '/courier' : '/client'}><div className="space-y-5">
-      <label className="flex cursor-pointer items-center gap-4">{p!.photo_url ? <img src={p!.photo_url} alt="" className="size-20 rounded-3xl object-cover" /> : <span className="grid size-20 place-items-center rounded-3xl bg-mint font-display text-3xl font-bold text-pine">{p!.full_name[0]}</span>}
-        <span className="font-semibold text-leaf">{t('photo')}</span><input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void upload(e.target.files?.[0]).catch(() => toast(t('e_unknown'), true))} /></label>
+      <label className="flex cursor-pointer items-center gap-4">{p!.photo_url ? <img src={p!.photo_url} alt="" className="size-20 rounded-3xl object-cover" /> : <span className="grid size-20 place-items-center rounded-3xl bg-tint font-display text-3xl font-bold text-coal">{p!.full_name[0]}</span>}
+        <span className="font-semibold text-brand-dark">{t('photo')}</span><input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void upload(e.target.files?.[0]).catch(() => toast(t('e_unknown'), true))} /></label>
       <Field label={t('fullName')} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <Field label={t('phone')} type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
       <Select label={t('city')} value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}>{cities.map((c) => <option key={c.id} value={c.id}>{f.lang === 'kk' ? c.name_kk : c.name_ru}</option>)}</Select>

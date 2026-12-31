@@ -26,12 +26,12 @@ export function createOsm(el: HTMLElement, o: DriverOptions): MapDriver {
         m.setLatLng(x).setIcon(icon); m.off('click'); if (onClick) m.on('click', () => onClick(x.id))
       }
     },
-    setRing: circle({ color: '#07853f', weight: 2, fillColor: '#07853f', fillOpacity: 0.08 }),
-    setPulse: circle({ color: '#07853f', weight: 1.5, opacity: 0.45, fill: false }),
+    setRing: circle({ color: '#e8590c', weight: 2, fillColor: '#e8590c', fillOpacity: 0.08 }),
+    setPulse: circle({ color: '#e8590c', weight: 1.5, opacity: 0.45, fill: false }),
     moveTo: (p, zoom) => { map.setView(p, zoom ?? map.getZoom()) },
     fit: (pts, ring) => {
       const all = ring ? [...pts, ...ringPoints(ring)] : pts
-      if (all.length === 1) map.setView(all[0], 15); else if (all.length) map.fitBounds(L.latLngBounds(all), { paddingTopLeft: [36, 72], paddingBottomRight: [36, 48], maxZoom: 16 })
+      if (all.length === 1) map.setView(all[0], 15); else if (all.length) map.fitBounds(L.latLngBounds(all), { paddingTopLeft: [36, 100], paddingBottomRight: [36, 48], maxZoom: 16 })
     },
     destroy: () => { ro.disconnect(); map.remove() },
   }

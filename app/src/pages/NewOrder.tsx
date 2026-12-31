@@ -38,9 +38,9 @@ function PickPlace({ title, value, center, onDone, onBack }: { title: string; va
   const mine = async () => { const p = await locate(); typed.current = false; setTouched(true); setPos(p); setTarget({ ...p, key: Date.now() }) }
   return (
     <MapScreen map={<MapView center={pos} zoom={15} pinned onMoved={moved} target={target} />}
-      top={<><button type="button" onClick={onBack} aria-label={t('back')} className="grid size-12 place-items-center rounded-full bg-white text-pine shadow-md md:bg-field md:shadow-none">{icons.back}</button>
-        <button type="button" onClick={() => void mine().catch(() => toast(t('e_geo_denied'), true))} aria-label={t('myPlace')} title={t('myPlace')} className="grid size-12 place-items-center rounded-full bg-white text-pine shadow-md md:bg-field md:shadow-none">{icons.target}</button></>}>
-      <h1 className="text-2xl font-bold">{title}</h1><p className="mb-4 mt-1 text-[15px] text-soft">{t('moveMap')}</p>
+      top={<><button type="button" onClick={onBack} aria-label={t('back')} className="grid size-12 place-items-center rounded-full bg-white text-coal shadow-md md:bg-field md:shadow-none">{icons.back}</button>
+        <button type="button" onClick={() => void mine().catch(() => toast(t('e_geo_denied'), true))} aria-label={t('myPlace')} title={t('myPlace')} className="grid size-12 place-items-center rounded-full bg-white text-coal shadow-md md:bg-field md:shadow-none">{icons.target}</button></>}>
+      <h1 className="title">{title}</h1><p className="mb-4 mt-1 text-[15px] text-soft">{t('moveMap')}</p>
       <form onSubmit={(e) => { e.preventDefault(); if (touched && address.trim().length >= 3) onDone({ ...pos, address: address.trim() }) }} className="space-y-3">
         <Field label={t('address')} placeholder={t('addressPh')} value={address} maxLength={300} onChange={(e) => { typed.current = e.target.value !== ''; setAddress(e.target.value) }} />
         <div className="flex gap-2"><Button kind="soft" className="flex-1 !px-3" disabled={address.trim().length < 3} onClick={find}>{t('find')}</Button>
@@ -65,14 +65,14 @@ export default function NewOrder() {
   if (step === 1) return <PickPlace key="to" title={t('whereTo')} value={to} center={from!} onBack={() => setStep(0)} onDone={(p) => { setTo(p); setStep(2) }} />
 
   const sizes = (['s', 'm', 'l'] as Size[]).filter((s) => 'sml'.indexOf(s) <= 'sml'.indexOf(tariff.max_size))
-  const head = <button type="button" onClick={() => setStep(step - 1)} aria-label={t('back')} className="grid size-11 place-items-center rounded-full bg-field">{icons.back}</button>
+  const head = <button type="button" onClick={() => setStep(step - 1)} aria-label={t('back')} className="grid size-11 shrink-0 place-items-center rounded-full bg-white">{icons.back}</button>
   if (step === 2) return (
-    <main className="mx-auto max-w-xl p-5"><header className="mb-6 flex items-center gap-3">{head}<h1 className="text-2xl font-bold">{t('parcel')}</h1></header>
-      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); if (type) setStep(3) }}>
+    <main className="mx-auto max-w-xl p-5"><header className="mb-6 flex items-center gap-3">{head}<h1 className="title">{t('parcel')}</h1></header>
+      <form className="space-y-5 rounded-3xl bg-white p-5 md:p-7" onSubmit={(e) => { e.preventDefault(); if (type) setStep(3) }}>
         <Field label={t('recipientName')} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120} />
         <Field label={t('recipientPhone')} value={phone} onChange={(e) => setPhone(e.target.value)} required type="tel" placeholder="+7 701 123 45 67" pattern="[^0-9]*[78]?([^0-9]*[0-9]){10}[^0-9]*" title={t('e_bad_phone')} />
         <Choice label={t('parcel')} value={type} onChange={setType} options={city.parcel_types.map((v) => ({ value: v, label: t(v) }))} />
-        <Choice label={t('weight')} value={weight} onChange={setWeight} cols="grid-cols-5" options={WEIGHTS.filter((w) => w <= tariff.max_weight_kg).map((w) => ({ value: w, label: `≤ ${w} ${t('kg')}` }))} />
+        <Choice label={t('weight')} value={weight} onChange={setWeight} cols="grid-cols-5 [&>button]:!px-0" options={WEIGHTS.filter((w) => w <= tariff.max_weight_kg).map((w) => ({ value: w, label: `≤\u00a0${w}\u00a0${t('kg')}` }))} />
         <Choice label={t('size')} value={size} onChange={setSize} options={sizes.map((s) => ({ value: s, label: t('size_' + s) }))} />
         <Field label={t('comment')} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('commentPh')} maxLength={500} />
         <Button type="submit" className="w-full" disabled={!type}>{t('next')}</Button>
@@ -87,7 +87,7 @@ export default function NewOrder() {
     <Page title={t('confirm')} back="/client"><div className="space-y-6">
       <Points from={from!.address} to={to!.address} />
       <div className="flex items-start justify-between gap-4 rounded-2xl bg-field p-4 text-[15px]"><div><b>{name}</b>, {phone}<br />{t(type!)}, {t('upTo')} {weight} {t('kg')}, {t('size_' + size).toLowerCase()}{comment && <><br /><span className="text-soft">{comment}</span></>}</div>
-        <button type="button" className="min-h-11 shrink-0 font-semibold text-leaf" onClick={() => setStep(2)}>{t('edit')}</button></div>
+        <button type="button" className="min-h-11 shrink-0 font-semibold text-brand-dark" onClick={() => setStep(2)}>{t('edit')}</button></div>
       <SplitReceipt sender={tariff.sender_price} recipient={tariff.recipient_price} />
       {!profile?.phone && <p className="text-bad">{t('e_profile_incomplete')}</p>}
       <Button className="w-full !min-h-16 !text-lg" onClick={create}>{t('findCourier')}</Button>

@@ -39,8 +39,8 @@ export async function createDgis(el: HTMLElement, o: DriverOptions, onRejected: 
     }
     return { place, set: (r: Ring | null) => { ring = r; place() } }
   }
-  const area = layer({ fill: '#07853f', 'fill-opacity': '.08', stroke: '#07853f', 'stroke-width': '2' })
-  const pulse = layer({ fill: 'none', stroke: '#07853f', 'stroke-width': '1.5', 'stroke-opacity': '.45' })
+  const area = layer({ fill: '#e8590c', 'fill-opacity': '.08', stroke: '#e8590c', 'stroke-width': '2' })
+  const pulse = layer({ fill: 'none', stroke: '#e8590c', 'stroke-width': '1.5', 'stroke-opacity': '.45' })
   const draw = () => { area.place(); pulse.place() }
   map.on('move', draw)
 
@@ -69,7 +69,7 @@ export async function createDgis(el: HTMLElement, o: DriverOptions, onRejected: 
       else if (all.length) {
         const lat = all.map((p) => p.lat), lng = all.map((p) => p.lng)
         map.fitBounds({ southWest: [Math.min(...lng), Math.min(...lat)], northEast: [Math.max(...lng), Math.max(...lat)] },
-          { padding: { top: 72, bottom: 48, left: 36, right: 36 }, maxZoom: 16 })
+          { padding: { top: 100, bottom: 48, left: 36, right: 36 }, maxZoom: 16 })
       }
     },
     destroy: () => { ro.disconnect(); markers.forEach((x) => x.m.destroy()); svg.remove(); map.destroy() },

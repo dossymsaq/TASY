@@ -1,0 +1,120 @@
+/* Главная страница. Всё внутри .lp, чтобы не пересекаться с классами приложения. */
+.lp {
+  --o: #e8590c; --f: var(--font-display);
+  min-height: 100dvh; background: #f4f4f4;
+  main { overflow-x: clip; }
+  .wrap { max-width: 1232px; margin: 0 auto; padding: 0 16px; }
+  .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  h2 { font: italic 900 clamp(34px, 4.6vw, 52px)/1 var(--f); text-transform: uppercase; margin-bottom: 18px; text-wrap: balance; }
+  h3 { font-size: 19px; font-weight: 600; line-height: 1.25; margin-bottom: 8px; }
+  p { line-height: 1.5; }
+  .muted { color: var(--color-soft); }
+  section { padding: 44px 0 12px; scroll-margin-top: 60px; }
+  section:last-child { padding-bottom: 44px; }
+  footer { padding: 8px 0 36px; color: var(--color-soft); font-size: 14px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; background: var(--o); color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: .55; }
+  .btn.ghost { background: #fff; color: #1b1b1b; border: 1px solid #d8d8d8; }
+  .btn.sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
+
+  .bar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--color-line); }
+  .bar .wrap { display: flex; align-items: center; gap: 8px; height: 60px; }
+  .bar .name { margin-right: auto; display: inline-flex; align-items: baseline; gap: 7px; font-weight: 600; font-size: 15px; }
+  .bar .name b { font: italic 900 34px/1 var(--f); color: var(--o); }
+  .bar .lang { min-height: 44px; padding: 0 12px; font-weight: 500; }
+
+  .poster { position: relative; overflow: hidden; background: #fdfdfd; --road: 172px; }
+  .view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .95) 30%, rgba(255, 255, 255, 0) 62%); }
+  .stage { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); min-height: 640px; }
+  .pitch { position: relative; z-index: 2; align-self: center; padding: 26px 0 138px; }
+  h1 { font: italic 900 clamp(64px, 8.4vw, 116px)/.88 var(--f); text-transform: uppercase; transform: rotate(-4deg); transform-origin: 0 100%; margin: 24px 0 30px; }
+  h1 span { display: block; white-space: nowrap; }
+  .or { position: relative; width: max-content; color: var(--o); font-size: 1.2em; margin: .02em 0 .04em; }
+  /* Полосы скорости за главным словом */
+  .or::before { content: ""; position: absolute; z-index: -1; right: 96%; top: 24%; width: 60vw; height: 52%; background: linear-gradient(#e8590c, #e8590c) 100% 0 / 38% 4px no-repeat, linear-gradient(#1b1b1b, #1b1b1b) 100% 50% / 22% 3px no-repeat, linear-gradient(#e8590c, #e8590c) 100% 100% / 30% 4px no-repeat; }
+  .lead { display: flex; align-items: center; gap: 14px; font-size: 18px; margin-bottom: 24px; }
+  .lead .i { width: 46px; height: 46px; color: var(--o); stroke-width: 1.5; }
+  .lead b { color: var(--color-brand-dark); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .scene { position: relative; }
+  .rider { left: -11%; bottom: 22px; width: min(62%, 420px); }
+  .phone { position: absolute; right: -3%; bottom: 0; transform: translateY(16.5%); width: min(60%, 400px); container-type: inline-size; animation: lift 1s .35s cubic-bezier(.16, .84, .3, 1) both; }
+  .phone img { display: block; width: 100%; height: auto; }
+  .screen { position: absolute; left: 12.75%; top: 1.2%; width: 58.9%; height: 79.3%; border-radius: 6cqw; overflow: hidden; background: linear-gradient(#e8590c 58%, #fff 58%); color: #fff; padding: 9cqw 4cqw 0; text-align: center; }
+  .s1 { font-size: 5cqw; }
+  .s2 { font: italic 900 14cqw/1 var(--f); text-transform: uppercase; }
+  .map { display: block; width: 100%; height: 52cqw; border-radius: 4cqw 4cqw 0 0; margin-top: 4cqw; }
+  .s3 { background: #fff; color: #1b1b1b; border-radius: 0 0 4cqw 4cqw; box-shadow: 0 2cqw 5cqw rgba(60, 25, 5, .16); padding: 3cqw; display: grid; gap: 1cqw; font-size: 4cqw; }
+  .s3 b { font: italic 900 13cqw/1 var(--f); color: var(--o); }
+  .s3 i { font-style: normal; font-weight: 600; background: var(--o); color: #fff; border-radius: 9cqw; padding: 2.2cqw; }
+
+  .perks { background: #1b1b1b; color: #fff; }
+  .perks ul { padding-top: 22px; padding-bottom: 46px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 28px; }
+  .perks li { display: flex; align-items: center; gap: 14px; font-weight: 600; line-height: 1.3; }
+  .perks .i { width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: var(--o); }
+
+  .band { background: var(--o); color: #fff; clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); margin-top: -26px; padding: 50px 0 30px; }
+  .band .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px 40px; flex-wrap: wrap; }
+  .band h2 { margin: 0; }
+  .band form { display: flex; gap: 8px; flex: 1 1 380px; max-width: 600px; background: #fff; border-radius: 999px; padding: 6px; }
+  .band form:focus-within { outline: 3px solid #1b1b1b; }
+  .band input { flex: 1; min-width: 0; padding: 0 8px 0 18px; color: #1b1b1b; background: none; outline: none; }
+  .band input::placeholder { color: #6b6b6b; }
+  .band .btn { background: #1b1b1b; min-height: 44px; font-size: 16px; }
+
+  .four { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Шаги стоят вдоль дороги */
+  .route { position: relative; }
+  .route::before { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 24px; border-radius: 12px; background: linear-gradient(90deg, #f5b301 60%, transparent 0) 0 50% / 34px 3px repeat-x, #2b2b2b; animation: lane 1s linear infinite; }
+  .route li { padding-right: 12px; }
+  .route .n { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 50%; background: var(--o); color: #fff; font: italic 900 32px/1 var(--f); box-shadow: 0 0 0 6px #f4f4f4; }
+  .fact { background: #fff; border: 1px solid var(--color-line); border-radius: 16px; padding: 18px; }
+  .fact .i { width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--color-tint); color: var(--color-brand-dark); margin-bottom: 14px; }
+  .join { background: #fff; border-radius: 16px; border-top: 6px solid var(--o); padding: 32px; }
+  .join > .muted { margin-bottom: 20px; }
+  .fields { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+  .err { color: var(--color-bad); margin-bottom: 14px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .foot a { font-weight: 600; color: var(--color-brand-dark); min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* Блоки выезжают с боков при прокрутке. Класс anim ставит скрипт, если в системе не включено «уменьшить движение» */
+  &.anim .slide { opacity: 0; translate: calc(var(--from, -1) * min(55vw, 560px)) 0; transition: translate .85s cubic-bezier(.16, .84, .3, 1), opacity .5s; }
+  &.anim .slide.in { opacity: 1; translate: 0 0; transition-delay: var(--wait, 0ms); }
+  .poster.off * { animation-play-state: paused; }
+
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: 1fr; min-height: 0; }
+    .pitch { padding: 20px 0 0; }
+    h1 { font-size: clamp(52px, 17vw, 104px); margin-top: 30px; }
+    .poster { --road: 118px; }
+    .city { height: 380px; width: calc(100% + 1150px); background-size: 1150px 380px; translate: -1150px 0; bottom: calc(var(--road) + 22px); }
+    .view::after { inset: auto 0 calc(var(--road) + 22px); height: 382px; background: linear-gradient(#fdfdfd, rgba(253, 253, 253, 0) 70%); }
+    .trees { height: 76px; width: calc(100% + 240px); background-size: 240px 76px; translate: -240px 0; }
+    .road i:nth-child(1) { top: 6px; height: 4px; }
+    .road i:nth-child(2) { top: 26%; height: 9px; }
+    .scene { height: min(88vw, 470px); margin: 26px -16px 0; overflow: hidden; }
+    .phone { width: min(62%, 330px); right: -1%; }
+    .rider { left: 1%; width: min(50%, 300px); bottom: 16px; }
+    .perks ul { grid-template-columns: 1fr 1fr; gap: 18px 14px; font-size: 15px; }
+    .perks li { gap: 10px; }
+    .perks .i { width: 42px; height: 42px; padding: 11px; }
+    .four, .fields { grid-template-columns: 1fr; }
+    .route { gap: 22px; }
+    .route::before { left: 16px; right: auto; top: 0; bottom: 20px; width: 24px; height: auto; background: linear-gradient(#f5b301 60%, transparent 0) 50% 0 / 3px 34px repeat-y, #2b2b2b; animation-name: laneDown; }
+    .route li { display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; padding: 0; }
+    .route .n { grid-row: 1 / 3; margin: 0; }
+    .route h3 { margin-bottom: 4px; }
+    .fact { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; }
+    .fact .i { grid-row: 1 / 3; margin: 0; }
+    .fact h3 { margin-bottom: 4px; }
+    .join { padding: 24px 18px; }
+    .join .btn { width: 100%; }
+  }
+  @media (max-width: 370px) { .bar .name span { display: none; } }
+}
+@keyframes lift { from { translate: 60% 30%; opacity: 0; } }
+@keyframes lane { to { background-position: 34px 50%, 0 0; } }
+@keyframes laneDown { to { background-position: 50% 34px, 0 0; } }

@@ -1,30 +1,41 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/onest';
-@import '@fontsource-variable/unbounded';
 @import 'leaflet/dist/leaflet.css';
+@import './scene.css';
+
+/* Fira Sans Extra Condensed Black Italic (OFL) — заголовки и крупные числа */
+@font-face { font-family: Fira; font-style: italic; font-weight: 900; font-display: swap; src: url(./fonts/fira-cyrillic-ext.woff2) format('woff2'); unicode-range: U+D, U+20, U+A0, U+460-479, U+48A-48F, U+492-4AF, U+4B2-52F, U+20B4; }
+@font-face { font-family: Fira; font-style: italic; font-weight: 900; font-display: swap; src: url(./fonts/fira-cyrillic.woff2) format('woff2'); unicode-range: U+D, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: Fira; font-style: italic; font-weight: 900; font-display: swap; src: url(./fonts/fira-latin.woff2) format('woff2'); unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212; }
 
 @theme {
   --font-sans: 'Onest Variable', system-ui, sans-serif;
-  --font-display: 'Unbounded Variable', 'Onest Variable', sans-serif;
-  --color-leaf: #07853f;        /* основной зелёный: действия */
-  --color-leaf-dark: #056a32;
-  --color-pine: #07402b;        /* тёмно-зелёный: бренд, вторые роли */
-  --color-mint: #e4f5ea;        /* подложка выбранного */
-  --color-field: #f1f5f2;       /* поля ввода */
-  --color-line: #d8e2db;
-  --color-ink: #12261c;
-  --color-soft: #55695e;        /* вторичный текст */
-  --color-warn: #8a4b00;
-  --color-warn-bg: #fff3dc;
+  --font-display: Fira, 'Onest Variable', sans-serif;
+  --color-brand: #e8590c;       /* оранжевый: действия и бренд */
+  --color-brand-dark: #b93c08;  /* он же для текста на светлом */
+  --color-coal: #1b1b1b;        /* чёрный бренда */
+  --color-tint: #fdebe1;        /* подложка выбранного */
+  --color-field: #f4f4f4;       /* фон страниц и поля ввода */
+  --color-line: #e6e6e6;
+  --color-ink: #1b1b1b;
+  --color-soft: #636363;        /* вторичный текст */
+  --color-ok: #17663a;
+  --color-ok-bg: #dcf3e5;
+  --color-warn: #7a5200;
+  --color-warn-bg: #fff3cf;
   --color-bad: #b3261e;
   --color-bad-bg: #fdeceb;
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-white font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; }
+body { @apply bg-field font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid #35c47c; outline-offset: 2px; }
-.leaflet-container { font: inherit; background: #e9efea; }
+:focus-visible { outline: 3px solid #1b1b1b; outline-offset: 2px; }
+@layer components {
+  .title { font: italic 900 2.35rem/1 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+  .font-display { font-style: italic; font-weight: 900; }
+}
+.leaflet-container { font: inherit; background: #efedea; }
 .leaflet-control-attribution { font-size: 10px; }
 .tasy-pin { background: none; border: 0; }
 .num { font-variant-numeric: tabular-nums; }

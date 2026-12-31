@@ -59,7 +59,13 @@ export function MapView({ center, zoom = 13, markers = [], ring = null, pulse, f
     return () => { cancelAnimationFrame(raf); driver.setPulse(null) }
   }, [driver, lat, lng, radius, pulse])
 
-  useEffect(() => { if (driver && fitKey) driver.fit(markers, ring) }, [driver, fitKey])
+  // Панель рядом меняет высоту чуть позже карты: пока экран устанавливается, вписываем метки заново.
+  useEffect(() => {
+    if (!driver || !fitKey) return
+    const until = performance.now() + 1200, ro = new ResizeObserver(() => { if (performance.now() < until) driver.fit(markers, ring); else ro.disconnect() })
+    driver.fit(markers, ring); ro.observe(el.current!)
+    return () => ro.disconnect()
+  }, [driver, fitKey])
   useEffect(() => { if (driver && target) driver.moveTo(target, 16) }, [driver, target?.key])
 
   return (
@@ -67,8 +73,8 @@ export function MapView({ center, zoom = 13, markers = [], ring = null, pulse, f
       <div ref={el} className="absolute inset-0" />
       {pinned && (
         <svg className="pointer-events-none absolute left-1/2 top-1/2 z-[1000] -translate-x-1/2 -translate-y-full" width="44" height="56" viewBox="0 0 44 56" aria-hidden>
-          <ellipse cx="22" cy="53" rx="7" ry="2.500" fill="#07402b" opacity=".25" />
-          <path d="M22 52C16 41 5 34 5 20a17 17 0 0 1 34 0c0 14-11 21-17 32z" fill="#07853f" stroke="#fff" strokeWidth="3" /><circle cx="22" cy="20" r="6.500" fill="#fff" />
+          <ellipse cx="22" cy="53" rx="7" ry="2.500" fill="#1b1b1b" opacity=".25" />
+          <path d="M22 52C16 41 5 34 5 20a17 17 0 0 1 34 0c0 14-11 21-17 32z" fill="#e8590c" stroke="#fff" strokeWidth="3" /><circle cx="22" cy="20" r="6.500" fill="#fff" />
         </svg>
       )}
     </div>

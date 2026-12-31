@@ -12,14 +12,14 @@ export interface MapDriver {
 }
 export type DriverOptions = { center: LatLng; zoom: number; onMoved?: (p: LatLng) => void }
 
-const size = { pickup: 34, dropoff: 34, courier: 42, idle: 26 }
+const size = { pickup: 36, dropoff: 36, courier: 44, idle: 26 }
 export function pin(kind: Marker['kind']) {
   const s = size[kind]
   const body = {
-    pickup: '<circle cx="20" cy="20" r="14" fill="#fff"/><circle cx="20" cy="20" r="11" fill="#07853f"/><circle cx="20" cy="20" r="4" fill="#fff"/>',
-    dropoff: '<rect x="6" y="6" width="28" height="28" rx="6" fill="#fff"/><rect x="9" y="9" width="22" height="22" rx="4" fill="#07402b"/><path d="M15 20.5l3.5 3.5 7-8" stroke="#fff" stroke-width="3" fill="none"/>',
-    courier: '<circle cx="20" cy="20" r="17" fill="#07853f"/><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 15.5l8-4 8 4v9l-8 4-8-4z" fill="#fff"/><path d="M12 15.5l8 4 8-4M20 19.500v9" stroke="#07853f" stroke-width="2" fill="none"/>',
-    idle: '<circle cx="20" cy="20" r="14" fill="#fff"/><circle cx="20" cy="20" r="10" fill="#35c47c"/>',
+    pickup: '<circle cx="20" cy="20" r="17" fill="#1b1b1b" stroke="#fff" stroke-width="3"/><path d="M12.500 16l7.500-4 7.500 4v8.500l-7.500 4-7.500-4zM12.500 16l7.500 4 7.500-4M20 20v8.500" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" fill="none"/>',
+    dropoff: '<circle cx="20" cy="20" r="17" fill="#e8590c" stroke="#fff" stroke-width="3"/><path d="M11 20.500l9-8 9 8M14 18.500V28h12v-9.500" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    courier: '<circle cx="20" cy="20" r="17" fill="#1b1b1b" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" transform="translate(20 20) scale(-1 1)"><circle cx="-7" cy="5" r="3"/><circle cx="7" cy="5" r="3"/><path d="M-4 5h8l3-11H3M-10-1h9l3 4"/></g>',
+    idle: '<circle cx="20" cy="20" r="14" fill="#fff"/><circle cx="20" cy="20" r="10" fill="#e8590c"/>',
   }[kind]
   return { size: s, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 40 40">${body}</svg>` }
 }

@@ -34,13 +34,13 @@ export async function createGoogle(el: HTMLElement, o: DriverOptions): Promise<M
         google.maps.event.clearListeners(m, 'click'); if (onClick) m.addListener('click', () => onClick(x.id))
       }
     },
-    setRing: circle({ strokeColor: '#07853f', strokeWeight: 2, fillColor: '#07853f', fillOpacity: 0.08 }),
-    setPulse: circle({ strokeColor: '#07853f', strokeWeight: 1.5, strokeOpacity: 0.45, fillOpacity: 0 }),
+    setRing: circle({ strokeColor: '#e8590c', strokeWeight: 2, fillColor: '#e8590c', fillOpacity: 0.08 }),
+    setPulse: circle({ strokeColor: '#e8590c', strokeWeight: 1.5, strokeOpacity: 0.45, fillOpacity: 0 }),
     moveTo: (p, zoom) => { map.panTo(p); if (zoom) map.setZoom(zoom) },
     fit: (pts, ring) => {
       const all = ring ? [...pts, ...ringPoints(ring)] : pts
       if (all.length === 1) { map.setCenter(all[0]); map.setZoom(15) }
-      else if (all.length) { const b = new google.maps.LatLngBounds(); all.forEach((p) => b.extend(p)); map.fitBounds(b, { top: 72, bottom: 48, left: 36, right: 36 }) }
+      else if (all.length) { const b = new google.maps.LatLngBounds(); all.forEach((p) => b.extend(p)); map.fitBounds(b, { top: 100, bottom: 48, left: 36, right: 36 }) }
     },
     destroy: () => { google.maps.event.clearInstanceListeners(map); el.replaceChildren() },
   }

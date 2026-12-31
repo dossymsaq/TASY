@@ -48,7 +48,7 @@ try {
     page.on('pageerror', (e) => problems.push(`${name}: ${e.message}`))
     page.on('console', (m) => m.type() === 'error' && problems.push(`${name}: ${m.text()}`))
     page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Проверка' : undefined))
-    await page.goto(APP)
+    await page.goto(APP + '/login')
     if (user) { await page.getByLabel('Эл. почта').fill(user.email); await page.getByLabel('Пароль').fill(user.password); await page.getByRole('button', { name: 'Войти', exact: true }).click(); await page.waitForURL(/client|courier|admin/) }
     return page
   }
@@ -66,6 +66,24 @@ try {
   }
   const [client, c1, c2, admin] = await Promise.all([open('client'), open('c1', { geo: north(800) }), open('c2', { geo: north(2600), user: c2User }), open('admin', { user: adminUser, desktop: true })])
   await shot(client, '01-auth')
+  // Главная страница: оба языка, поиск по ссылке, регистрация прямо из формы внизу.
+  await Promise.all([[true, 'desktop'], [false, 'phone']].map(async ([desktop, n]) => {
+    const p = await open('landing-' + n, { desktop }); await p.goto(APP); await p.getByRole('heading', { level: 1 }).waitFor(); await p.waitForTimeout(2500); await shot(p, '00-landing-' + n)
+    assert.match(await p.getByRole('heading', { level: 1 }).innerText(), /750/)
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'главная страница шире экрана: ' + n)
+    await btn(p, 'Отправить посылку').click(); await p.getByRole('heading', { name: 'Отправьте первую посылку' }).waitFor(); await p.waitForTimeout(1800); await shot(p, '00-landing-join-' + n)
+    if (desktop) {
+      await p.getByLabel('Имя и фамилия').fill('Гость Сайта'); await p.getByLabel('Телефон').fill('123'); await p.getByLabel('Эл. почта').fill(`${randomUUID()}@test.local`); await p.getByLabel('Пароль').fill('password-123')
+      await btn(p, 'Создать аккаунт').click(); await p.getByText('Введите казахстанский номер').waitFor()
+      await p.getByLabel('Телефон').fill('87010000001'); await btn(p, 'Создать аккаунт').click(); await p.waitForURL('**/client'); await p.waitForTimeout(1800); await shot(p, '16-client-desktop')
+    } else {
+      await p.getByLabel('Ссылка для получателя').fill(APP + '/t/net-takoi?x=1'); await btn(p, 'Найти').click(); await p.waitForURL('**/t/net-takoi'); await p.getByText('Доставка не найдена').waitFor()
+      await p.goto(APP); await btn(p, 'Қазақша').click(); await p.getByRole('heading', { name: 'Шарттар' }).waitFor({ state: 'attached' }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(2300); await shot(p, '00-landing-kk')
+      await p.getByRole('link', { name: 'Курьер болу' }).click(); await p.getByRole('heading', { name: 'Аккаунт ашу' }).waitFor()
+    }
+    await p.context().close()
+  }))
+  step('главная страница')
   await Promise.all([signUp(client, 'Алия Серикова', '87011112233'), signUp(c1, 'Ерлан Касымов', '+7 702 333 44 55')])
   step('регистрация')
 
