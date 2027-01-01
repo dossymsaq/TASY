@@ -3,6 +3,8 @@ import { rpc } from './api'
 const raw = import.meta.env.VITE_FIREBASE_CONFIG as string | undefined
 const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY as string | undefined
 export const pushConfigured = Boolean(raw && vapidKey && 'serviceWorker' in navigator && 'Notification' in window)
+/** iPhone: уведомления есть только у приложения, добавленного на экран «Домой». */
+export const needsHomeScreen = Boolean(raw && vapidKey && 'standalone' in navigator && !('Notification' in window))
 
 const token = async () => {
   const [{ initializeApp, getApps }, { getMessaging, getToken }] = await Promise.all([import('firebase/app'), import('firebase/messaging')])
@@ -15,6 +17,8 @@ export async function enablePush(): Promise<boolean> {
   await rpc('register_device', { p_token: await token() })
   return true
 }
+/** При каждом входе: токен мог смениться, а при прошлом выходе его удалили. */
+export const refreshPush = () => { if (pushConfigured && Notification.permission === 'granted') void enablePush().catch(() => {}) }
 /** При выходе: на этом телефоне может войти другой человек. */
 export async function disablePush() {
   if (pushConfigured && Notification.permission === 'granted') await rpc('unregister_device', { p_token: await token() }).catch(() => {})

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { rpc, supabase } from '../lib/api'
 import { useI18n, type Lang } from '../lib/i18n'
-import { disablePush, enablePush, pushConfigured } from '../lib/push'
+import { disablePush, enablePush, needsHomeScreen, pushConfigured } from '../lib/push'
 import { useSession } from '../lib/session'
 import { Button, Choice, Field, Page, Select, useToast } from '../components/ui'
 
@@ -28,6 +28,7 @@ export default function Profile() {
       <Choice label={t('lang')} value={f.lang} onChange={(lang) => setF({ ...f, lang })} cols="grid-cols-2" options={[{ value: 'ru', label: 'Русский' }, { value: 'kk', label: 'Қазақша' }]} />
       <Button className="w-full" onClick={async () => { await rpc('update_profile', { p_full_name: f.name, p_phone: f.phone, p_lang: f.lang, p_city: f.city }); setLang(f.lang); await reload(); toast(t('saved')) }}>{t('save')}</Button>
       <nav className="space-y-2 border-t border-line pt-5">
+        {needsHomeScreen && <p className="rounded-2xl bg-tint p-4 text-[15px]">{t('iosPush')}</p>}
         {pushConfigured && (push ? <p className="px-1 text-soft">{t('pushOn')}</p> : <Button kind="soft" className="w-full" onClick={async () => { if (await enablePush()) setPush(true); else toast(t('pushDenied'), true) }}>{t('enablePush')}</Button>)}
         {p!.role === 'admin' && <Link className={go} to="/admin">{t('toAdmin')}</Link>}
         {p!.role === 'client' && <Link className={go} to="/courier">{t('becomeCourier')}</Link>}

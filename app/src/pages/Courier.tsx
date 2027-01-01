@@ -3,7 +3,7 @@ import { act, rpc, supabase, type Courier as CourierRow, type Offer, type OrderD
 import { locate, locationArgs, useCourierGps } from '../lib/gps'
 import { distance, money, useI18n } from '../lib/i18n'
 import { useLive } from '../lib/live'
-import { enablePush, pushConfigured } from '../lib/push'
+import { enablePush, needsHomeScreen, pushConfigured } from '../lib/push'
 import { useCity, useSession } from '../lib/session'
 import { MapView } from '../components/map'
 import { Ride } from '../components/scene'
@@ -125,9 +125,11 @@ export default function Courier() {
   if (c.status !== 'approved') return <Page title={t(c.status === 'pending' ? 'pendingT' : 'suspendedT')} back="/profile"><Ride /><p className="mt-5 text-lg text-soft">{c.status === 'pending' ? t('pendingB') : c.status_reason}</p></Page>
 
   const goOnline = async () => {
+    // Вопрос задаём сразу по нажатию: после ожидания GPS Safari и Firefox его не покажут.
+    const ask = pushConfigured && Notification.permission === 'default' && (await Notification.requestPermission()) === 'granted'
     const f = await locate(); setFix(f)
     await act('courier_go_online', await locationArgs(f)); await refresh()
-    if (pushConfigured && Notification.permission === 'default') void enablePush().catch(() => {})
+    if (ask) void enablePush().catch(() => {})
   }
   const accept = (o: Offer) => async () => {
     mine.current.add(o.order_id)
@@ -146,7 +148,7 @@ export default function Courier() {
       {online && lost && <p role="alert" className="mb-4 rounded-2xl bg-bad-bg p-4 text-bad">{t('gpsLost')}</p>}
       {o ? <ActiveOrder o={o} transport={c.transport} refresh={refresh} /> : <div className="space-y-5">
         {online && s.offers.map((x) => <OfferCard key={x.order_id} o={x} onAccept={accept(x)} onSkip={skip(x)} />)}
-        {!s.offers.length && <div>{!online && <div className="mb-5"><Ride /></div>}<h1 className="title flex items-center gap-2.5"><i className={`size-3.5 rounded-full ${online ? 'bg-[#1d9a57]' : 'bg-line'}`} />{t(online ? 'onlineT' : 'offlineT')}</h1><p className="mt-1 text-soft">{t(online ? 'onlineB' : 'offlineB')}</p></div>}
+        {!s.offers.length && <div>{!online && <div className="mb-5"><Ride /></div>}<h1 className="title flex items-center gap-2.5"><i className={`size-3.5 rounded-full ${online ? 'bg-[#1d9a57]' : 'bg-line'}`} />{t(online ? 'onlineT' : 'offlineT')}</h1><p className="mt-1 text-soft">{t(online ? 'onlineB' : 'offlineB')}</p>{needsHomeScreen && <p className="mt-3 rounded-2xl bg-tint p-4 text-[15px]">{t('iosPush')}</p>}</div>}
         {online ? <Button kind="plain" className="w-full" onClick={async () => { await act('courier_go_offline'); await refresh() }}>{t('goOffline')}</Button> : <Button className="w-full !min-h-16 !text-lg" onClick={goOnline}>{t('goOnline')}</Button>}
         <section className="border-t border-line pt-4"><h2 className="mb-2 font-semibold">{t('earnings')}</h2><div className="grid grid-cols-3 gap-3">{stat(t('today'), s.stats.today, s.stats.today_count)}{stat(t('week'), s.stats.week, s.stats.week_count)}{stat(t('allTime'), s.stats.total, s.stats.count)}</div></section>
       </div>}

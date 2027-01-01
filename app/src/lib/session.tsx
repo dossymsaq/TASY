@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { emailLink, supabase, type City, type Profile, type Tariff } from './api'
 import { useI18n } from './i18n'
+import { refreshPush } from './push'
 
 type Session = { userId: string | null; profile: Profile | null; cities: City[]; tariffs: Tariff[]; ready: boolean; reload: () => Promise<void>
   /** Человек пришёл по ссылке «сменить пароль» и ещё не задал новый. */ recovery: boolean; endRecovery: () => void }
@@ -27,6 +28,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (data) { setProfile(data as Profile); setLang((data as Profile).lang) }
   }, [userId, setLang])
   useEffect(() => { if (userId !== undefined) void reload() }, [userId, reload])
+
+  useEffect(() => { if (profile?.id) refreshPush() }, [profile?.id])
 
   const ready = userId !== undefined && !!ref && (!userId || profile?.id === userId)
   return <Ctx value={{ userId: userId ?? null, profile, cities: ref?.cities ?? [], tariffs: ref?.tariffs ?? [], ready, reload, recovery, endRecovery: () => setRecovery(false) }}>{children}</Ctx>
