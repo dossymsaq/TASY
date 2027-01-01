@@ -25,15 +25,16 @@ await new Promise((r) => fake.once('listening', r))
 const base = `http://${gateway}:${fake.address().port}`
 const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' })
 const envFile = mkdtempSync(tmpdir() + '/tasy-') + '/env'
-writeFileSync(envFile, `NOTIFY_SECRET=local-secret\nMOBIZON_API_KEY=k\nMOBIZON_BASE_URL=${base}\nFCM_BASE_URL=${base}\nFIREBASE_SERVICE_ACCOUNT='${JSON.stringify({ project_id: 'p', client_email: 'a@b', private_key: pem, token_uri: base + '/token' })}'\n`)
+writeFileSync(envFile, `MOBIZON_API_KEY=k\nMOBIZON_BASE_URL=${base}\nFCM_BASE_URL=${base}\nFIREBASE_SERVICE_ACCOUNT='${JSON.stringify({ project_id: 'p', client_email: 'a@b', private_key: pem, token_uri: base + '/token' })}'\n`)
 const fn = spawn('npx', ['supabase', 'functions', 'serve', '--env-file', envFile], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
 let log = ''; fn.stdout.on('data', (d) => { log += d }); fn.stderr.on('data', (d) => { log += d })
 try {
-  const url = 'http://127.0.0.1:54321/functions/v1/notify'
-  await until(() => { if (/boot error/.test(log)) throw new Error('функция не запустилась'); return fetch(url, { method: 'POST' }).then((r) => r.status === 403, () => false) }, 40000)    // без ключа — отказ
   await sql(`delete from vault.secrets where name in ('notify_url','notify_secret')`)
   await sql(`update outbox set status='skipped' where status='pending'`)
   await sql(`select vault.create_secret('http://supabase_kong_tasy:8000/functions/v1/notify','notify_url'), vault.create_secret('local-secret','notify_secret')`)
+  const url = 'http://127.0.0.1:54321/functions/v1/notify'
+  await assert.rejects(rpc(await makeUser(), 'notify_config'), 'пароль функции виден пользователю')
+  await until(() => { if (/boot error/.test(log)) throw new Error('функция не запустилась'); return fetch(url, { method: 'POST' }).then((r) => r.status === 403, () => false) }, 40000)    // без ключа — отказ
   const city = await makeCity(), [client, a] = await Promise.all([makeUser(), makeCourier(city)])
   for (const t of ['ok-', 'dead-']) await rpc(a, 'register_device', { p_token: t + a.id })
   await rpc(client, 'register_device', { p_token: 'flaky-' + client.id })
@@ -47,6 +48,7 @@ try {
   const sms = await until(() => got.sms[0]); assert.equal(sms.recipient, '77015554433'); assert.match(sms.text, /\/t\/[0-9a-f]{32}$/); console.log('✔ SMS получателю:', sms.text.replace(/[0-9a-f]{32}/, '…'))
   await until(() => got.push.filter((m) => m.token === 'flaky-' + client.id).length === 2, 25000); console.log('✔ после сбоя FCM отправка повторилась')
   await until(async () => (await sql(`select count(*)::int n from outbox where order_id=$1 and status<>'sent'`, [id]))[0].n === 0)
+  assert.equal((await fetch(url, { method: 'POST', headers: { 'x-notify-secret': 'wrong' } })).status, 403)
   assert.equal(got.oauth, 1); assert.equal(got.push.filter((m) => m.token === 'ok-' + a.id).length, 1)
   console.log('✔ всё доставлено по одному разу')
 } catch (e) { console.error(e, log.slice(-3000)); process.exitCode = 1 } finally {

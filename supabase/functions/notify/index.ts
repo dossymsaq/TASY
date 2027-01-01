@@ -2,10 +2,9 @@
 // Вызывается самой базой сразу после появления сообщения и раз в 10 секунд для повторов.
 //
 // Секреты функции:
-//   NOTIFY_SECRET             — общий с базой ключ (в Vault: notify_secret)
 //   FIREBASE_SERVICE_ACCOUNT  — JSON сервисного аккаунта Firebase
 //   MOBIZON_API_KEY           — ключ SMS-провайдера
-//   PUBLIC_URL                — адрес приложения, куда ведёт нажатие на push
+//   NOTIFY_SECRET, PUBLIC_URL — необязательны: без них общий с базой ключ и адрес приложения берутся из базы
 // Канал без ключа не опрашивается: его сообщения остаются в очереди.
 // Без внешних библиотек: быстрый холодный старт, и нечему ломаться при обновлениях.
 
@@ -26,6 +25,15 @@ async function rpc(fn: string, args: unknown) {
   const text = await r.text()
   if (!r.ok) throw new Error(`${fn} ${r.status}: ${text}`)
   return text ? JSON.parse(text) : null
+}
+// Пароль и адрес сайта из базы. Помним 5 минут, чтобы чужие запросы не нагружали базу.
+let config: { value: Promise<{ secret?: string; url?: string }>; until: number } | undefined
+function settings() {
+  if (!config || Date.now() > config.until) {
+    config = { value: rpc('notify_config', {}), until: Date.now() + 5 * 60000 }
+    config.value.catch(() => { config = undefined })
+  }
+  return config.value
 }
 const account = env('FIREBASE_SERVICE_ACCOUNT') ? JSON.parse(env('FIREBASE_SERVICE_ACCOUNT')) : null
 const FCM = env('FCM_BASE_URL') || 'https://fcm.googleapis.com'
@@ -62,7 +70,7 @@ const finish = (id: number, status: string, error: string | null = null, dead: s
 
 async function sendPush(m: Message) {
   if (!m.tokens.length) return finish(m.id, 'skipped', 'нет зарегистрированных устройств')
-  const auth = await accessToken()
+  const auth = await accessToken(), link = env('PUBLIC_URL') || (await settings().catch(() => null))?.url || ''
   const dead: string[] = [], errors: string[] = []
   let sent = 0
   await Promise.all(m.tokens.map(async (token) => {
@@ -76,7 +84,7 @@ async function sendPush(m: Message) {
         android: { priority: 'HIGH', ttl: m.kind === 'offer' ? '60s' : '3600s' },
         webpush: {
           headers: { Urgency: 'high', TTL: m.kind === 'offer' ? '60' : '3600' },
-          fcm_options: env('PUBLIC_URL').startsWith('https://') ? { link: env('PUBLIC_URL') } : undefined,
+          fcm_options: link.startsWith('https://') ? { link } : undefined,
         },
       } }),
     })
@@ -102,7 +110,7 @@ async function sendSms(m: Message) {
 }
 
 Deno.serve(async (req) => {
-  const secret = env('NOTIFY_SECRET')
+  const secret = env('NOTIFY_SECRET') || (await settings().catch((e) => { console.error('notify_config', e); return null }))?.secret
   if (!secret || req.headers.get('x-notify-secret') !== secret) return new Response('forbidden', { status: 403 })
 
   const channels = [account && 'push', env('MOBIZON_API_KEY') && 'sms'].filter(Boolean) as string[]

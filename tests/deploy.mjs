@@ -50,7 +50,7 @@ try {
   await Promise.all([bad(/https/, [], { APP_URL: 'http://tasy.example' }), bad(/не принял/, [], { SUPABASE_ACCESS_TOKEN: 'x' }), bad(/20 латинских/, [], { SUPABASE_PROJECT_REF: 'abc' }), bad(/не полностью/, [], { SMTP_HOST: 'smtp.x' })])
   await query('create table public.foreign_data (id int)'); await bad(/чужие таблицы/); await query('drop table public.foreign_data'); console.log('✔ неверные настройки и чужая база останавливают запуск')
 
-  calls.length = 0; assert.match(await good(['--check']), /20260101000005/)
+  calls.length = 0; assert.match(await good(['--check']), /20260101000006/)
   assert.equal((await query(`select count(*)::int n from pg_tables where schemaname = 'public'`))[0].n, 0); assert.ok(!calls.some((c) => /secrets|deploy|PATCH/.test(c))); console.log('✔ --check ничего не меняет')
 
   const t0 = Date.now(), first = await good(); console.log(first.trim().replaceAll(/^/gm, '    ')); console.log(`✔ развёртывание с нуля за ${Math.round((Date.now() - t0) / 1000)} с`)
@@ -67,7 +67,7 @@ try {
   const email = `boss${Date.now()}@test.kz`
   const r = await fetch(S.API_URL + '/auth/v1/signup', { method: 'POST', headers: { apikey: S.PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'password-1', data: { full_name: 'Айгерим', phone: '+7 701 555 44 33', lang: 'ru' } }) }); assert.equal(r.status, 200, await r.text())
   await good(['--admin', email]); assert.equal((await query(`select role from public.users where role = 'admin'`)).length, 1); await bad(/не найден/, ['--admin', 'nobody@test.kz']); console.log('✔ администратор назначается')
-  assert.match(execFileSync(cli, ['migration', 'list', '--db-url', S.DB_URL], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), /20260101000005/); console.log('✔ журнал миграций читает и Supabase CLI')
+  assert.match(execFileSync(cli, ['migration', 'list', '--db-url', S.DB_URL], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }), /20260101000006/); console.log('✔ журнал миграций читает и Supabase CLI')
 
   // Второй путь, без токена: тот же результат из одного файла в SQL Editor.
   const setup = dir + '/setup.sql'; supa('db', 'reset')
