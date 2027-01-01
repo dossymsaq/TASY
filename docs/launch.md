@@ -68,6 +68,25 @@
 
 Все ключи вписываются в `.env.deploy`. Затем снова `npm run deploy`, напечатанные `VITE_…` — в переменные сайта, и пересборка.
 
+**Push без токена, через кабинет Supabase.**
+
+1. SQL Editor → выполните запрос ниже (вместо `ПРОЕКТ` — код проекта из адреса). Он вернёт `NOTIFY_SECRET`; повторный запуск вернёт тот же.
+2. Edge Functions → Secrets: `NOTIFY_SECRET` из запроса, `PUBLIC_URL` — адрес сайта, `FIREBASE_SERVICE_ACCOUNT` — содержимое JSON из Firebase → Service accounts → Generate new private key. Это секрет: не в чат, не в Cloudflare, не в git.
+3. Edge Functions → Deploy a new function → Via Editor: имя `notify`, код из `supabase/functions/notify/index.ts`. Выключите **Verify JWT**: функцию защищает `NOTIFY_SECRET`.
+
+```sql
+do $$ declare v record; i uuid; begin
+  for v in select * from (values
+    ('notify_url', 'https://ПРОЕКТ.supabase.co/functions/v1/notify'),
+    ('notify_secret', coalesce((select decrypted_secret from vault.decrypted_secrets where name = 'notify_secret'), encode(extensions.gen_random_bytes(32), 'hex')))) x(n, s)
+  loop
+    select id into i from vault.secrets where name = v.n;
+    if i is null then perform vault.create_secret(v.s, v.n); else perform vault.update_secret(i, v.s); end if;
+  end loop;
+end $$;
+select decrypted_secret as "NOTIFY_SECRET" from vault.decrypted_secrets where name = 'notify_secret';
+```
+
 Перед включением SMS сверьте формат запроса в `supabase/functions/notify/index.ts` с документацией Mobizon: на настоящем ключе он не проверялся.
 
 ## 3. Оплата
