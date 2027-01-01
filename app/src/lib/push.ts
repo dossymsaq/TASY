@@ -1,6 +1,8 @@
 import { rpc } from './api'
 
-const raw = import.meta.env.VITE_FIREBASE_CONFIG as string | undefined
+const given = (import.meta.env.VITE_FIREBASE_CONFIG as string | undefined)?.trim()
+/** В переменной может быть вся настройка JSON или только apiKey: остальное, не секретное, лежит в .env.production. */
+const raw = given && !given.startsWith('{') ? JSON.stringify({ apiKey: given, projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID, messagingSenderId: import.meta.env.VITE_FIREBASE_SENDER_ID, appId: import.meta.env.VITE_FIREBASE_APP_ID }) : given
 const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY as string | undefined
 export const pushConfigured = Boolean(raw && vapidKey && 'serviceWorker' in navigator && 'Notification' in window)
 /** iPhone: уведомления есть только у приложения, добавленного на экран «Домой». */
