@@ -125,11 +125,11 @@ export default function Courier() {
   if (c.status !== 'approved') return <Page title={t(c.status === 'pending' ? 'pendingT' : 'suspendedT')} back="/profile"><Ride /><p className="mt-5 text-lg text-soft">{c.status === 'pending' ? t('pendingB') : c.status_reason}</p></Page>
 
   const goOnline = async () => {
-    // Вопрос задаём сразу по нажатию: после ожидания GPS Safari и Firefox его не покажут.
-    const ask = pushConfigured && Notification.permission === 'default' && (await Notification.requestPermission()) === 'granted'
+    // Вопрос задаём сразу по нажатию (позже Safari и Firefox его не покажут), но ответа не ждём:
+    // браузер может спрятать вопрос, а выход на линию от уведомлений зависеть не должен.
+    if (pushConfigured && Notification.permission === 'default') void enablePush().catch(() => {})
     const f = await locate(); setFix(f)
     await act('courier_go_online', await locationArgs(f)); await refresh()
-    if (ask) void enablePush().catch(() => {})
   }
   const accept = (o: Offer) => async () => {
     mine.current.add(o.order_id)
